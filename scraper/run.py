@@ -1,0 +1,158 @@
+"""Scrape ITF men's World Tennis Tour draws from world.tennis into data/tennis.db,
+then export the website data (docs/data.json).
+
+The site sits behind bot protection, so this drives a real (headless) Chromium:
+it opens a normal page first, then calls the site's own JSON feeds from inside
+that page, slowly, retrying if the protection steps in.
+
+Run:  python -m scraper.run            (normal run)
+      python -m scraper.run --headed   (watch the browser, for debugging)
+"""
+import argparse
+import json
+import random
+import sys
+import time
+from datetime import date, timedelta
+
+from playwright.sync_api import sync_playwright
+
+from . import db, parse
+from .export import export
+
+BASE = "https://www.world.tennis"
+START_PAGE = BASE + "/en/tournament-calendar/mens-world-tennis-tour-calendar/"
+API = "/tennis/api/TournamentApi"
+PAUSE = (2.0, 3.5)          # seconds between requests: be gentle with the site
+
+
+class Blocked(Exception):
+    pass
+
+
+class Site:
+    def __init__(self, page):
+        self.page = page
+
+    def get(self, path, tries=4):
+        for attempt in range(tries):
+            time.sleep(random.uniform(*PAUSE))
+            res = self.page.evaluate(
+                """async (u) => { const r = await fetch(u, {headers: {'Accept': 'application/json'}});
+                                   return [r.status, await r.text()]; }""",
+                path,
+            )
+            status, text = res
+            if status == 200:
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    pass                       # got the bot-check page instead of data
+            wait = 10 * (attempt + 1)
+            print(f"  blocked or bad response ({status}) on {path[:80]}... waiting {wait}s", flush=True)
+            time.sleep(wait)
+            self.page.reload(wait_until="domcontentloaded")
+            self.page.wait_for_timeout(4000)
+        raise Blocked(path)
+
+    def calendar(self, day):
+        d = day.isoformat()
+        q = (f"{API}/GetCalendar?circuitCode=MT&searchString=&skip=0&take=100&nationCodes=&zoneCodes="
+             f"&dateFrom={d}&dateTo={d}&indoorOutdoor=&categories=&isOrderAscending=true"
+             f"&orderField=startDate&surfaceCodes=&singlesDrawFormat=")
+        return self.get(q).get("items") or []
+
+    def filters(self, key):
+        return self.get(f"{API}/GetEventFilters?tournamentKey={key}")
+
+    def drawsheet(self, tid, draw):
+        return self.get(f"{API}/GetDrawsheet?eventClassificationCode={draw}&matchTypeCode=S"
+                        f"&tourType=N&tournamentId={tid}&weekNumber=0")
+
+
+def weeks_to_check(today):
+    """This week's events, plus next week's (their qualifying starts on the weekend)."""
+    next_monday = today + timedelta(days=7 - today.weekday())
+    return [today, next_monday]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--headed", action="store_true")
+    ap.add_argument("--date", help="pretend today is YYYY-MM-DD")
+    args = ap.parse_args()
+    today = date.fromisoformat(args.date) if args.date else date.today()
+
+    con = db.connect()
+    started = db.now()
+    n_t = n_d = n_m = errors = 0
+    note = ""
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=not args.headed,
+                                     args=["--disable-blink-features=AutomationControlled"])
+        ctx = browser.new_context(
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
+            locale="en-US", viewport={"width": 1366, "height": 900})
+        page = ctx.new_page()
+        page.goto(START_PAGE, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(5000)
+        site = Site(page)
+
+        try:
+            items = {}
+            for day in weeks_to_check(today):
+                for it in site.calendar(day):
+                    items[it["tournamentKey"]] = it
+            print(f"{len(items)} tournaments this week and next", flush=True)
+
+            for key, it in items.items():
+                t = parse.tournament_row(it)
+                end = date.fromisoformat(t["end_date"]) if t["end_date"] else today
+                if end < today - timedelta(days=1):
+                    continue                    # finished: nothing left to update
+                try:
+                    f = site.filters(key)
+                    t["itf_tournament_id"] = f.get("tournamentId")
+                    db.upsert_tournament(con, t)
+                    n_t += 1
+                    for code in sorted(parse.draw_codes(f), reverse=True):   # Q before M
+                        sheet = site.drawsheet(t["itf_tournament_id"], code)
+                        stamp = db.now()
+                        draw_row, players, rows = parse.drawsheet_rows(key, code, sheet, stamp)
+                        if not rows:
+                            continue
+                        for pid, (name, nat) in players.items():
+                            db.upsert_player(con, pid, name, nat)
+                        db.upsert_draw(con, draw_row)
+                        for r in rows:
+                            db.upsert_match(con, r)
+                        n_d += 1
+                        n_m += len(rows)
+                    con.commit()
+                    print(f"  {t['name']}: ok", flush=True)
+                except Blocked as e:
+                    errors += 1
+                    print(f"  {t['name']}: gave up after repeated blocks ({e})", flush=True)
+                    if errors >= 3:
+                        note = "stopped early: blocked repeatedly"
+                        break
+        except Blocked as e:
+            errors += 1
+            note = f"blocked on calendar: {e}"
+            print(note, flush=True)
+        finally:
+            browser.close()
+
+    con.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?)",
+                (started, db.now(), n_t, n_d, n_m, errors, note))
+    con.commit()
+    export(con)
+    print(f"done: {n_t} tournaments, {n_d} draws, {n_m} matches, {errors} errors")
+    if n_t == 0 and errors:
+        sys.exit(1)                             # make the failed run visible on GitHub
+
+
+if __name__ == "__main__":
+    main()

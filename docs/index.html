@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITF Tennis Draws</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a club's draw board — clear, factual, glanceable.
+   IDEA: the printed draw sheet pinned up at an ITF event, read left to right.
+   PICTURE: the bracket itself, round columns joined by lines, qualifiers/champion at the end.
+   COLOUR and TYPE: court navy band, clay and hard-court blue markers, ball-yellow accent; Barlow Condensed + Barlow.
+   LAYOUT: title band with tournament tabs, draw switch, then the full-width bracket with a sideways scroll. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0c1620);--card:light-dark(#fff,#13212e);--ink:light-dark(#0f1d2a,#e7eef4);--mute:light-dark(#5a6b7a,#93a6b6);--line:light-dark(#d5dde4,#26394a);--navy:#12304a;--clay:#c4562b;--hard:#2a6fb0;--ball:#d4e33c;--live:#d6264a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding-bottom:0}
+.top h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05}
+.top p{margin:6px 0 0;color:#b9cadb;max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none}
+.stats b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--ball)}
+.stats span{font-size:14px;color:#b9cadb}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:22px;scrollbar-width:thin}
+.tab{flex:none;border:0;background:#1d4566;color:#dbe7f2;border-radius:10px 10px 0 0;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;line-height:1.15}
+.tab small{display:block;font-size:13px;color:#a9bfd3}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] small{color:var(--mute)}
+</style>
+<header class="band top">
+  <h1>ITF men's World Tennis Tour draws</h1>
+  <p id="sub">Loading the latest draws…</p>
+  <ul class="stats" id="stats"></ul>
+  <nav class="tabs" id="tabs" aria-label="Tournaments"></nav>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.bar h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.meta{color:var(--mute);font-size:15px;margin-top:4px}
+.meta a{color:inherit}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button:disabled{color:var(--mute);cursor:default}
+.find{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);width:min(280px,100%)}
+.find input{font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:12px}
+.tag{display:inline-block;font:600 12px/1 Barlow,sans-serif;padding:3px 5px;border-radius:4px;background:var(--line);color:var(--ink);vertical-align:1px}
+.tag.live{background:var(--live);color:#fff}.tag.q{background:var(--ball);color:#12304a}
+</style>
+<section class="band" style="padding-bottom:12px">
+  <div class="bar">
+    <div><h2 id="tname"></h2><div class="meta" id="tmeta"></div></div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="Draw"><button id="bQ" aria-pressed="true">Qualifying</button><button id="bM" aria-pressed="false">Main draw</button></div>
+      <label class="find">Find a player<input id="q" type="search" placeholder="Type a name" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="legend"><span><span class="tag">WC</span> wildcard</span><span><span class="tag">A</span> alternate</span><span><span class="tag">Q</span>/<span class="tag">LL</span> qualifier / lucky loser</span><span>(1) seed</span><span><span class="tag live">LIVE</span> in progress</span><span>Small numbers are tiebreak points</span></div>
+</section>
+
+<style>
+.drawwrap{overflow-x:auto;padding:8px max(4vw,16px) 40px}
+.draw{display:flex;gap:28px;min-width:max-content}
+.col{display:flex;flex-direction:column;width:260px}
+.col h3{margin:0 0 10px;font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--mute)}
+.slots{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.m{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.col:not(:last-child) .m::after{content:"";position:absolute;right:-29px;top:50%;width:28px;border-top:1px solid var(--line)}
+.m.hit{box-shadow:0 0 0 3px var(--ball)}
+.m.ip{border-color:var(--live)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;min-height:32px}
+.r+.r{border-top:1px solid var(--line)}
+.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nat,.sd{color:var(--mute);font-size:12px;margin-left:4px}
+.r.w .n{font-weight:600}
+.r.l{color:var(--mute)}
+.r.tbd .n{color:var(--mute);font-style:italic}
+.sc{display:flex;gap:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.sc span{min-width:16px;text-align:right}
+.sc sup{font-size:9px;font-weight:500}
+.r.l .sc{font-weight:400}
+.st{padding:3px 8px;font-size:12px;color:var(--mute);background:light-dark(#f0f3f6,#0f1b26);border-radius:8px 8px 0 0}
+.end .m{border-left:4px solid var(--ball)}
+.empty{margin:8px max(4vw,16px) 40px;padding:32px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);max-width:640px}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;max-width:80ch}
+@media(max-width:600px){.col{width:230px}.draw{gap:22px}.col:not(:last-child) .m::after{right:-23px;width:22px}}
+</style>
+<div class="drawwrap"><div class="draw" id="draw"></div></div>
+<div class="empty" id="empty" hidden></div>
+
+<footer class="band foot">
+  <p>Draw data from the ITF's world.tennis site, checked about every 30 minutes. Scores are read from the winner's side once a match is finished.</p>
+  <p>Entry codes: DA direct acceptance, WC wildcard, A alternate, Q qualifier, LL lucky loser. Notes: BYE, WO walkover, RET retired.</p>
+</footer>
+
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let D = null, P = {}, draw = 'Q';
+const surfCol = s => /clay/i.test(s) ? 'var(--clay)' : /grass/i.test(s) ? '#3f8f3a' : 'var(--hard)';
+const fmtDay = s => new Date(s + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+
+function sets(score, flip) {
+  if (!score) return [[], []];
+  const a = [], b = [];
+  for (const s of score.split(' ')) {
+    const mt = s.match(/^\[?(\d+)-(\d+)\]?(?:\((\d+)\))?$/); if (!mt) continue;
+    const x = +mt[1], y = +mt[2], tb = mt[3];
+    a.push([x, x < y ? tb : null]); b.push([y, y < x ? tb : null]);
+  }
+  return flip ? [b, a] : [a, b];
+}
+function row(pid, seed, entry, cls, sc, mark) {
+  if (!pid) return `<div class="r tbd"><div class="n">${cls === 'bye' ? 'Bye' : 'To be decided'}</div><div></div></div>`;
+  const [name, nat] = P[pid] || ['Unknown', ''];
+  const tags = (entry && entry !== 'DA' ? ` <span class="tag">${esc(entry)}</span>` : '') + (mark ? ' <span class="tag q">Q</span>' : '');
+  const scs = sc.map(([g, tb]) => `<span>${g}${tb != null ? `<sup>${esc(tb)}</sup>` : ''}</span>`).join('');
+  return `<div class="r ${cls}" data-name="${esc(name.toLowerCase())}"><div class="n">${esc(name)}<span class="nat">${esc(nat)}</span>${seed ? `<span class="sd">(${esc(seed)})</span>` : ''}${tags}</div><div class="sc">${scs}</div></div>`;
+}
+function card(m, markQ) {
+  if (!m) return `<div class="m">${row()}${row()}</div>`;
+  const [, , st, note, p1, s1, e1, p2, s2, e2, w, score] = m;
+  const done = w != null;
+  const [a, b] = st === 'IP' ? sets(score, false) : sets(score, done && w === p2);
+  const cls = (p, other) => !p && note === 'BYE' ? 'bye' : done ? (w === p ? 'w' : 'l') : '';
+  const q = markQ && done && st !== 'TP';
+  const label = st === 'IP' ? '<span class="tag live">LIVE</span>' : note === 'RET' ? 'Retired' : note === 'WO' ? 'Walkover' : '';
+  return `<div class="m ${st === 'IP' ? 'ip' : ''}">${label ? `<div class="st">${label}</div>` : ''}${row(p1, s1, e1, cls(p1), a, q && w === p1)}${row(p2, s2, e2, cls(p2), b, q && w === p2)}</div>`;
+}
+function roundLabel(d, r, nR, n) {
+  if (d === 'Q') return r === nR ? 'Qualifying final' : `Qualifying round ${r}`;
+  return ({1: 'Final', 2: 'Semifinals', 4: 'Quarterfinals'})[n] || `Round of ${n * 2}`;
+}
+
+function render() {
+  const T = D.tours;
+  const t = T.find(x => x.id === location.hash.slice(1)) || T[0];
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.id === t.id);
+  $('tname').textContent = t.name;
+  $('tmeta').innerHTML = `${esc(t.city)}, ${esc(t.nat)} · ${esc(t.cat)} · ${esc(t.prize)} · ${esc(t.io)} ${esc(t.surf.toLowerCase())} · ${fmtDay(t.start)}–${fmtDay(t.end)} · <a href="${esc(t.url)}">ITF page</a>`;
+  for (const c of ['Q', 'M']) { const b = $('b' + c); b.disabled = !t.draws[c]; b.setAttribute('aria-pressed', c === draw); }
+  const dr = t.draws[draw];
+  if (!dr || !dr.r1) {
+    $('draw').innerHTML = ''; $('empty').hidden = false;
+    $('empty').textContent = `The ${draw === 'Q' ? 'qualifying' : 'main'} draw for ${t.name} hasn't been published yet. This page checks again about every 30 minutes.`;
+    return;
+  }
+  $('empty').hidden = true;
+  const r1 = dr.r1, nR = dr.rounds || Math.max(1, Math.round(Math.log2(r1 / (draw === 'Q' ? 8 : 0.5))) + 1);
+  const at = (r, p) => dr.m.find(m => m[0] === r && m[1] === p);
+  let html = '';
+  for (let r = 1; r <= nR; r++) {
+    const n = Math.max(1, r1 / 2 ** (r - 1)); let cards = '';
+    for (let p = 1; p <= n; p++) cards += card(at(r, p), draw === 'Q' && r === nR);
+    html += `<div class="col"><h3>${roundLabel(draw, r, nR, n)}</h3><div class="slots">${cards}</div></div>`;
+  }
+  const lastN = Math.max(1, r1 / 2 ** (nR - 1));
+  const ends = Array.from({length: lastN}, (_, i) => at(nR, i + 1)).map(m => {
+    if (!m || m[10] == null || m[2] === 'TP') return `<div class="m">${row()}</div>`;
+    const w = m[10], one = w === m[4];
+    return `<div class="m">${row(w, one ? m[5] : m[8], one ? m[6] : m[9], 'w', [], false)}</div>`;
+  }).join('');
+  html += `<div class="col end"><h3>${draw === 'Q' ? 'Qualifiers' : 'Champion'}</h3><div class="slots">${ends}</div></div>`;
+  $('draw').innerHTML = html;
+  find();
+}
+function find() {
+  const v = $('q').value.trim().toLowerCase(); let first = null;
+  for (const m of document.querySelectorAll('#draw .m')) {
+    const hit = v.length > 1 && [...m.querySelectorAll('[data-name]')].some(r => r.dataset.name.includes(v));
+    m.classList.toggle('hit', hit); if (hit && !first) first = m;
+  }
+  if (first) first.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+}
+function setup() {
+  P = D.players; const T = D.tours;
+  const ms = T.flatMap(t => Object.values(t.draws).flatMap(d => d.m));
+  const upd = new Date(D.updated);
+  $('sub').textContent = `Events running this week and next. Last updated ${upd.toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})}.`;
+  $('stats').innerHTML = [[T.length, 'tournaments'], [Object.keys(P).length, 'players'], [ms.filter(m => m[2] === 'PC').length, 'matches finished'], [ms.filter(m => m[2] === 'IP').length, 'in progress'], [ms.filter(m => m[2] === 'TP' && m[4] && m[7]).length, 'set and waiting']]
+    .map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('');
+  $('tabs').innerHTML = T.map(t => `<button class="tab" data-id="${esc(t.id)}"><span class="dot" style="background:${surfCol(t.surf)}"></span>${esc(t.name)}<small>${esc(t.cat)} · ${esc(t.surf)} · ${fmtDay(t.start)}</small></button>`).join('');
+  render();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { const t = D.tours.find(x => x.id === b.dataset.id); draw = t.draws.M ? 'M' : 'Q'; location.hash = b.dataset.id; } });
+for (const c of ['Q', 'M']) $('b' + c).addEventListener('click', () => { draw = c; render(); });
+$('q').addEventListener('input', find);
+addEventListener('hashchange', () => D && render());
+fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  D = d;
+  if (!D.tours.length) { $('sub').textContent = 'No tournaments in the data yet.'; return; }
+  const t0 = D.tours.find(x => x.id === location.hash.slice(1)) || D.tours[0];
+  draw = t0.draws.M ? 'M' : 'Q';
+  setup();
+}).catch(() => { $('sub').textContent = 'Could not load the draw data. Try refreshing.'; });
+setInterval(() => fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => { if (d.updated !== D?.updated) { D = d; setup(); } }).catch(() => {}), 5 * 60 * 1000);
+}
+</script>
+</body>
+</html>
