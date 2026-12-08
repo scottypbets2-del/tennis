@@ -48,7 +48,8 @@ CREATE INDEX IF NOT EXISTS ix_rankings_week ON rankings(tour, week, rank);
 """
 
 ATP_JS = r"""async () => {
-  const t = await (await fetch('/en/rankings/singles?rankRange=1-5000&region=all&dateWeek=Current+Week')).text();
+  const resp = await fetch('/en/rankings/singles?rankRange=1-5000&region=all&dateWeek=Current+Week');
+  const t = await resp.text();
   const doc = new DOMParser().parseFromString(t, 'text/html');
   const opt = [...doc.querySelectorAll('select option')].find(o => /^\d{4}\.\d\d\.\d\d$/.test(o.textContent.trim()));
   const week = opt ? opt.textContent.trim().replace(/\./g, '-') : null;
@@ -71,7 +72,7 @@ ATP_JS = r"""async () => {
       url: href ? 'https://www.atptour.com' + href : ''
     });
   }
-  return {week, rows};
+  return {week, rows, status: resp.status, title: doc.title, size: t.length};
 }"""
 
 WTA_JS = r"""async (at) => {
@@ -153,7 +154,9 @@ def main():
                 if tour == "atp":
                     page.goto("https://www.atptour.com/en/rankings/singles", wait_until="domcontentloaded", timeout=90000)
                     page.wait_for_timeout(4000)
+                    print(f"ATP page: {page.title()!r}", flush=True)
                     res = page.evaluate(ATP_JS)
+                    print(f"ATP list request: HTTP {res.get('status')}, {res.get('size')} bytes, title {res.get('title')!r}", flush=True)
                 else:
                     page.goto("https://www.wtatennis.com/rankings/singles", wait_until="domcontentloaded", timeout=90000)
                     page.wait_for_timeout(4000)
