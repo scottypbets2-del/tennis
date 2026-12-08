@@ -148,6 +148,7 @@ def main():
         try:
             since = (today - timedelta(days=args.stats_days + 1)).isoformat()
             keys = [r[0] for r in con.execute("SELECT tournament_key FROM tournaments WHERE end_date >= ?", (since,))]
+            print(f"stats step: page is on {page.url}", flush=True)
             stats.run(con, page, keys, today, db.now(), back_days=args.stats_days)
         except Exception as e:                  # stats are a bonus: never lose the draws over them
             errors += 1

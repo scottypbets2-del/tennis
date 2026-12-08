@@ -70,9 +70,34 @@ class Live:
     def __init__(self, page):
         self.page = page
 
+    def direct(self, path):
+        """Plain request (no page), used when the in-page call fails: logs what the service says."""
+        r = self.page.context.request.get(API + path, timeout=60000, headers={
+            "Origin": "https://www.world.tennis", "Referer": "https://www.world.tennis/",
+            "Accept": "application/json, text/plain, */*"})
+        if not r.ok:
+            print(f"  live-scoring direct request: HTTP {r.status} {r.text()[:300]!r}", flush=True)
+            return None
+        return r.json()
+
     def get(self, path, slim_list=False):
         for attempt in range(3):
-            status, body = self.page.evaluate(
+            try:
+                status, body = self._in_page(path, slim_list)
+            except Exception as e:
+                print(f"  in-page call failed ({e}); trying a direct request", flush=True)
+                j = self.direct(path)
+                if j is not None:
+                    return slim(j) if slim_list else j
+                status, body = 0, None
+            if status == 200:
+                return body
+            print(f"  live-scoring service answered {status} on {path}; retrying", flush=True)
+            time.sleep(5 * (attempt + 1))
+        raise RuntimeError(f"live-scoring service failed on {path}")
+
+    def _in_page(self, path, slim_list):
+            return self.page.evaluate(
                 """async ([url, slim]) => {
                      const r = await fetch(url, {headers: {'Accept': 'application/json'}});
                      if (!r.ok) return [r.status, null];
@@ -89,11 +114,17 @@ class Live:
                      return [200, out];
                    }""",
                 [API + path, slim_list])
-            if status == 200:
-                return body
-            print(f"  live-scoring service answered {status} on {path}; retrying", flush=True)
-            time.sleep(5 * (attempt + 1))
-        raise RuntimeError(f"live-scoring service failed on {path}")
+
+
+def slim(j):
+    out = []
+    for t in (j.get("data") or {}).values():
+        for ms in (t.get("courts") or {}).values():
+            for m in ms:
+                if (m.get("tennisId") or "").startswith("M-ITF"):
+                    out.append({"id": m["id"], "tennisId": m["tennisId"], "dateStartLocal": m.get("dateStartLocal"),
+                                "status": (m.get("matchStatus") or {}).get("name") or ""})
+    return out
 
 
 def link_matches(con, live, days, tournament_keys, now):
