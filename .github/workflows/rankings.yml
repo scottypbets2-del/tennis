@@ -3,6 +3,8 @@ name: Update rankings
 # ATP and WTA rankings come out on Mondays. Check a few times on Monday and Tuesday
 # (in case a list is published late), or run it by hand from the Actions tab.
 on:
+  push:
+    paths: ["data/atp_rankings.json"]      # the home PC just delivered new ATP rankings
   schedule:
     - cron: "41 6,12,18 * * 1,2"
   workflow_dispatch:

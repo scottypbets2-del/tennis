@@ -1,6 +1,9 @@
 """Weekly ATP and WTA singles rankings.
 
-ATP: the full list (2,000+ players) is one HTML page on atptour.com, parsed inside the page.
+ATP: the full list (2,000+ players) is one HTML page on atptour.com. Its Cloudflare protection
+     blocks cloud servers, so on GitHub the list comes from data/atp_rankings.json, which the
+     home PC (private tennis-stats repository, atp_rankings.ps1) fetches every Monday/Tuesday.
+     Run locally with --atp-live to read atptour.com directly instead.
 WTA: the JSON feed behind wtatennis.com (api.wtatennis.com), 100 players a request.
 
 Saved to the `rankings` table (one row per tour, week and player, so history builds up)
@@ -22,6 +25,7 @@ from playwright.sync_api import sync_playwright
 from . import db
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "rankings"
+ATP_FILE = Path(__file__).resolve().parent.parent / "data" / "atp_rankings.json"   # written by the home PC
 DB_FILE = Path(__file__).resolve().parent.parent / "data" / "rankings.db"   # separate from tennis.db, so the
                                                                              # weekly and 30-minute jobs never collide
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -140,6 +144,7 @@ def export(con, out=DOCS):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tour", choices=["atp", "wta"], action="append")
+    ap.add_argument("--atp-live", action="store_true", help="read atptour.com directly (blocked on cloud servers)")
     args = ap.parse_args()
     tours = args.tour or ["atp", "wta"]
     con = db.connect(DB_FILE)
@@ -151,7 +156,12 @@ def main():
         page = ctx.new_page()
         for tour in tours:
             try:
-                if tour == "atp":
+                if tour == "atp" and not args.atp_live:
+                    if not ATP_FILE.exists():
+                        raise RuntimeError("no data/atp_rankings.json yet (the home PC hasn't fetched the ATP rankings)")
+                    res = json.loads(ATP_FILE.read_text(encoding="utf-8-sig"))
+                    print(f"ATP: read {ATP_FILE.name}, collected {res.get('collected')}", flush=True)
+                elif tour == "atp":
                     page.goto("https://www.atptour.com/en/rankings/singles", wait_until="domcontentloaded", timeout=90000)
                     page.wait_for_timeout(4000)
                     print(f"ATP page: {page.title()!r}", flush=True)
