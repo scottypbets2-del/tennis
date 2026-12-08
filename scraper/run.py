@@ -17,7 +17,7 @@ from datetime import date, timedelta
 
 from playwright.sync_api import sync_playwright
 
-from . import db, parse
+from . import db, parse, stats
 from .export import export
 
 BASE = "https://www.world.tennis"
@@ -80,6 +80,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--date", help="pretend today is YYYY-MM-DD")
+    ap.add_argument("--stats-days", type=int, default=2, help="how many past days to look for match stats")
     args = ap.parse_args()
     today = date.fromisoformat(args.date) if args.date else date.today()
 
@@ -142,6 +143,15 @@ def main():
             errors += 1
             note = f"blocked on calendar: {e}"
             print(note, flush=True)
+
+        # Match statistics, from the ITF's live-scoring service (a separate site, no bot check)
+        try:
+            since = (today - timedelta(days=args.stats_days + 1)).isoformat()
+            keys = [r[0] for r in con.execute("SELECT tournament_key FROM tournaments WHERE end_date >= ?", (since,))]
+            stats.run(con, ctx.request, keys, today, db.now(), back_days=args.stats_days)
+        except Exception as e:                  # stats are a bonus: never lose the draws over them
+            errors += 1
+            print(f"stats step failed: {e}", flush=True)
         finally:
             browser.close()
 
