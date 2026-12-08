@@ -133,10 +133,10 @@ def export(con, out=DOCS):
         if not weeks:
             continue
         rows = [[r["rank"], r["tied"], r["name"], r["country"] or "", r["age"], r["points"], r["movement"],
-                 r["tournaments"], r["url"] or ""]
+                 r["tournaments"], r["url"] or "", r["player_key"]]
                 for r in con.execute("SELECT * FROM rankings WHERE tour=? AND week=? ORDER BY rank, name", (tour, weeks[0]))]
         doc = {"tour": tour, "week": weeks[0], "weeks_stored": len(weeks), "updated": db.now(),
-               "cols": ["rank", "tied", "name", "country", "age", "points", "move", "tournaments", "url"], "rows": rows}
+               "cols": ["rank", "tied", "name", "country", "age", "points", "move", "tournaments", "url", "key"], "rows": rows}
         (out / f"{tour}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         print(f"exported {tour.upper()} rankings {weeks[0]}: {len(rows)} players")
 

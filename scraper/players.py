@@ -1,0 +1,218 @@
+"""Player profiles, Tennis Abstract style, from our own database.
+
+docs/players/index.json      every player: id, name, country, matches, ranking
+docs/players/<id>.json       one player: bio, ranking, recent results with serve stats,
+                             splits (surface / draw / category), head-to-heads
+
+Serve and return figures come from the ITF live-scoring stats, so they cover only
+matches the ITF scored point by point; win/loss, sets and games cover every match.
+"""
+import json
+import re
+import sqlite3
+import unicodedata
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "players"
+RANKINGS_DB = ROOT / "data" / "rankings.db"
+
+NEED = ["Aces", "Double Faults", "First Serve Percentage", "First Serve Points Won", "Second Serve Points Won",
+        "Serve Points Played", "First Serve Return Points Won", "Second Serve Return Points Won",
+        "Return Points Played", "Break Point Opportunities", "Break Points Conversions",
+        "Serve Games Won", "Serve Games Played", "Return Games Won", "Return Games Played"]
+
+
+def norm(name):
+    s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
+    return " ".join(s.lower().replace("-", " ").replace("'", "").split())
+
+
+def parse_score(score):
+    """'6-4 3-6 [10-7]' (winner's side) -> list of (w_games, l_games, kind) with kind in set/tb/mtb."""
+    out = []
+    for s in (score or "").split():
+        m = re.match(r"^\[?(\d+)-(\d+)\]?(?:\((\d+)\))?$", s)
+        if not m:
+            continue
+        a, b = int(m.group(1)), int(m.group(2))
+        kind = "mtb" if s.startswith("[") else ("tb" if {a, b} == {6, 7} else "set")
+        out.append((a, b, kind))
+    return out
+
+
+def flip_score(score):
+    """Winner's-side score -> loser's side, keeping tiebreak points with the set."""
+    parts = []
+    for s in (score or "").split():
+        m = re.match(r"^(\[?)(\d+)-(\d+)(\]?)(\(\d+\))?$", s)
+        parts.append(f"{m.group(1)}{m.group(3)}-{m.group(2)}{m.group(4)}{m.group(5) or ''}" if m else s)
+    return " ".join(parts)
+
+
+class Acc:
+    """Accumulates one split (overall, a surface, ...)."""
+
+    def __init__(self):
+        self.m = self.w = self.sw = self.sl = self.gw = self.gl = self.tbw = self.tbl = 0
+        self.st = defaultdict(float)
+        self.st_m = 0
+
+    def add(self, won, sets, mine, theirs):
+        self.m += 1
+        self.w += 1 if won else 0
+        for a, b, kind in sets:                     # a, b from this player's side
+            if kind == "mtb":
+                if a > b:
+                    self.sw += 1
+                else:
+                    self.sl += 1
+                self.gw, self.gl = self.gw + (a > b), self.gl + (a < b)
+                continue
+            if a > b:
+                self.sw += 1
+            elif b > a:
+                self.sl += 1
+            self.gw += a
+            self.gl += b
+            if kind == "tb":
+                self.tbw += a > b
+                self.tbl += a < b
+        if mine and theirs and all(mine.get(k) is not None for k in ("Serve Points Played", "First Serve Percentage")):
+            self.st_m += 1
+            for k in NEED:
+                self.st[k] += mine.get(k) or 0
+            self.st["opp_bp_opp"] += theirs.get("Break Point Opportunities") or 0
+            self.st["opp_bp_conv"] += theirs.get("Break Points Conversions") or 0
+            self.st["first_in"] += (mine["Serve Points Played"] or 0) * (mine["First Serve Percentage"] or 0) / 100
+
+    def row(self, label):
+        pct = lambda a, b: round(100 * a / b, 1) if b else None
+        s = self.st
+        sp, fi, rp = s["Serve Points Played"], s["first_in"], s["Return Points Played"]
+        spw = s["First Serve Points Won"] + s["Second Serve Points Won"]
+        rpw = s["First Serve Return Points Won"] + s["Second Serve Return Points Won"]
+        spw_p, rpw_p = pct(spw, sp), pct(rpw, rp)
+        return {
+            "split": label, "m": self.m, "w": self.w, "l": self.m - self.w, "win": pct(self.w, self.m),
+            "sets": [self.sw, self.sl], "set": pct(self.sw, self.sw + self.sl),
+            "games": [self.gw, self.gl], "game": pct(self.gw, self.gw + self.gl),
+            "tb": [self.tbw, self.tbl], "tbp": pct(self.tbw, self.tbw + self.tbl),
+            "stats_m": self.st_m,
+            "hld": pct(s["Serve Games Won"], s["Serve Games Played"]),
+            "brk": pct(s["Return Games Won"], s["Return Games Played"]),
+            "ace": pct(s["Aces"], sp), "df": pct(s["Double Faults"], sp),
+            "first_in": pct(fi, sp), "first_won": pct(s["First Serve Points Won"], fi),
+            "second_won": pct(s["Second Serve Points Won"], sp - fi),
+            "spw": spw_p, "rpw": rpw_p, "tpw": pct(spw + rpw, sp + rp),
+            "dr": round(rpw_p / (100 - spw_p), 2) if spw_p is not None and rpw_p is not None and spw_p < 100 else None,
+            "bp_saved": [int(s["opp_bp_opp"] - s["opp_bp_conv"]), int(s["opp_bp_opp"])],
+            "bp_won": [int(s["Break Points Conversions"]), int(s["Break Point Opportunities"])],
+        }
+
+
+def rankings_lookup():
+    """normalised name + country -> latest ATP ranking row (rank, points, age, week, url)."""
+    if not RANKINGS_DB.exists():
+        return {}
+    r = sqlite3.connect(RANKINGS_DB)
+    r.row_factory = sqlite3.Row
+    out = {}
+    try:
+        week = r.execute("SELECT MAX(week) FROM rankings WHERE tour='atp'").fetchone()[0]
+        for x in r.execute("SELECT * FROM rankings WHERE tour='atp' AND week=?", (week,)):
+            out[(norm(x["name"]), (x["country"] or "").upper())] = dict(x)
+    except sqlite3.OperationalError:
+        pass
+    return out
+
+
+def export(con, out=OUT):
+    out.mkdir(parents=True, exist_ok=True)
+    rk = rankings_lookup()
+    stats = defaultdict(dict)                       # (match_id, player_id) -> {stat: value}
+    for r in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0 AND stat IN (%s)"
+                         % ",".join("?" * len(NEED)), NEED):
+        stats[(r[0], r[1])][r[2]] = r[3]
+    players = {r["player_id"]: dict(r) for r in con.execute("SELECT * FROM players")}
+    matches = con.execute("""
+        SELECT m.*, t.name AS tname, t.category, t.surface, t.indoor_outdoor, t.start_date, t.end_date,
+               t.tournament_key, l.live_id, l.match_date
+        FROM matches m JOIN tournaments t USING(tournament_key) LEFT JOIN match_links l USING(match_id)
+        WHERE m.p1_id IS NOT NULL AND m.p2_id IS NOT NULL AND m.status IN ('PC','IP','TP')
+        ORDER BY t.start_date DESC, m.draw DESC, m.round DESC""").fetchall()
+
+    per = defaultdict(list)
+    for m in matches:
+        per[m["p1_id"]].append(m)
+        per[m["p2_id"]].append(m)
+
+    index = []
+    for pid, ms in per.items():
+        p = players.get(pid)
+        if not p:
+            continue
+        ranking = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
+        splits = defaultdict(Acc)
+        h2h = defaultdict(lambda: [0, 0, None])
+        results, upcoming = [], []
+        for m in ms:
+            me_first = m["p1_id"] == pid
+            opp = m["p2_id"] if me_first else m["p1_id"]
+            o = players.get(opp, {})
+            seed = m["p1_seed"] if me_first else m["p2_seed"]
+            entry = m["p1_entry"] if me_first else m["p2_entry"]
+            orank = rk.get((norm(o.get("name")), (o.get("nationality") or "").upper()))
+            base = {"t": m["tname"], "tid": m["tournament_key"].lower(), "cat": m["category"], "surf": m["surface"],
+                    "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
+                    "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
+                    "opp_rank": orank["rank"] if orank else None, "seed": seed, "entry": entry,
+                    "live": m["live_id"]}
+            if m["status"] != "PC" or m["winner_id"] is None:
+                upcoming.append({**base, "status": m["status"]})
+                continue
+            if m["result_note"] == "WO":
+                results.append({**base, "res": "W" if m["winner_id"] == pid else "L", "score": "W/O"})
+                continue
+            won = m["winner_id"] == pid
+            sets = [(a, b, k) if won else (b, a, k) for a, b, k in parse_score(m["score"])]
+            mine, theirs = stats.get((m["match_id"], pid)), stats.get((m["match_id"], opp))
+            for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+                        "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
+                if key:
+                    splits[key].add(won, sets, mine, theirs)
+            h = h2h[opp]
+            h[0 if won else 1] += 1
+            h[2] = h[2] or base["date"]
+            one = Acc()
+            one.add(won, sets, mine, theirs)
+            st = one.row("") if one.st_m else None
+            results.append({**base, "res": "W" if won else "L",
+                            "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
+                            "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None})
+        order = ["All matches", "Main draw", "Qualifying"] + sorted(k for k in splits if k.endswith("courts")) + \
+                sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
+        doc = {
+            "id": pid, "name": p["name"], "nat": p["nationality"],
+            "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
+            "results": results, "upcoming": upcoming,
+            "splits": [splits[k].row(k) for k in order if k in splits],
+            "h2h": sorted(([o, players.get(o, {}).get("name"), players.get(o, {}).get("nationality"), w, l, last]
+                           for o, (w, l, last) in h2h.items()), key=lambda x: (-(x[3] + x[4]), x[1] or "")),
+        }
+        (out / f"{pid}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        allm = splits["All matches"] if "All matches" in splits else Acc()
+        index.append([pid, p["name"], p["nationality"], allm.m, allm.w, ranking["rank"] if ranking else None])
+    index.sort(key=lambda x: (x[5] is None, x[5] or 0, -x[3], x[1]))
+    # ATP player id -> our player page, so the rankings page can link to us
+    atp_map = {}
+    for pid, p in players.items():
+        r = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
+        if r and pid in per:
+            atp_map[r["player_key"]] = pid
+    (out / "atp_map.json").write_text(json.dumps(atp_map, separators=(",", ":")), encoding="utf-8")
+    (out / "index.json").write_text(json.dumps({"cols": ["id", "name", "nat", "m", "w", "atp_rank"], "players": index},
+                                               separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"exported {len(index)} player profiles -> docs/players/")
+    return {r[1]: r[0] for r in index}

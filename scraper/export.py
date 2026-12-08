@@ -96,6 +96,8 @@ def export(con, today=None, docs=DOCS):
     if old.exists():
         old.unlink()
     print(f"exported {len(index)} weeks -> docs/weeks/")
+    from . import players                       # player profile pages
+    players.export(con, out=docs / "players")
 
 
 if __name__ == "__main__":

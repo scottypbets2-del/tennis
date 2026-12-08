@@ -1,0 +1,67 @@
+---
+layout: default
+title: Players
+tour: players
+---
+<script>window.PLAYERS_URL = '{{ "/players/" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}';</script>
+{% raw %}
+<style>
+.plh{background:var(--navy);color:#fff}
+.plh h1{margin:0;font-size:clamp(32px,5vw,48px)}
+.plh p{margin:6px 0 0;color:#b9cadb;max-width:70ch}
+.pbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-bottom:8px}
+.pbar label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.pbar input,.pbar select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.pbar input{width:min(320px,85vw)}
+.pcount{margin-left:auto;color:var(--mute);font-size:14px;align-self:center}
+.pt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.pt th{text-align:left;font:600 13px Barlow,sans-serif;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26)}
+.pt td{padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pt tr:last-child td{border-bottom:0}
+.pt .n{text-align:right}
+.pt a{text-decoration:none;font-weight:600}.pt a:hover{text-decoration:underline}
+.dim{color:var(--mute)}
+.more{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+</style>
+<header class="band plh">
+  <h1>Players</h1>
+  <p id="psub">Every player in our draws, with results, serve and return statistics, splits and head-to-heads.</p>
+</header>
+<section class="band" style="padding-top:20px">
+  <div class="pbar">
+    <label>Find a player<input id="pq" type="search" placeholder="Type a name" autocomplete="off" autofocus></label>
+    <label>Country<select id="pc"><option value="">All countries</option></select></label>
+    <label>Show<select id="ps"><option value="played" selected>Played a match</option><option value="all">All players</option><option value="ranked">ATP-ranked</option></select></label>
+    <span class="pcount" id="pcount"></span>
+  </div>
+  <table class="pt">
+    <thead><tr><th>Player</th><th>Country</th><th class="n">ATP rank</th><th class="n">Matches</th><th class="n">W-L</th></tr></thead>
+    <tbody id="pbody"><tr><td colspan="5" class="dim">Loading…</td></tr></tbody>
+  </table>
+  <button class="more" id="pmore" hidden>Show 100 more</button>
+</section>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const fold = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let L = [], shown = 100;
+function draw() {
+  const q = fold($('pq').value.trim()), c = $('pc').value, s = $('ps').value;
+  const list = L.filter(p => (!q || fold(p[1]).includes(q)) && (!c || p[2] === c) && (s === 'all' || (s === 'played' ? p[3] > 0 : p[5] != null)));
+  $('pbody').innerHTML = list.slice(0, shown).map(p => `<tr><td><a href="${esc(window.SITE)}player/?id=${encodeURIComponent(p[0])}">${esc(p[1])}</a></td><td>${esc(p[2])}</td><td class="n">${p[5] ?? '<span class="dim">–</span>'}</td><td class="n">${p[3]}</td><td class="n">${p[4]}-${p[3] - p[4]}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="dim">No players match.</td></tr>';
+  $('pcount').textContent = `${list.length.toLocaleString()} player${list.length === 1 ? '' : 's'}`;
+  $('pmore').hidden = list.length <= shown;
+}
+const reset = () => { shown = 100; draw(); };
+$('pq').addEventListener('input', reset); $('pc').addEventListener('change', reset); $('ps').addEventListener('change', reset);
+$('pmore').addEventListener('click', () => { shown += 100; draw(); });
+fetch(window.PLAYERS_URL + 'index.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  L = d.players;
+  $('pc').innerHTML += [...new Set(L.map(p => p[2]).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  draw();
+}).catch(() => { $('pbody').innerHTML = '<tr><td colspan="5" class="dim">Could not load the players. Try refreshing.</td></tr>'; });
+}
+</script>
+{% endraw %}

@@ -1,0 +1,161 @@
+---
+layout: default
+title: Player
+tour: players
+---
+<script>window.PLAYERS_URL = '{{ "/players/" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}';</script>
+{% raw %}
+<style>
+.ph{background:var(--navy);color:#fff}
+.ph-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.ph h1{margin:0;font-size:clamp(34px,5.5vw,54px)}
+.ph .nat{font:600 15px Barlow,sans-serif;color:var(--ball);margin-left:8px;vertical-align:middle}
+.ph p{margin:6px 0 0;color:#b9cadb}
+.ph a{color:#fff}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 0;padding:0;list-style:none}
+.kpis b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--ball)}
+.kpis span{font-size:13px;color:#b9cadb}
+.rkbox{background:#1d4566;border-radius:12px;padding:14px 18px;min-width:180px}
+.rkbox b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff}
+.rkbox span{font-size:13px;color:#b9cadb}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.jump a{color:#dbe7f2;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:#1d4566}
+.jump a:hover{background:var(--ball);color:var(--navy)}
+.sec{max-width:1240px}
+.sec h2{font-size:28px;margin:0 0 4px}
+.sec .note{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:80ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tt{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+.tt th{text-align:left;font:600 12px Barlow,sans-serif;color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26);position:sticky;top:0}
+.tt td{padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tt tr:last-child td{border-bottom:0}
+.tt .n{text-align:right}
+.tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
+.res{display:inline-block;width:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:2px 0}
+.res.W{background:#1f8a4c;color:#fff}.res.L{background:var(--live);color:#fff}
+.dim{color:var(--mute)}
+.split-main td{font-weight:600}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:20px;color:var(--mute)}
+.err{max-width:640px}
+@media(max-width:700px){.ph-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band ph" id="top">
+  <div class="ph-in">
+    <div>
+      <h1 id="pname">Loading…</h1>
+      <p id="pbio"></p>
+      <ul class="kpis" id="kpis"></ul>
+    </div>
+    <div class="rkbox" id="rkbox" hidden></div>
+  </div>
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
+</header>
+
+<section class="band sec" id="s-upcoming" hidden>
+  <h2>Next up</h2>
+  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th>Opponent</th><th class="n">Opp. ATP rank</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
+</section>
+
+<section class="band sec" id="s-results" hidden>
+  <h2>Recent results</h2>
+  <p class="note" id="rnote"></p>
+  <div class="scroll"><table class="tt"><thead><tr>
+    <th>Date</th><th>Tournament</th><th>Surface</th><th>Rd</th><th></th><th class="n">vRk</th><th>Opponent</th><th>Score</th>
+    <th class="n" title="Dominance ratio: return points won % ÷ serve points lost %">DR</th><th class="n" title="Aces per serve point">A%</th><th class="n" title="Double faults per serve point">DF%</th>
+    <th class="n" title="First serves in">1stIn</th><th class="n" title="First-serve points won">1st%</th><th class="n" title="Second-serve points won">2nd%</th>
+    <th class="n" title="Serve points won">SPW</th><th class="n" title="Return points won">RPW</th><th class="n" title="Break points saved / faced">BPSvd</th>
+  </tr></thead><tbody id="tres"></tbody></table></div>
+</section>
+
+<section class="band sec" id="s-splits" hidden>
+  <h2>Splits</h2>
+  <p class="note">Win/loss, sets and games count every finished match. Serve and return columns use only matches with ITF live-scoring statistics (the "Stats" column says how many).</p>
+  <div class="scroll"><table class="tt"><thead><tr>
+    <th>Split</th><th class="n">M</th><th class="n">W-L</th><th class="n">Win%</th><th class="n">Sets</th><th class="n">Set%</th><th class="n">Games</th><th class="n">Game%</th><th class="n">TB</th>
+    <th class="n">Stats</th><th class="n" title="Service games held">Hld%</th><th class="n" title="Return games broken">Brk%</th><th class="n">A%</th><th class="n">DF%</th><th class="n">1stIn</th><th class="n">1st%</th><th class="n">2nd%</th>
+    <th class="n">SPW</th><th class="n">RPW</th><th class="n" title="Total points won">TPW</th><th class="n">DR</th><th class="n" title="Break points saved / faced">BPSvd</th><th class="n" title="Break points converted / chances">BPCnv</th>
+  </tr></thead><tbody id="tspl"></tbody></table></div>
+</section>
+
+<section class="band sec" id="s-h2h" hidden>
+  <h2>Head-to-heads</h2>
+  <div class="scroll"><table class="tt"><thead><tr><th>Opponent</th><th>Country</th><th class="n">W-L</th><th>Last met</th></tr></thead><tbody id="th2h"></tbody></table></div>
+</section>
+
+<section class="band sec">
+  <p class="note">Data: ITF men's World Tennis Tour draws and live-scoring statistics collected by this site since 7 December 2026, and the ATP rankings. ATP Tour, Challenger and WTA matches will be added.</p>
+</section>
+
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(1) + '%';
+const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
+const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
+const wl = p => `${p[0]}-${p[1]}`;
+const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name || 'Unknown')}</a>` : esc(name || '');
+const tlink = r => `<a href="${esc(window.SITE)}itf-men/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
+const drawName = d => d === 'Q' ? 'Qualifying' : 'Main draw';
+const shortRd = r => (r || '').replace('Qualifying round ', 'Q').replace('Qualifying final', 'QF').replace('Round of ', 'R').replace('Quarterfinals', 'QF').replace('Semifinals', 'SF').replace('Final', 'F');
+
+const id = new URLSearchParams(location.search).get('id');
+if (!id || !/^\d+$/.test(id)) {
+  $('pname').textContent = 'Player not found';
+  $('pbio').innerHTML = `Pick a player from the <a href="${esc(window.SITE)}players/">Players</a> list.`;
+} else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(P => {
+  document.title = `${P.name} · Player`;
+  $('pname').innerHTML = `${esc(P.name)}<span class="nat">${esc(P.nat)}</span>`;
+  const R = P.ranking;
+  $('pbio').innerHTML = [R && R.age ? `Age ${esc(R.age)}` : null, `Country ${esc(P.nat)}`,
+    R && R.url ? `<a href="${esc(R.url)}">ATP profile</a>` : null].filter(Boolean).join(' · ');
+  if (R) {
+    $('rkbox').hidden = false;
+    const mv = R.movement ? (R.movement > 0 ? ` · ▲ ${R.movement}` : ` · ▼ ${-R.movement}`) : '';
+    $('rkbox').innerHTML = `<span>ATP rank</span><b>${R.tied ? 'T' : ''}${esc(R.rank)}</b><span>${Number(R.points).toLocaleString()} points${mv}</span>`;
+  }
+  const all = P.splits.find(s => s.split === 'All matches');
+  $('kpis').innerHTML = all ? [[wl([all.w, all.l]), 'win-loss'], [all.win == null ? '–' : Math.round(all.win) + '%', 'matches won'],
+    [all.hld == null ? '–' : Math.round(all.hld) + '%', 'service games held'], [all.brk == null ? '–' : Math.round(all.brk) + '%', 'return games broken'],
+    [all.dr == null ? '–' : all.dr.toFixed(2), 'dominance ratio']].map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join('')
+    : '<li><b>0-0</b><span>no finished matches yet</span></li>';
+
+  const secs = [];
+  if (P.upcoming.length) {
+    secs.push(['s-upcoming', 'Next up']);
+    $('tup').innerHTML = P.upcoming.map(u => `<tr><td>${tlink(u)}</td><td>${drawName(u.draw)}</td><td>${esc(u.rd)}</td><td>${plink(u.opp, u.opp_name)} <span class="dim">${esc(u.opp_nat)}</span></td><td class="n">${num(u.opp_rank)}</td><td>${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : 'To be played'}</td></tr>`).join('');
+  }
+  if (P.results.length) {
+    secs.push(['s-results', 'Recent results']);
+    const withSt = P.results.filter(r => r.st).length;
+    $('rnote').textContent = `${P.results.length} finished match${P.results.length === 1 ? '' : 'es'}; serve and return statistics for ${withSt} of them.`;
+    $('tres').innerHTML = P.results.map(r => {
+      const s = r.st || {};
+      return `<tr><td>${day(r.date)}</td><td>${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${esc(r.surf)}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
+        <td class="n">${num(r.opp_rank)}</td><td>${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
+        <td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
+        <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${r.st ? pair(s.bp_saved) : '<span class="dim">–</span>'}</td></tr>`;
+    }).join('');
+  }
+  if (P.splits.length) {
+    secs.push(['s-splits', 'Splits']);
+    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td>${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pct(s.win)}</td>
+      <td class="n">${wl(s.sets)}</td><td class="n">${pct(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pct(s.game)}</td><td class="n">${wl(s.tb)}</td>
+      <td class="n">${s.stats_m}</td><td class="n">${pct(s.hld)}</td><td class="n">${pct(s.brk)}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
+      <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${pct(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td></tr>`).join('');
+  }
+  if (P.h2h.length) {
+    secs.push(['s-h2h', 'Head-to-heads']);
+    $('th2h').innerHTML = P.h2h.map(([o, n, c, w, l, last]) => `<tr><td>${plink(o, n)}</td><td>${esc(c)}</td><td class="n">${w}-${l}</td><td>${day(last)}</td></tr>`).join('');
+  }
+  for (const [sid] of secs) $(sid).hidden = false;
+  $('jump').innerHTML = secs.map(([sid, label]) => `<a href="#${sid}">${esc(label)}</a>`).join('');
+}).catch(() => {
+  $('pname').textContent = 'Player not found';
+  $('pbio').innerHTML = `We don't have matches for this player yet. Try the <a href="${esc(window.SITE)}players/">Players</a> list.`;
+});
+}
+</script>
+{% endraw %}
