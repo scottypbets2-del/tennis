@@ -63,6 +63,10 @@ def value_of(display):
         return None
 
 
+class Unreachable(Exception):
+    pass
+
+
 class Live:
     """Calls the live-scoring service from inside an open world.tennis page, the way the
     ITF's own widgets do (the service turns away requests that don't come from a page)."""
@@ -75,8 +79,10 @@ class Live:
         r = self.page.context.request.get(API + path, timeout=60000, headers={
             "Origin": "https://www.world.tennis", "Referer": "https://www.world.tennis/",
             "Accept": "application/json, text/plain, */*"})
+        if r.status == 403:                    # the service blocks cloud/data-centre networks
+            raise Unreachable("live-scoring service blocks this network (HTTP 403)")
         if not r.ok:
-            print(f"  live-scoring direct request: HTTP {r.status} {r.text()[:300]!r}", flush=True)
+            print(f"  live-scoring direct request: HTTP {r.status} {r.text()[:200]!r}", flush=True)
             return None
         return r.json()
 
@@ -84,6 +90,8 @@ class Live:
         for attempt in range(3):
             try:
                 status, body = self._in_page(path, slim_list)
+            except Unreachable:
+                raise
             except Exception as e:
                 print(f"  in-page call failed ({e}); trying a direct request", flush=True)
                 j = self.direct(path)

@@ -150,6 +150,8 @@ def main():
             keys = [r[0] for r in con.execute("SELECT tournament_key FROM tournaments WHERE end_date >= ?", (since,))]
             print(f"stats step: page is on {page.url}", flush=True)
             stats.run(con, page, keys, today, db.now(), back_days=args.stats_days)
+        except stats.Unreachable as e:          # expected on GitHub's servers: not counted as an error
+            print(f"stats step skipped: {e}", flush=True)
         except Exception as e:                  # stats are a bonus: never lose the draws over them
             errors += 1
             print(f"stats step failed: {e}", flush=True)
