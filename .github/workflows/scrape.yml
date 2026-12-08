@@ -1,9 +1,19 @@
 name: Update draws
 
+# GitHub's scheduler often starts jobs late or skips slots, so instead of relying on it
+# for the 30-minute rhythm, each run stays alive for ~5.5 hours and updates every
+# 30 minutes itself. The hourly schedule just makes sure the next run is always queued
+# (the concurrency group keeps exactly one running and at most one waiting).
+
 on:
   schedule:
-    - cron: "7,37 * * * *"      # every 30 minutes (UTC); GitHub may start runs a few minutes late
-  workflow_dispatch:            # lets you run it by hand from the Actions tab
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      once:
+        description: "Run a single update and stop"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -15,7 +25,7 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -29,19 +39,28 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Scrape ITF draws
-        run: python -m scraper.run
-
-      - name: Save changes
-        if: always()
+      - name: Update every 30 minutes
+        env:
+          ONCE: ${{ inputs.once }}
         run: |
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tennis.db docs/data.json
-          if git diff --cached --quiet; then
-            echo "No changes"
-          else
-            git commit -m "Update draws $(date -u +'%Y-%m-%d %H:%M') UTC"
-            git pull --rebase -X theirs origin main || true
-            git push
-          fi
+          end=$(( $(date +%s) + 330*60 ))          # stop after ~5.5 hours
+          while :; do
+            start=$(date +%s)
+            echo "::group::Update at $(date -u +'%H:%M') UTC"
+            python -m scraper.run || echo "scrape failed, will try again next round"
+            git add data/tennis.db docs/data.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Update draws $(date -u +'%Y-%m-%d %H:%M') UTC"
+              for i in 1 2 3; do
+                git pull -q --rebase -X theirs origin main && git push -q && break
+                sleep 5
+              done
+            fi
+            echo "::endgroup::"
+            [ "$ONCE" = "true" ] && break
+            next=$(( start + 30*60 ))
+            [ $next -ge $end ] && break
+            sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
+          done
