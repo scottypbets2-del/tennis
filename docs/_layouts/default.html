@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}
     <a class="brand" href="{{ '/' | relative_url }}"><i></i>{{ site.title }}</a>
     <nav class="nav" aria-label="Sections">
       <a href="{{ '/' | relative_url }}"{% if page.url == '/' or page.layout == 'post' %} aria-current="page"{% endif %}>Home</a>
-      {% for t in site.tours %}<a href="{{ t.url | relative_url }}"{% if page.tour == t.id %} aria-current="page"{% endif %}>{{ t.name }}</a>{% endfor %}
+      {% for t in site.tours %}<a href="{{ t.url | relative_url }}"{% if page.tour == t.id and page.layout != 'post' %} aria-current="page"{% endif %}>{{ t.name }}</a>{% endfor %}
     </nav>
   </div>
 </header>

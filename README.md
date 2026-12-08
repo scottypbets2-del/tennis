@@ -23,6 +23,29 @@ A database of ITF men's World Tennis Tour draws and results, updated about every
 
 Run it by hand: **Actions → Update draws → Run workflow**.
 
+## Writing a blog post
+
+Posts live in `docs/_posts/`. To add one on github.com:
+
+1. Open `docs/_posts` and click **Add file → Create new file**.
+2. Name it with the date and a short title, e.g. `2026-12-08-antalya-preview.md`.
+3. Paste this at the top, fill it in, then write the story underneath:
+
+```
+---
+title: "Your headline here"
+description: "One or two sentences shown on the home page."
+tour: itf-men          # atp, challenger, itf-men, wta or itf-women
+---
+
+Your story starts here. Leave a blank line between paragraphs.
+**Bold** with double stars, and ## for a subheading.
+```
+
+4. Click **Commit changes**. The post appears on the home page within a couple of minutes.
+
+The newest post is featured at the top of the home page. To remove a post, delete its file.
+
 ## Looking at the data
 
 Open `data/tennis.db` in [DB Browser for SQLite](https://sqlitebrowser.org/) (free).
