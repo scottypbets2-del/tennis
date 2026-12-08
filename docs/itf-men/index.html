@@ -3,7 +3,7 @@ layout: default
 title: ITF Men
 tour: itf-men
 ---
-<script>window.DATA_URL = '{{ '/data.json' | relative_url }}';</script>
+<script>window.WEEKS_URL = '{{ '/weeks/' | relative_url }}';</script>
 {% raw %}
 <style>
 .top{background:var(--navy);color:#fff;padding-bottom:0}
@@ -18,10 +18,16 @@ tour: itf-men
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab[aria-selected=true] small{color:var(--mute)}
+.wk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.wk label{font-size:14px;color:#b9cadb}
+.wk select{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 36px 0 12px;border-radius:8px;border:1px solid #2d5a80;background:#1d4566;color:#fff;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#d4e33c 50%),linear-gradient(135deg,#d4e33c 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
+.wk button{min-height:44px;min-width:44px;border:1px solid #2d5a80;border-radius:8px;background:#1d4566;color:#fff;font-size:18px;cursor:pointer}
+.wk button:disabled{opacity:.35;cursor:default}
 </style>
 <header class="band top">
   <h1>ITF men's World Tennis Tour draws</h1>
   <p id="sub">Loading the latest draws…</p>
+  <div class="wk"><label for="week">Week</label><button id="wprev" aria-label="Previous week">‹</button><select id="week" aria-label="Tour week"></select><button id="wnext" aria-label="Next week">›</button></div>
   <ul class="stats" id="stats"></ul>
   <nav class="tabs" id="tabs" aria-label="Tournaments"></nav>
 </header>
@@ -191,8 +197,11 @@ function find() {
 function setup() {
   P = D.players; const T = D.tours;
   const ms = T.flatMap(t => Object.values(t.draws).flatMap(d => d.m));
-  const upd = new Date(D.updated);
-  $('sub').textContent = `Events running this week and next. Last updated ${upd.toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})}.`;
+  const upd = new Date(IDX.updated);
+  $('sub').textContent = `Tournaments in the week of ${weekLabel(D.week)}. Last updated ${upd.toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})}.`;
+  $('week').value = D.week;
+  const i = IDX.weeks.findIndex(w => w.week === D.week);
+  $('wnext').disabled = i <= 0; $('wprev').disabled = i >= IDX.weeks.length - 1;
   $('stats').innerHTML = [[T.length, 'tournaments'], [Object.keys(P).length, 'players'], [ms.filter(m => m[2] === 'PC').length, 'matches finished'], [ms.filter(m => m[2] === 'IP').length, 'in progress'], [ms.filter(m => m[2] === 'TP' && m[4] && m[7]).length, 'set and waiting']]
     .map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('');
   $('tabs').innerHTML = T.map(t => `<button class="tab" data-id="${esc(t.id)}"><span class="dot" style="background:${surfCol(t.surf)}"></span>${esc(t.name)}<small>${esc(t.cat)} · ${esc(t.surf)} · ${fmtDay(t.start)}</small></button>`).join('');
@@ -249,15 +258,49 @@ $('draw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 
 $('px').addEventListener('click', closeMatch);
 $('pane').addEventListener('click', e => { if (e.target === $('pane')) closeMatch(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMatch(); });
-addEventListener('hashchange', () => D && render());
-fetch(window.DATA_URL, {cache: 'no-store'}).then(r => r.json()).then(d => {
-  D = d;
-  if (!D.tours.length) { $('sub').textContent = 'No tournaments in the data yet.'; return; }
-  const t0 = D.tours.find(x => x.id === location.hash.slice(1)) || D.tours[0];
-  draw = t0.draws.M ? 'M' : 'Q';
-  setup();
+addEventListener('hashchange', () => {
+  if (!D) return;
+  const h = location.hash.slice(1);
+  if (D.tours.some(t => t.id === h)) return render();
+  const w = IDX && IDX.weeks.find(x => x.tours.some(t => t.id === h));
+  if (w) loadWeek(w.week, true);
+});
+let IDX = null;
+const weekLabel = w => new Date(w + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+const getJSON = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+function pickWeek() {
+  // the week holding the tournament in the link, else this week, else the latest week that has started
+  const h = location.hash.slice(1);
+  const byHash = h && IDX.weeks.find(w => w.tours.some(t => t.id === h));
+  if (byHash) return byHash.week;
+  const now = new Date(); const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const current = IDX.weeks.find(w => w.week <= today && w.end >= today);
+  return (current || IDX.weeks.find(w => w.week <= today) || IDX.weeks[IDX.weeks.length - 1]).week;
+}
+function loadWeek(wk, keepHash) {
+  return getJSON(window.WEEKS_URL + wk + '.json').then(d => {
+    D = d;
+    if (!keepHash || !D.tours.some(t => t.id === location.hash.slice(1))) history.replaceState(null, '', '#' + (D.tours[0]?.id || ''));
+    const t0 = D.tours.find(x => x.id === location.hash.slice(1)) || D.tours[0];
+    draw = t0 && t0.draws.M ? 'M' : 'Q';
+    setup();
+  });
+}
+function loadIndex(keepHash) {
+  return getJSON(window.WEEKS_URL + 'index.json').then(ix => {
+    IDX = ix;
+    $('week').innerHTML = IDX.weeks.map(w => `<option value="${esc(w.week)}">Week of ${esc(weekLabel(w.week))} · ${w.tours.length} event${w.tours.length === 1 ? '' : 's'}</option>`).join('');
+  });
+}
+$('week').addEventListener('change', e => loadWeek(e.target.value, false));
+$('wprev').addEventListener('click', () => { const i = IDX.weeks.findIndex(w => w.week === D.week); if (i < IDX.weeks.length - 1) loadWeek(IDX.weeks[i + 1].week, false); });
+$('wnext').addEventListener('click', () => { const i = IDX.weeks.findIndex(w => w.week === D.week); if (i > 0) loadWeek(IDX.weeks[i - 1].week, false); });
+loadIndex().then(() => {
+  if (!IDX.weeks.length) { $('sub').textContent = 'No tournaments in the data yet.'; return; }
+  return loadWeek(pickWeek(), true);
 }).catch(() => { $('sub').textContent = 'Could not load the draw data. Try refreshing.'; });
-setInterval(() => fetch(window.DATA_URL, {cache: 'no-store'}).then(r => r.json()).then(d => { if (d.updated !== D?.updated) { D = d; setup(); } }).catch(() => {}), 5 * 60 * 1000);
+// pick up new data every 5 minutes, staying on the week being viewed
+setInterval(() => { const u = IDX && IDX.updated; loadIndex().then(() => { if (D && IDX.updated !== u) loadWeek(D.week, true); }).catch(() => {}); }, 5 * 60 * 1000);
 }
 </script>
 {% endraw %}
