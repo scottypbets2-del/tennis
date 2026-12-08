@@ -1,0 +1,90 @@
+<script>window.RANK_URL = '{{ "/rankings/" | relative_url }}{{ include.data }}.json';</script>
+{% raw %}
+<style>
+.rhead{background:var(--navy);color:#fff}
+.rhead h1{margin:0;font-size:clamp(32px,5vw,48px)}
+.rhead p{margin:6px 0 0;color:#b9cadb}
+.rstats{display:flex;flex-wrap:wrap;gap:10px 32px;margin:18px 0 0;padding:0;list-style:none}
+.rstats b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif;color:var(--ball)}
+.rstats span{font-size:14px;color:#b9cadb}
+.rbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-bottom:8px}
+.rbar label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.rbar input,.rbar select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.rbar input{width:min(280px,80vw)}
+.rcount{margin-left:auto;color:var(--mute);font-size:14px;align-self:center}
+.rwrap{padding-top:0}
+.rt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.rt th{text-align:left;font:600 13px Barlow,sans-serif;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26)}
+.rt td{padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rt tr:last-child td{border-bottom:0}
+.rt .n{text-align:right}
+.rt .rk{font:700 18px "Barlow Condensed",sans-serif;width:56px}
+.rt .pl a{text-decoration:none;font-weight:600}.rt .pl a:hover{text-decoration:underline}
+.mv{font-size:13px;font-weight:600;white-space:nowrap}.mv.up{color:#1f8a4c}.mv.dn{color:var(--live)}.mv.eq{color:var(--mute)}
+.rt tr.top10 .rk{color:var(--hard)}
+.more{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.rnote{color:var(--mute);font-size:14px;margin:14px 0 0}
+@media(max-width:600px){.rt .hide{display:none}.rt td,.rt th{padding:8px 8px}.rcount{margin-left:0}}
+</style>
+<header class="band rhead">
+  <h1 id="rtitle"></h1>
+  <p id="rsub">Loading the rankings…</p>
+  <ul class="rstats" id="rstats"></ul>
+</header>
+<section class="band rwrap">
+  <div class="rbar">
+    <label>Find a player<input id="rq" type="search" placeholder="Type a name" autocomplete="off"></label>
+    <label>Country<select id="rc"><option value="">All countries</option></select></label>
+    <label>Ranks<select id="rr"><option value="all">All</option><option value="1-100">Top 100</option><option value="101-200">101–200</option><option value="201-500">201–500</option><option value="501-1000">501–1000</option><option value="1001-9999">1001+</option></select></label>
+    <span class="rcount" id="rcount"></span>
+  </div>
+  <table class="rt">
+    <thead><tr><th class="n">Rank</th><th>Move</th><th>Player</th><th>Country</th><th class="n hide">Age</th><th class="n">Points</th><th class="n hide">Events</th></tr></thead>
+    <tbody id="rbody"></tbody>
+  </table>
+  <button class="more" id="rmore" hidden>Show 100 more</button>
+  <p class="rnote" id="rnote"></p>
+</section>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? '–' : Number(n).toLocaleString();
+let R = null, shown = 100, list = [];
+const TITLES = {atp: 'ATP singles rankings', wta: 'WTA singles rankings'};
+const SOURCE = {atp: 'the ATP Tour (atptour.com)', wta: 'the WTA (wtatennis.com)'};
+function mv(m) {
+  if (!m) return '<span class="mv eq">–</span>';
+  return m > 0 ? `<span class="mv up">▲ ${m}</span>` : `<span class="mv dn">▼ ${-m}</span>`;
+}
+function draw() {
+  const q = $('rq').value.trim().toLowerCase(), c = $('rc').value, rr = $('rr').value;
+  const [lo, hi] = rr === 'all' ? [0, 1e9] : rr.split('-').map(Number);
+  list = R.rows.filter(r => (!q || r[2].toLowerCase().includes(q)) && (!c || r[3] === c) && r[0] >= lo && r[0] <= hi);
+  const part = list.slice(0, shown);
+  $('rbody').innerHTML = part.map(r => `<tr class="${r[0] <= 10 ? 'top10' : ''}"><td class="n rk">${r[1] ? 'T' : ''}${r[0]}</td><td>${mv(r[6])}</td><td class="pl">${r[8] ? `<a href="${esc(r[8])}">${esc(r[2])}</a>` : esc(r[2])}</td><td>${esc(r[3])}</td><td class="n hide">${r[4] ?? '–'}</td><td class="n">${fmt(r[5])}</td><td class="n hide">${r[7] ?? '–'}</td></tr>`).join('')
+    || '<tr><td colspan="7" style="color:var(--mute)">No players match.</td></tr>';
+  $('rcount').textContent = `${list.length.toLocaleString()} player${list.length === 1 ? '' : 's'}`;
+  $('rmore').hidden = list.length <= shown;
+}
+const reset = () => { shown = 100; draw(); };
+for (const id of ['rq', 'rc', 'rr']) $(id).addEventListener(id === 'rq' ? 'input' : 'change', reset);
+$('rmore').addEventListener('click', () => { shown += 100; draw(); });
+fetch(window.RANK_URL, {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  R = d;
+  $('rtitle').textContent = TITLES[d.tour];
+  const wk = new Date(d.week + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+  $('rsub').textContent = `Rankings of ${wk}. Updated every Monday.`;
+  const one = d.rows[0];
+  const up = d.rows.filter(r => r[0] <= 200).reduce((a, r) => (r[6] || 0) > (a ? a[6] || 0 : 0) ? r : a, null);
+  $('rstats').innerHTML = [[d.rows.length.toLocaleString(), 'ranked players'], [one ? esc(one[2]) : '–', `world No. 1 · ${one ? fmt(one[5]) : ''} pts`],
+    up && up[6] > 0 ? [esc(up[2]), `biggest riser in the top 200 · ▲ ${up[6]} to No. ${up[0]}`] : null].filter(Boolean)
+    .map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join('');
+  const cs = [...new Set(d.rows.map(r => r[3]).filter(Boolean))].sort();
+  $('rc').innerHTML += cs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('rnote').textContent = `Source: ${SOURCE[d.tour]}. Move = places up or down since the previous week. Events = tournaments counting towards the ranking. Player names link to their official profiles.`;
+  draw();
+}).catch(() => { $('rsub').textContent = 'The rankings will appear here after the first weekly update.'; });
+}
+</script>
+{% endraw %}

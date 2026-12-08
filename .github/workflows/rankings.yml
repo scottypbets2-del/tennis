@@ -1,0 +1,41 @@
+name: Update rankings
+
+# ATP and WTA rankings come out on Mondays. Check a few times on Monday and Tuesday
+# (in case a list is published late), or run it by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "41 6,12,18 * * 1,2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rankings
+  cancel-in-progress: false
+
+jobs:
+  rankings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Get ATP and WTA rankings
+        run: python -m scraper.rankings
+      - name: Save changes
+        if: always()
+        run: |
+          git config user.name "tennis-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/rankings.db docs/rankings
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "Update rankings $(date -u +'%Y-%m-%d')"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep 10; done
