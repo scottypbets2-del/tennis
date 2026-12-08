@@ -80,7 +80,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--date", help="pretend today is YYYY-MM-DD")
-    ap.add_argument("--stats-days", type=int, default=2, help="how many past days to look for match stats")
     args = ap.parse_args()
     today = date.fromisoformat(args.date) if args.date else date.today()
 
@@ -144,19 +143,15 @@ def main():
             note = f"blocked on calendar: {e}"
             print(note, flush=True)
 
-        # Match statistics, from the ITF's live-scoring service (a separate site, no bot check)
-        try:
-            since = (today - timedelta(days=args.stats_days + 1)).isoformat()
-            keys = [r[0] for r in con.execute("SELECT tournament_key FROM tournaments WHERE end_date >= ?", (since,))]
-            print(f"stats step: page is on {page.url}", flush=True)
-            stats.run(con, page, keys, today, db.now(), back_days=args.stats_days)
-        except stats.Unreachable as e:          # expected on GitHub's servers: not counted as an error
-            print(f"stats step skipped: {e}", flush=True)
-        except Exception as e:                  # stats are a bonus: never lose the draws over them
-            errors += 1
-            print(f"stats step failed: {e}", flush=True)
         finally:
             browser.close()
+
+    # Match statistics: collected on the home PC (see stats.py), loaded here
+    try:
+        stats.ingest(con)
+    except Exception as e:                      # stats are a bonus: never lose the draws over them
+        errors += 1
+        print(f"stats step failed: {e}", flush=True)
 
     con.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?)",
                 (started, db.now(), n_t, n_d, n_m, errors, note))
