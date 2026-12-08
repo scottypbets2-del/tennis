@@ -64,14 +64,34 @@ def value_of(display):
 
 
 class Live:
-    def __init__(self, request):
-        self.req = request          # Playwright APIRequestContext
+    """Calls the live-scoring service from inside an open world.tennis page, the way the
+    ITF's own widgets do (the service turns away requests that don't come from a page)."""
 
-    def get(self, path):
+    def __init__(self, page):
+        self.page = page
+
+    def get(self, path, slim_list=False):
         for attempt in range(3):
-            r = self.req.get(API + path, timeout=60000)
-            if r.ok:
-                return r.json()
+            status, body = self.page.evaluate(
+                """async ([url, slim]) => {
+                     const r = await fetch(url, {headers: {'Accept': 'application/json'}});
+                     if (!r.ok) return [r.status, null];
+                     const j = await r.json();
+                     if (!slim) return [200, j];
+                     // keep only what we need from the (large) daily match list
+                     const out = [];
+                     for (const t of Object.values(j.data || {}))
+                       for (const ms of Object.values(t.courts || {}))
+                         for (const m of ms)
+                           if ((m.tennisId || '').startsWith('M-ITF'))
+                             out.push({id: m.id, tennisId: m.tennisId, dateStartLocal: m.dateStartLocal,
+                                       status: (m.matchStatus || {}).name || ''});
+                     return [200, out];
+                   }""",
+                [API + path, slim_list])
+            if status == 200:
+                return body
+            print(f"  live-scoring service answered {status} on {path}; retrying", flush=True)
             time.sleep(5 * (attempt + 1))
         raise RuntimeError(f"live-scoring service failed on {path}")
 
@@ -80,26 +100,23 @@ def link_matches(con, live, days, tournament_keys, now):
     """Find our matches in the live-scoring service's daily lists and remember their ids."""
     found = 0
     for day in days:
-        data = live.get(f"custom/wttCompleteMatchList/{day.isoformat()}").get("data") or {}
-        for tour in data.values():
-            for matches in (tour.get("courts") or {}).values():
-                for m in matches:
-                    key = parse_tennis_id(m.get("tennisId"))
-                    if not key or key[0] not in tournament_keys:
-                        continue
-                    row = con.execute(
-                        "SELECT match_id FROM matches WHERE tournament_key=? AND draw=? AND round=? AND draw_position=?",
-                        key).fetchone()
-                    if not row:
-                        continue
-                    status = ((m.get("matchStatus") or {}).get("name") or "").lower()
-                    con.execute(
-                        """INSERT INTO match_links (match_id, live_id, match_date, live_status, checked_at)
-                           VALUES (?,?,?,?,?)
-                           ON CONFLICT(match_id) DO UPDATE SET live_id=excluded.live_id,
-                             match_date=excluded.match_date, live_status=excluded.live_status""",
-                        (row[0], m["id"], m.get("dateStartLocal") or day.isoformat(), status, None))
-                    found += 1
+        for m in live.get(f"custom/wttCompleteMatchList/{day.isoformat()}", slim_list=True) or []:
+            key = parse_tennis_id(m.get("tennisId"))
+            if not key or key[0] not in tournament_keys:
+                continue
+            row = con.execute(
+                "SELECT match_id FROM matches WHERE tournament_key=? AND draw=? AND round=? AND draw_position=?",
+                key).fetchone()
+            if not row:
+                continue
+            status = (m.get("status") or "").lower()
+            con.execute(
+                """INSERT INTO match_links (match_id, live_id, match_date, live_status, checked_at)
+                   VALUES (?,?,?,?,?)
+                   ON CONFLICT(match_id) DO UPDATE SET live_id=excluded.live_id,
+                     match_date=excluded.match_date, live_status=excluded.live_status""",
+                (row[0], m["id"], m.get("dateStartLocal") or day.isoformat(), status, None))
+            found += 1
         time.sleep(random.uniform(1.0, 2.0))
     return found
 
@@ -139,9 +156,9 @@ def collect_stats(con, live, now, limit=150):
     return len(todo), got
 
 
-def run(con, request, tournament_keys, today, now, back_days=2):
+def run(con, page, tournament_keys, today, now, back_days=2):
     migrate(con)
-    live = Live(request)
+    live = Live(page)
     days = [today + timedelta(days=d) for d in range(-back_days, 2)]
     linked = link_matches(con, live, days, set(tournament_keys), now)
     con.commit()
