@@ -1,0 +1,38 @@
+---
+layout: default
+---
+<style>
+.phead{background:var(--navy);color:#fff}
+.phead-in{max-width:760px;margin:0 auto}
+.kick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:#b9cadb}
+.chip{display:inline-block;font:600 13px/1 Barlow,sans-serif;padding:5px 8px;border-radius:999px;background:var(--ball);color:var(--navy);text-decoration:none}
+.phead h1{font-size:clamp(34px,5.5vw,54px);margin:12px 0 0;text-wrap:balance}
+.phead p{margin:12px 0 0;color:#d4e0ea;font-size:18px}
+.body{max-width:760px;margin:0 auto;font-size:17px}
+.body h2{font-size:30px;margin:36px 0 8px}
+.body h3{font-size:23px;margin:28px 0 6px}
+.body img{max-width:100%;height:auto;border-radius:10px}
+.body blockquote{margin:20px 0;padding:4px 0 4px 18px;border-left:4px solid var(--ball);color:var(--mute)}
+.body table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}
+.body th,.body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.cta a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+.cta a.go{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style>
+<header class="band phead">
+  <div class="phead-in">
+    <div class="kick">
+      {% for t in site.tours %}{% if t.id == page.tour %}<a class="chip" href="{{ t.url | relative_url }}">{{ t.name }}</a>{% endif %}{% endfor %}
+      <span>{{ page.date | date: "%A %-d %B %Y" }}</span>
+    </div>
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p>{{ page.description }}</p>{% endif %}
+  </div>
+</header>
+<article class="band body">
+  {{ content }}
+  <div class="cta">
+    {% for t in site.tours %}{% if t.id == page.tour %}<a class="go" href="{{ t.url | relative_url }}{% if page.draw %}#{{ page.draw }}{% endif %}">See the {{ t.name }} draws</a>{% endif %}{% endfor %}
+    <a href="{{ '/' | relative_url }}">All stories</a>
+  </div>
+</article>

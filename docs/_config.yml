@@ -1,0 +1,16 @@
+title: Tennis Draws
+description: Tournament blogs and live draws from the ATP, Challenger, ITF and WTA tours.
+baseurl: "/tennis"
+url: "https://scottypbets2-del.github.io"
+markdown: kramdown
+permalink: /blog/:year/:month/:day/:title/
+timezone: America/New_York
+
+# The tour tabs shown on every page, in order.
+tours:
+  - { id: atp,        name: "ATP",            url: "/atp/" }
+  - { id: challenger, name: "ATP Challenger", url: "/challenger/" }
+  - { id: itf-men,    name: "ITF Men",        url: "/itf-men/" }
+  - { id: wta,        name: "WTA",            url: "/wta/" }
+  - { id: itf-women,  name: "ITF Women",      url: "/itf-women/" }
+

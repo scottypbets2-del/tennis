@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tennis desk — tournament stories up front, live draws one tap away.
+   IDEA: the clubhouse noticeboard: the news column, with draw sheets pinned under each tour's tab.
+   PICTURE: on the blog, the lead story's big headline block in court navy; on tour pages, the bracket.
+   COLOUR and TYPE: court navy, clay orange, hard-court blue, ball-yellow accent; Barlow Condensed headings + Barlow text.
+   LAYOUT: navy masthead with tour tabs on every page, then the page's own content. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0c1620);--card:light-dark(#fff,#13212e);--ink:light-dark(#0f1d2a,#e7eef4);--mute:light-dark(#5a6b7a,#93a6b6);--line:light-dark(#d5dde4,#26394a);--navy:#12304a;--navy2:#1d4566;--clay:#c4562b;--hard:#2a6fb0;--ball:#d4e33c;--live:#d6264a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.1}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.mast{background:var(--navy);color:#fff;padding:0 max(4vw,16px)}
+.mast-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;min-height:64px}
+.brand{font:700 26px/1 "Barlow Condensed",sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px;padding:12px 0}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.15)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+.nav a{flex:none;text-decoration:none;color:#c9d8e6;padding:0 12px;min-height:44px;display:flex;align-items:center;border-radius:8px;font-weight:500;white-space:nowrap}
+.nav a:hover{background:var(--navy2);color:#fff}
+.nav a[aria-current=page]{background:var(--ball);color:var(--navy);font-weight:600}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <a class="brand" href="{{ '/' | relative_url }}"><i></i>{{ site.title }}</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="{{ '/' | relative_url }}"{% if page.url == '/' or page.layout == 'post' %} aria-current="page"{% endif %}>Home</a>
+      {% for t in site.tours %}<a href="{{ t.url | relative_url }}"{% if page.tour == t.id %} aria-current="page"{% endif %}>{{ t.name }}</a>{% endfor %}
+    </nav>
+  </div>
+</header>
+<main>
+{{ content }}
+</main>
+<footer class="band foot">
+  <p>{{ site.title }} · Tournament draws come from the tours' official websites and update about every 30 minutes.</p>
+</footer>
+</body>
+</html>
