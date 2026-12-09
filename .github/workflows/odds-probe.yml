@@ -1,5 +1,8 @@
 name: Odds probe (test)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      script: {default: "tools/odds_probe.py"}
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -8,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python tools/odds_probe.py
+      - run: python "${{ inputs.script }}"
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
