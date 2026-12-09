@@ -58,6 +58,33 @@ def break_points(seq):
     return bps
 
 
+def collapse_point_games(games):
+    """Split the compact records, folding a match tiebreak back into one game.
+
+    The ITF feed stores a match tiebreak (e.g. [13-11] in place of a 3rd set) as one
+    "game" per point. A set where every game has a single point is that case: it is
+    turned into one tiebreak game (server = first server, points = winner side per point).
+    """
+    rows = []
+    for g in games:
+        parts = str(g).split("|")
+        if len(parts) == 6:
+            rows.append(parts)
+    out, by_set = [], {}
+    for r in rows:
+        by_set.setdefault(r[0], []).append(r)
+    for set_no, rs in by_set.items():
+        if len(rs) > 1 and all(len(r[5]) == 1 for r in rs):
+            rs.sort(key=lambda r: int(r[1]))
+            pts = "".join(r[5] for r in rs)
+            a, b = pts.count("1"), pts.count("2")
+            win = "1" if a > b else "2" if b > a else "0"
+            out.append([set_no, "1", rs[0][2], win, "1", pts])
+        else:
+            out.extend(rs)
+    return out
+
+
 def ingest_match(con, match_id, p1, p2, pbp):
     """Store one match's games from the compact point-by-point record."""
     games = (pbp or {}).get("games") or []
@@ -79,11 +106,7 @@ def ingest_match(con, match_id, p1, p2, pbp):
         side = {"1": p1, "2": p2}
     con.execute("DELETE FROM games WHERE match_id=?", (match_id,))
     n = 0
-    for g in games:
-        try:
-            set_no, game_no, srv, win, tb, pts = str(g).split("|")
-        except ValueError:
-            continue
+    for set_no, game_no, srv, win, tb, pts in collapse_point_games(games):
         server, returner = side.get(srv), side.get("2" if srv == "1" else "1")
         tb = int(tb)
         seq = "".join("S" if c == srv else "R" for c in pts) if not tb else pts
