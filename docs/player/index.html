@@ -38,6 +38,10 @@ tour: players
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
 .res{display:inline-block;width:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:2px 0}
 .res.W{background:#1f8a4c;color:#fff}.res.L{background:var(--live);color:#fff}
+.sf{display:inline-block;border-radius:4px;font-weight:700;font-size:12px;padding:2px 7px;white-space:nowrap;background:#e6e8ec;color:#1b2330}
+.sf-hard{background:#1f63c6;color:#fff}.sf-indoor-hard{background:#a9d4f7;color:#0d3a66}
+.sf-clay{background:#e0661c;color:#fff}.sf-indoor-clay{background:#fcc896;color:#6b3208}
+.sf-grass{background:#9fdc8a;color:#1f4d12}
 .dim{color:var(--mute)}
 .split-main td{font-weight:600}
 .bpk{display:flex;flex-wrap:wrap;gap:10px 28px;margin:4px 0 14px;padding:0;list-style:none}
@@ -188,7 +192,7 @@ if (!id || !/^\d+$/.test(id)) {
     $('rnote').textContent = `${P.results.length} finished match${P.results.length === 1 ? '' : 'es'}; serve and return statistics for ${withSt} of them.`;
     $('tres').innerHTML = P.results.map(r => {
       const s = r.st || {};
-      return `<tr><td>${day(r.date)}</td><td class="wrap">${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${esc(r.surf)}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
+      return `<tr><td>${day(r.date)}</td><td class="wrap">${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${r.surf ? `<span class="sf sf-${esc(r.surf.toLowerCase().replace(/\s+/g, '-'))}">${esc(r.surf)}</span>` : ''}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
         <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td class="wrap">${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
         <td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
         <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${r.st ? pair(s.bp_saved) : '<span class="dim">–</span>'}</td><td class="n">${pair(r.mbc)}</td><td class="n">${pair(r.sbp)}</td></tr>`;
