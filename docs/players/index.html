@@ -35,7 +35,7 @@ tour: players
     <span class="pcount" id="pcount"></span>
   </div>
   <table class="pt">
-    <thead><tr><th>Player</th><th>Country</th><th class="n">ATP rank</th><th class="n">Matches</th><th class="n">W-L</th></tr></thead>
+    <thead><tr><th>Player</th><th>Country</th><th class="n" data-tip="Current ATP singles ranking (blank if unranked).">ATP rank</th><th class="n" data-tip="Finished matches in our database (ITF men’s events since 7 December 2026).">Matches</th><th class="n">W-L</th></tr></thead>
     <tbody id="pbody"><tr><td colspan="5" class="dim">Loading…</td></tr></tbody>
   </table>
   <button class="more" id="pmore" hidden>Show 100 more</button>
@@ -65,3 +65,4 @@ fetch(window.PLAYERS_URL + 'index.json', {cache: 'no-store'}).then(r => r.json()
 }
 </script>
 {% endraw %}
+{% include tips.html %}

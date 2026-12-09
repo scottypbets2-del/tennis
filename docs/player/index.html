@@ -54,17 +54,17 @@ tour: players
 
 <section class="band sec" id="s-upcoming" hidden>
   <h2>Next up</h2>
-  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th class="n">Rk</th><th class="n">vRk</th><th>Opponent</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
+  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
 </section>
 
 <section class="band sec" id="s-results" hidden>
   <h2>Recent results</h2>
   <p class="note" id="rnote"></p>
   <div class="scroll"><table class="tt"><thead><tr>
-    <th>Date</th><th>Tournament</th><th>Surface</th><th>Rd</th><th></th><th class="n" title="This player's ATP rank at the time">Rk</th><th class="n" title="Opponent's ATP rank at the time">vRk</th><th>Opponent</th><th>Score</th>
-    <th class="n" title="Dominance ratio: return points won % ÷ serve points lost %">DR</th><th class="n" title="Aces per serve point">A%</th><th class="n" title="Double faults per serve point">DF%</th>
-    <th class="n" title="First serves in">1stIn</th><th class="n" title="First-serve points won">1st%</th><th class="n" title="Second-serve points won">2nd%</th>
-    <th class="n" title="Serve points won">SPW</th><th class="n" title="Return points won">RPW</th><th class="n" title="Break points saved / faced">BPSvd</th>
+    <th data-tip="The day the match was played.">Date</th><th>Tournament</th><th>Surface</th><th data-tip="Round. Q1, Q2, Q3 are qualifying rounds; R32 = round of 32, R16 = round of 16, QF = quarterfinal, SF = semifinal, F = final.">Rd</th><th></th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Score</th>
+    <th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th>
+    <th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
+    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th>
   </tr></thead><tbody id="tres"></tbody></table></div>
 </section>
 
@@ -72,15 +72,15 @@ tour: players
   <h2>Splits</h2>
   <p class="note">Win/loss, sets and games count every finished match. Serve and return columns use only matches with ITF live-scoring statistics (the "Stats" column says how many).</p>
   <div class="scroll"><table class="tt"><thead><tr>
-    <th>Split</th><th class="n">M</th><th class="n">W-L</th><th class="n">Win%</th><th class="n">Sets</th><th class="n">Set%</th><th class="n">Games</th><th class="n">Game%</th><th class="n">TB</th>
-    <th class="n">Stats</th><th class="n" title="Service games held">Hld%</th><th class="n" title="Return games broken">Brk%</th><th class="n">A%</th><th class="n">DF%</th><th class="n">1stIn</th><th class="n">1st%</th><th class="n">2nd%</th>
-    <th class="n">SPW</th><th class="n">RPW</th><th class="n" title="Total points won">TPW</th><th class="n">DR</th><th class="n" title="Break points saved / faced">BPSvd</th><th class="n" title="Break points converted / chances">BPCnv</th>
+    <th>Split</th><th class="n" data-tip="Matches played (finished matches, walkovers included).">M</th><th class="n" data-tip="Matches won and lost.">W-L</th><th class="n" data-tip="Percentage of matches won.">Win%</th><th class="n" data-tip="Sets won and lost. A match tiebreak (e.g. [10-7]) counts as a set.">Sets</th><th class="n" data-tip="Percentage of sets won.">Set%</th><th class="n" data-tip="Games won and lost.">Games</th><th class="n" data-tip="Percentage of games won.">Game%</th><th class="n" data-tip="Tiebreaks won and lost (7-6 sets; match tiebreaks not included).">TB</th>
+    <th class="n" data-tip="How many of these matches have ITF live-scoring statistics. The serve and return columns are based on those matches only.">Stats</th><th class="n" data-tip="Hold percentage: the share of his service games he won.">Hld%</th><th class="n" data-tip="Break percentage: the share of his opponents’ service games he won.">Brk%</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th><th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
+    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Total points won: the percentage of all points in the match(es) that he won.">TPW</th><th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="Break points converted: break points he won out of break-point chances he had on return.">BPCnv</th>
   </tr></thead><tbody id="tspl"></tbody></table></div>
 </section>
 
 <section class="band sec" id="s-h2h" hidden>
   <h2>Head-to-heads</h2>
-  <div class="scroll"><table class="tt"><thead><tr><th>Opponent</th><th>Country</th><th class="n">W-L</th><th>Last met</th></tr></thead><tbody id="th2h"></tbody></table></div>
+  <div class="scroll"><table class="tt"><thead><tr><th>Opponent</th><th>Country</th><th class="n" data-tip="Matches won and lost.">W-L</th><th>Last met</th></tr></thead><tbody id="th2h"></tbody></table></div>
 </section>
 
 <section class="band sec">
@@ -159,3 +159,4 @@ if (!id || !/^\d+$/.test(id)) {
 }
 </script>
 {% endraw %}
+{% include tips.html %}

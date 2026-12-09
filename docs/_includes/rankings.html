@@ -40,7 +40,7 @@
     <span class="rcount" id="rcount"></span>
   </div>
   <table class="rt">
-    <thead><tr><th class="n">Rank</th><th>Move</th><th>Player</th><th>Country</th><th class="n hide">Age</th><th class="n">Points</th><th class="n hide">Events</th></tr></thead>
+    <thead><tr><th class="n" data-tip="Ranking position. T = tied with other players on the same points.">Rank</th><th data-tip="Places up (▲) or down (▼) since the previous week’s rankings.">Move</th><th>Player</th><th>Country</th><th class="n hide" data-tip="Age on the date of the rankings.">Age</th><th class="n" data-tip="Ranking points: the total from the tournaments counting towards the ranking (results of the last 52 weeks).">Points</th><th class="n hide" data-tip="Number of tournaments counting towards his or her ranking.">Events</th></tr></thead>
     <tbody id="rbody"></tbody>
   </table>
   <button class="more" id="rmore" hidden>Show 100 more</button>
@@ -93,3 +93,4 @@ Promise.all([fetch(window.RANK_URL, {cache: 'no-store'}).then(r => { if (!r.ok) 
 }
 </script>
 {% endraw %}
+{% include tips.html %}

@@ -1,0 +1,40 @@
+{% raw %}
+<style>
+[data-tip]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+[data-tip]:focus-visible{outline:2px solid var(--ball);outline-offset:2px;border-radius:3px}
+.tipbox{position:fixed;z-index:50;max-width:min(300px,90vw);background:var(--navy);color:#fff;font:500 14px/1.45 Barlow,sans-serif;
+  padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none;white-space:normal;text-align:left}
+.tipbox b{display:block;color:var(--ball);font-weight:600;margin-bottom:2px}
+.tipbox[hidden]{display:none}
+</style>
+<div class="tipbox" id="tipbox" role="tooltip" hidden></div>
+<script>
+{
+  // Column-heading explanations: hover (mouse), focus (keyboard) or tap (touch) any [data-tip].
+  const box = document.getElementById('tipbox');
+  let cur = null, shownAt = 0;
+  const show = el => {
+    cur = el; shownAt = Date.now();
+    const title = el.dataset.tipTitle || el.textContent.trim();
+    box.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = title; box.appendChild(b);
+    box.appendChild(document.createTextNode(el.dataset.tip));
+    box.hidden = false;
+    const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    let y = r.bottom + 8; if (y + h > innerHeight - 8) y = r.top - h - 8;
+    box.style.left = x + 'px'; box.style.top = Math.max(8, y) + 'px';
+  };
+  const hide = () => { cur = null; box.hidden = true; };
+  const prep = root => root.querySelectorAll('[data-tip]:not([tabindex])').forEach(el => el.setAttribute('tabindex', '0'));
+  prep(document);
+  new MutationObserver(() => prep(document)).observe(document.body, {childList: true, subtree: true});
+  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el && el !== cur) show(el); else if (!el && cur) hide(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (!el) return hide(); if (Date.now() - shownAt < 400) return; el === cur && !box.hidden ? hide() : show(el); });
+  addEventListener('scroll', hide, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+}
+</script>
+{% endraw %}
