@@ -327,7 +327,8 @@ def export(con, out=OUT):
             st = one.row("") if one.st_m else None
             results.append({**base, "res": "W" if won else "L",
                             "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
-                            "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None})
+                            "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
+                            "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid))})
         order = ["All matches", "Main draw", "Qualifying"] + sorted(k for k in splits if k.endswith("courts")) + \
                 sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
         bio = None
