@@ -11,6 +11,7 @@ Run:  python -m scraper.run            (normal run)
 import argparse
 import json
 import random
+import re
 import sys
 import time
 from datetime import date, timedelta
@@ -55,6 +56,15 @@ class Site:
             self.page.wait_for_timeout(4000)
         raise Blocked(path)
 
+    def get_text(self, path):
+        """An HTML page from the site (for player profiles). Returns (status, text)."""
+        time.sleep(random.uniform(*PAUSE))
+        status, text = self.page.evaluate(
+            "async (u) => { const r = await fetch(u); return [r.status, await r.text()]; }", path)
+        if status == 200 and "player-hero" not in text:
+            return 0, ""                              # bot-check page instead of the profile
+        return status, text
+
     def calendar(self, day):
         d = day.isoformat()
         q = (f"{API}/GetCalendar?circuitCode=MT&searchString=&skip=0&take=100&nationCodes=&zoneCodes="
@@ -68,6 +78,33 @@ class Site:
     def drawsheet(self, tid, draw):
         return self.get(f"{API}/GetDrawsheet?eventClassificationCode={draw}&matchTypeCode=S"
                         f"&tourType=N&tournamentId={tid}&weekNumber=0")
+
+
+AGE_RE = re.compile(r'player-hero__label">\s*Age:\s*</span>\s*<span class="player-hero__value">\s*(\d+)')
+
+
+def fetch_ages(con, site, per_run=60, refresh_days=60):
+    """Players' ages from their ITF profile pages (the ITF publishes age, not birth date).
+    A few dozen per run; each is re-checked after `refresh_days` since ages tick over."""
+    cutoff = (date.today() - timedelta(days=refresh_days)).isoformat()
+    todo = con.execute("""SELECT player_id, profile_link FROM players
+                          WHERE profile_link IS NOT NULL AND (age_checked IS NULL OR age_checked < ?)
+                          ORDER BY age_checked IS NOT NULL, age_checked LIMIT ?""", (cutoff, per_run)).fetchall()
+    got = 0
+    for pid, link in todo:
+        status, html = site.get_text(link)
+        age = None
+        if status == 200:
+            m = AGE_RE.search(html)
+            age = int(m.group(1)) if m else None
+        elif status != 404:
+            continue                              # try again next run
+        con.execute("UPDATE players SET age = COALESCE(?, age), age_checked = ? WHERE player_id = ?",
+                    (age, date.today().isoformat(), pid))
+        got += age is not None
+    con.commit()
+    left = con.execute("SELECT COUNT(*) FROM players WHERE profile_link IS NOT NULL AND age_checked IS NULL").fetchone()[0]
+    print(f"ages: checked {len(todo)} profiles, {got} with an age; {left} still to check", flush=True)
 
 
 def weeks_to_check(today):
@@ -123,8 +160,8 @@ def main():
                         draw_row, players, rows = parse.drawsheet_rows(key, code, sheet, stamp)
                         if not rows:
                             continue
-                        for pid, (name, nat) in players.items():
-                            db.upsert_player(con, pid, name, nat)
+                        for pid, (name, nat, link) in players.items():
+                            db.upsert_player(con, pid, name, nat, link)
                         db.upsert_draw(con, draw_row)
                         for r in rows:
                             db.upsert_match(con, r)
@@ -143,6 +180,10 @@ def main():
             note = f"blocked on calendar: {e}"
             print(note, flush=True)
 
+        try:
+            fetch_ages(con, site)
+        except Blocked as e:
+            print(f"ages: stopped, blocked ({e})", flush=True)
         finally:
             browser.close()
 

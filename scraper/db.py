@@ -82,6 +82,7 @@ def connect(path=DB_PATH):
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    migrate_players(con)
     return con
 
 
@@ -108,11 +109,22 @@ def upsert_draw(con, d):
     )
 
 
-def upsert_player(con, pid, name, nat):
+def upsert_player(con, pid, name, nat, link=None):
     con.execute(
-        "INSERT INTO players VALUES (?,?,?) ON CONFLICT(player_id) DO UPDATE SET name=excluded.name, nationality=excluded.nationality",
-        (pid, name, nat),
+        """INSERT INTO players (player_id, name, nationality, profile_link) VALUES (?,?,?,?)
+           ON CONFLICT(player_id) DO UPDATE SET name=excluded.name, nationality=excluded.nationality,
+             profile_link=COALESCE(excluded.profile_link, players.profile_link)""",
+        (pid, name, nat, link),
     )
+
+
+def migrate_players(con):
+    """Columns added after the first version of the database."""
+    have = {r[1] for r in con.execute("PRAGMA table_info(players)")}
+    for col, typ in (("profile_link", "TEXT"), ("age", "INTEGER"), ("age_checked", "TEXT")):
+        if col not in have:
+            con.execute(f"ALTER TABLE players ADD COLUMN {col} {typ}")
+    con.commit()
 
 
 def upsert_match(con, m):

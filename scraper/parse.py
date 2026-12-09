@@ -66,7 +66,8 @@ def draw_codes(filters):
 
 
 def drawsheet_rows(tournament_key, draw, sheet, stamp):
-    """Returns (draw_row, players, match_rows) for one GetDrawsheet response."""
+    """Returns (draw_row, players, match_rows) for one GetDrawsheet response.
+    players: {player_id: (name, nationality, profile page path)}"""
     players, matches = {}, []
     groups = sheet.get("koGroups") or []
     rounds = groups[0]["rounds"] if groups else []
@@ -81,7 +82,7 @@ def drawsheet_rows(tournament_key, draw, sheet, stamp):
                 p = (t.get("players") or [None])[0]
                 if p and not p.get("hiddenPlayer"):
                     name = f"{p.get('givenName') or ''} {p.get('familyName') or ''}".strip()
-                    players[p["playerId"]] = (name, p.get("nationality"))
+                    players[p["playerId"]] = (name, p.get("nationality"), p.get("profileLink"))
                     pid = p["playerId"]
                 else:
                     pid = None

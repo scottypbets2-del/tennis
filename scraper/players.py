@@ -239,6 +239,8 @@ def export(con, out=OUT):
                     pass
         doc = {
             "id": pid, "name": p["name"], "nat": p["nationality"], "bio": bio,
+            "itf_age": p.get("age"),
+            "itf_url": ("https://www.world.tennis" + p["profile_link"]) if p.get("profile_link") else None,
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
             "results": results, "upcoming": upcoming,
             "splits": [splits[k].row(k) for k in order if k in splits],
