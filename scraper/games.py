@@ -33,6 +33,19 @@ CREATE TABLE IF NOT EXISTS bp_followups (
   next_bp_faced INTEGER,
   PRIMARY KEY (match_id, player_id, set_no, game_no)
 );
+CREATE TABLE IF NOT EXISTS bp_saved_followups (
+  match_id       INTEGER REFERENCES matches(match_id),
+  player_id      INTEGER REFERENCES players(player_id),  -- the server who saved break point(s) and held
+  opponent_id    INTEGER REFERENCES players(player_id),
+  set_no         INTEGER,
+  game_no        INTEGER,
+  bps_saved      INTEGER,
+  next_set       INTEGER,        -- the opponent's next service game (NULL if the match ended first)
+  next_game      INTEGER,
+  next_broke     INTEGER,        -- 1 = he broke serve in that game
+  next_bp_chances INTEGER,       -- break points he had in that game
+  PRIMARY KEY (match_id, player_id, set_no, game_no)
+);
 """
 
 
@@ -120,6 +133,7 @@ def ingest_match(con, match_id, p1, p2, pbp):
 def compute_followups(con):
     """Rebuild bp_followups from the games table."""
     con.execute("DELETE FROM bp_followups")
+    con.execute("DELETE FROM bp_saved_followups")
     matches = [r[0] for r in con.execute("SELECT DISTINCT match_id FROM games")]
     total = 0
     for mid in matches:
@@ -134,5 +148,14 @@ def compute_followups(con):
                          nxt[0] if nxt else None, nxt[1] if nxt else None,
                          nxt[4] if nxt else None, nxt[5] if nxt else None))
             total += 1
+        # the opposite angle: he saved break point(s) and held -> did he break in the opponent's next service game?
+        for i, (s, g, server, returner, held, bps) in enumerate(gs):
+            if not bps or held != 1 or server is None:
+                continue
+            nxt = next((x for x in gs[i + 1:] if x[3] == server), None)
+            con.execute("INSERT OR REPLACE INTO bp_saved_followups VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (mid, server, returner, s, g, bps,
+                         nxt[0] if nxt else None, nxt[1] if nxt else None,
+                         (1 - nxt[4]) if nxt and nxt[4] is not None else None, nxt[5] if nxt else None))
     con.commit()
     return total

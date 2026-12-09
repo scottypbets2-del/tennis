@@ -33,7 +33,7 @@ tour: players
 @media(max-width:1300px){.tt{font-size:12.5px}.tt th,.tt td{padding-left:4px;padding-right:4px}}
 .tt tr:last-child td{border-bottom:0}
 @media(max-width:1600px){.spl{font-size:12.5px}.spl th,.spl td{padding-left:4px;padding-right:4px}}
-@media(max-width:1150px){.spl{font-size:11.5px}.spl th,.spl td{padding-left:3px;padding-right:3px}.spl th{font-size:11px}}
+@media(max-width:1150px){.spl{font-size:11px}.spl th,.spl td{padding-left:2px;padding-right:2px}.spl th{font-size:10.5px}.spl td:first-child{min-width:70px!important}}
 .tt .n{text-align:right}
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
 .res{display:inline-block;width:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:2px 0}
@@ -84,7 +84,7 @@ tour: players
   <div class="scroll"><table class="tt spl"><thead><tr>
     <th>Split</th><th class="n" data-tip="Matches played (finished matches, walkovers included).">M</th><th class="n" data-tip="Matches won and lost.">W-L</th><th class="n" data-tip="Percentage of matches won.">Win%</th><th class="n" data-tip="Sets won and lost. A match tiebreak (e.g. [10-7]) counts as a set.">Sets</th><th class="n" data-tip="Percentage of sets won.">Set%</th><th class="n" data-tip="Games won and lost.">Games</th><th class="n" data-tip="Percentage of games won.">Game%</th><th class="n" data-tip="Tiebreaks won and lost (7-6 sets; match tiebreaks not included).">TB</th>
     <th class="n" data-tip="How many of these matches have ITF live-scoring statistics. The serve and return columns are based on those matches only.">Stats</th><th class="n" data-tip="Hold percentage: the share of his service games he won.">Hld%</th><th class="n" data-tip="Break percentage: the share of his opponents’ service games he won.">Brk%</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th><th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
-    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Total points won: the percentage of all points in the match(es) that he won.">TPW</th><th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="Break points converted: break points he won out of break-point chances he had on return.">BPCnv</th><th class="n" data-tip="After a missed break chance (he had break point but his opponent held): how many of his next service games he held, out of how many. Only matches the ITF scored point by point.">MBC-H</th><th class="n" data-tip="After a missed break chance: the percentage of his next service games he held. Compare with Hld% to see if missing a chance hurts his serve.">MBC-H%</th>
+    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Total points won: the percentage of all points in the match(es) that he won.">TPW</th><th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="Break points converted: break points he won out of break-point chances he had on return.">BPCnv</th><th class="n" data-tip="After a missed break chance (he had break point but his opponent held): how many of his next service games he held, out of how many. Only matches the ITF scored point by point.">MBC-H</th><th class="n" data-tip="After a missed break chance: the percentage of his next service games he held. Compare with Hld% to see if missing a chance hurts his serve.">MBC-H%</th><th class="n" data-tip="After saving break point(s) (he faced break point on serve but held): how many of his opponent's next service games he broke, out of how many. Only matches the ITF scored point by point.">SBP-B</th><th class="n" data-tip="After saving break point(s): the percentage of his opponent's next service games he broke. Compare with Brk% to see if saving break points lifts his return game.">SBP-B%</th>
   </tr></thead><tbody id="tspl"></tbody></table></div>
 </section>
 
@@ -100,6 +100,20 @@ tour: players
     <th data-tip="Did he hold that next service game?">Result</th>
     <th class="n" data-tip="Break points he faced in that next service game">BPs faced</th>
   </tr></thead><tbody id="tbpf"></tbody></table></div>
+</section>
+
+<section class="band sec" id="s-sbf" hidden>
+  <h2>After saving break points</h2>
+  <p class="note">Games where he faced at least one break point on his own serve but held, and what happened on <b>his opponent's next service game</b> (carried into the next set if needed): did he break? Tiebreaks aren't counted. Only matches the ITF scored point by point.</p>
+  <ul class="bpk" id="sbk"></ul>
+  <div class="scroll"><table class="tt"><thead><tr>
+    <th>Date</th><th>Tournament</th><th>Rd</th><th>Opponent</th>
+    <th data-tip="Set and game where he saved break point(s) and held">Saved in</th>
+    <th class="n" data-tip="How many break points he saved in that game">BPs</th>
+    <th data-tip="His opponent's next service game in the match">Next return game</th>
+    <th data-tip="Did he break serve in that game?">Result</th>
+    <th class="n" data-tip="Break points he had in that return game">BP chances</th>
+  </tr></thead><tbody id="tsbf"></tbody></table></div>
 </section>
 
 <section class="band sec" id="s-h2h" hidden>
@@ -185,7 +199,7 @@ if (!id || !/^\d+$/.test(id)) {
     $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pctS(s.win)}</td>
       <td class="n">${wl(s.sets)}</td><td class="n">${pctS(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pctS(s.game)}</td><td class="n">${wl(s.tb)}</td>
       <td class="n">${s.stats_m}</td><td class="n">${pctS(s.hld)}</td><td class="n">${pctS(s.brk)}</td><td class="n">${pctS(s.ace)}</td><td class="n">${pctS(s.df)}</td><td class="n">${pctS(s.first_in)}</td><td class="n">${pctS(s.first_won)}</td><td class="n">${pctS(s.second_won)}</td>
-      <td class="n">${pctS(s.spw)}</td><td class="n">${pctS(s.rpw)}</td><td class="n">${pctS(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td><td class="n">${pair(s.nxt)}</td><td class="n">${pctS(s.nxt_p)}</td></tr>`).join('');
+      <td class="n">${pctS(s.spw)}</td><td class="n">${pctS(s.rpw)}</td><td class="n">${pctS(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td><td class="n">${pair(s.nxt)}</td><td class="n">${pctS(s.nxt_p)}</td><td class="n">${pair(s.sbn)}</td><td class="n">${pctS(s.sbn_p)}</td></tr>`).join('');
   }
   const F = P.bpf;
   if (F && (F.chances || (F.hold_all && F.hold_all[1]))) {
@@ -205,6 +219,25 @@ if (!id || !/^\d+$/.test(id)) {
       <td>${m.next ? (m.held ? '<span class="ok">Held</span>' : '<span class="bad">Broken</span>') : '<span class="dim">–</span>'}</td>
       <td class="n">${m.next ? m.faced : '<span class="dim">–</span>'}</td></tr>`).join('')
       : '<tr><td colspan="9" class="dim">No missed break chances in his point-by-point matches yet.</td></tr>';
+  }
+  const SB = P.sbf;
+  if (SB && (SB.games || (SB.brk_all && SB.brk_all[1]))) {
+    secs.push(['s-sbf', 'Saved break points']);
+    const p0 = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+    const ba = SB.brk_all || [0, 0];
+    $('sbk').innerHTML = [
+      [SB.games, `service game${SB.games === 1 ? '' : 's'} held after facing break point (${SB.bps} saved)`],
+      [SB.followed ? `${SB.broke}/${SB.followed} · ${p0(SB.broke, SB.followed)}` : '–', "broke in his opponent's next service game"],
+      [SB.followed ? `${SB.chances}/${SB.followed}` : '–', 'had a break point in it'],
+      [ba[1] ? p0(ba[0], ba[1]) : '–', `his usual break rate (${ba[0]}/${ba[1]} return games in these matches)`],
+    ].map(([b, t]) => `<li><b>${b}</b><span>${esc(t)}</span></li>`).join('');
+    $('tsbf').innerHTML = SB.moments.length ? SB.moments.map(m => `<tr><td>${day(m.date)}</td><td class="wrap">${tlink(m)}</td>
+      <td>${esc(m.draw === 'Q' ? 'Q' + m.rn : shortRd(m.rd))}</td><td class="wrap">${plink(m.opp, m.opp_name)} <span class="dim">${esc(m.opp_nat)}</span></td>
+      <td>Set ${m.set}, game ${m.game}</td><td class="n">${m.bps}</td>
+      <td>${m.next ? `Set ${m.next[0]}, game ${m.next[1]}` : '<span class="dim">match ended</span>'}</td>
+      <td>${m.next ? (m.broke ? '<span class="ok">Broke</span>' : '<span class="bad">No break</span>') : '<span class="dim">–</span>'}</td>
+      <td class="n">${m.next ? m.ch : '<span class="dim">–</span>'}</td></tr>`).join('')
+      : '<tr><td colspan="9" class="dim">No saved break points in his point-by-point matches yet.</td></tr>';
   }
   if (P.h2h.length) {
     secs.push(['s-h2h', 'Head-to-heads']);

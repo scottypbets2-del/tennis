@@ -61,6 +61,11 @@ class Acc:
         self.st = defaultdict(float)
         self.st_m = 0
         self.nh = [0, 0]          # after a missed break chance: next service game [held, played]
+        self.sb = [0, 0]          # after saving break point(s): opponent's next service game [broke, played]
+
+    def add_saved(self, broke, played):
+        self.sb[0] += broke
+        self.sb[1] += played
 
     def add_next(self, held, played):
         self.nh[0] += held
@@ -117,6 +122,7 @@ class Acc:
             "bp_saved": [int(s["opp_bp_opp"] - s["opp_bp_conv"]), int(s["opp_bp_opp"])],
             "bp_won": [int(s["Break Points Conversions"]), int(s["Break Point Opportunities"])],
             "nxt": list(self.nh), "nxt_p": pct(*self.nh),
+            "sbn": list(self.sb), "sbn_p": pct(*self.sb),
         }
 
 
@@ -184,6 +190,26 @@ def bp_section(pid, rows, hold, players):
     }
 
 
+def saved_section(rows, brk, players):
+    """Saved break point(s) and held, then the opponent's next service game."""
+    if not rows and not brk:
+        return None
+    follow = [r for r in rows if r["next_broke"] is not None]
+    return {
+        "games": len(rows), "bps": sum(r["bps_saved"] for r in rows),
+        "followed": len(follow), "broke": sum(r["next_broke"] for r in follow),
+        "chances": sum(1 for r in follow if (r["next_bp_chances"] or 0) > 0),
+        "brk_all": brk,                                 # [broke, return games] in matches with point-by-point
+        "moments": [{"date": r["day"], "t": r["tname"], "tid": r["tournament_key"].lower(),
+                     "rd": r["round_name"], "draw": r["draw"], "rn": r["round"],
+                     "opp": r["opponent_id"], "opp_name": players.get(r["opponent_id"], {}).get("name"),
+                     "opp_nat": players.get(r["opponent_id"], {}).get("nationality"),
+                     "set": r["set_no"], "game": r["game_no"], "bps": r["bps_saved"],
+                     "next": [r["next_set"], r["next_game"]] if r["next_set"] else None,
+                     "broke": r["next_broke"], "ch": r["next_bp_chances"]} for r in rows],
+    }
+
+
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     rk, hist = rankings_lookup()
@@ -208,6 +234,19 @@ def export(con, out=OUT):
             hold[r[0]][1] += 1
     except sqlite3.OperationalError:
         pass
+    sbf, brk = defaultdict(list), defaultdict(lambda: [0, 0])
+    try:
+        for r in con.execute("""SELECT f.*, t.name AS tname, t.tournament_key, m.round_name, m.draw, m.round,
+                                       COALESCE(l.match_date, t.start_date) AS day
+                                FROM bp_saved_followups f JOIN matches m USING(match_id) JOIN tournaments t USING(tournament_key)
+                                LEFT JOIN match_links l USING(match_id)
+                                ORDER BY day DESC, f.match_id, f.set_no, f.game_no"""):
+            sbf[r["player_id"]].append(dict(r))
+        for r in con.execute("SELECT returner_id, server_won FROM games WHERE tiebreak=0 AND server_won IS NOT NULL"):
+            brk[r[0]][0] += 1 - r[1]
+            brk[r[0]][1] += 1
+    except sqlite3.OperationalError:
+        pass
     matches = con.execute("""
         SELECT m.*, t.name AS tname, t.category, t.surface, t.indoor_outdoor, t.start_date, t.end_date,
                t.tournament_key, l.live_id, l.match_date
@@ -221,6 +260,13 @@ def export(con, out=OUT):
             if r["next_held"] is not None:
                 nxt[(r["match_id"], r["player_id"])][0] += r["next_held"]
                 nxt[(r["match_id"], r["player_id"])][1] += 1
+
+    snx = defaultdict(lambda: [0, 0])                # (match_id, player_id) -> [broke next, followed]
+    for prow in sbf.values():
+        for r in prow:
+            if r["next_broke"] is not None:
+                snx[(r["match_id"], r["player_id"])][0] += r["next_broke"]
+                snx[(r["match_id"], r["player_id"])][1] += 1
 
     per = defaultdict(list)
     for m in matches:
@@ -255,6 +301,11 @@ def export(con, out=OUT):
                             "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
                     if key:
                         splits[key].add_next(*nxt[(m["match_id"], pid)])
+            if (m["match_id"], pid) in snx:
+                for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+                            "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
+                    if key:
+                        splits[key].add_saved(*snx[(m["match_id"], pid)])
             if m["status"] != "PC" or m["winner_id"] is None:
                 upcoming.append({**base, "status": m["status"]})
                 continue
@@ -297,6 +348,7 @@ def export(con, out=OUT):
             "results": results, "upcoming": upcoming,
             "splits": [splits[k].row(k) for k in order if k in splits],
             "bpf": bp_section(pid, bpf.get(pid, []), hold.get(pid), players),
+            "sbf": saved_section(sbf.get(pid, []), brk.get(pid), players),
             "h2h": sorted(([o, players.get(o, {}).get("name"), players.get(o, {}).get("nationality"), w, l, last]
                            for o, (w, l, last) in h2h.items()), key=lambda x: (-(x[3] + x[4]), x[1] or "")),
         }
