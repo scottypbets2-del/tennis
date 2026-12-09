@@ -12,11 +12,13 @@ import re
 import sqlite3
 import unicodedata
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "players"
 RANKINGS_DB = ROOT / "data" / "rankings.db"
+BIOS = ROOT / "data" / "atp_bios.json"      # birth dates etc., fetched from atptour.com by the home PC
 
 NEED = ["Aces", "Double Faults", "First Serve Percentage", "First Serve Points Won", "Second Serve Points Won",
         "Serve Points Played", "First Serve Return Points Won", "Second Serve Return Points Won",
@@ -144,9 +146,23 @@ def rank_on(history, key, day):
     return best
 
 
+def load_bios():
+    try:
+        return json.loads(BIOS.read_text(encoding="utf-8-sig")).get("bios") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def age_today(birth, today):
+    b = date.fromisoformat(birth)
+    return today.year - b.year - ((today.month, today.day) < (b.month, b.day))
+
+
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     rk, hist = rankings_lookup()
+    bios = load_bios()
+    today = date.today()
     stats = defaultdict(dict)                       # (match_id, player_id) -> {stat: value}
     for r in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0 AND stat IN (%s)"
                          % ",".join("?" * len(NEED)), NEED):
@@ -211,8 +227,18 @@ def export(con, out=OUT):
                             "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None})
         order = ["All matches", "Main draw", "Qualifying"] + sorted(k for k in splits if k.endswith("courts")) + \
                 sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
+        bio = None
+        b = bios.get(ranking["player_key"]) if ranking else None
+        if b:
+            bio = {k: b.get(k) for k in ("birth_date", "birthplace", "height_cm", "plays", "backhand", "turned_pro",
+                                         "career_high", "career_high_date")}
+            if b.get("birth_date"):
+                try:
+                    bio["age"] = age_today(b["birth_date"], today)
+                except ValueError:
+                    pass
         doc = {
-            "id": pid, "name": p["name"], "nat": p["nationality"],
+            "id": pid, "name": p["name"], "nat": p["nationality"], "bio": bio,
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
             "results": results, "upcoming": upcoming,
             "splits": [splits[k].row(k) for k in order if k in splits],

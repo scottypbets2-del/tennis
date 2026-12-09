@@ -114,7 +114,19 @@ if (!id || !/^\d+$/.test(id)) {
   document.title = `${P.name} · Player`;
   $('pname').innerHTML = `${esc(P.name)}<span class="nat">${esc(P.nat)}</span>`;
   const R = P.ranking;
-  $('pbio').innerHTML = [R && R.age ? `Age ${esc(R.age)}` : null, `Country ${esc(P.nat)}`,
+  const B = P.bio || {};
+  const longDay = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+  const now = new Date(), md = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const isBday = B.birth_date && B.birth_date.slice(5) === md;
+  const hand = B.plays && !/unknown/i.test(B.plays) ? B.plays.replace('-Handed', '') + (B.backhand && !/unknown/i.test(B.backhand) ? ` (${B.backhand.toLowerCase()} backhand)` : '') : null;
+  $('pbio').innerHTML = [
+    B.birth_date ? `Born ${esc(longDay(B.birth_date))} (age ${esc(B.age)})${isBday ? ' · <b style="color:var(--ball)">Birthday today!</b>' : ''}` : (R && R.age ? `Age ${esc(R.age)}` : null),
+    B.birthplace ? `Birthplace ${esc(B.birthplace)}` : null,
+    hand ? `Plays ${esc(hand)}` : null,
+    B.height_cm ? `Height ${esc(B.height_cm)} cm` : null,
+    B.turned_pro ? `Turned pro ${esc(B.turned_pro)}` : null,
+    B.career_high ? `Career high No. ${esc(B.career_high)}${B.career_high_date ? ` (${esc(longDay(B.career_high_date))})` : ''}` : null,
+    `Country ${esc(P.nat)}`,
     R && R.url ? `<a href="${esc(R.url)}">ATP profile</a>` : null].filter(Boolean).join(' · ');
   if (R) {
     $('rkbox').hidden = false;
