@@ -137,6 +137,7 @@ const $ = id => document.getElementById(id);
 const DEC = matchMedia('(min-width: 1300px)').matches ? 1 : 0;
 const DEC_SPL = matchMedia('(min-width: 1600px)').matches ? 1 : 0;
 const pctS = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC_SPL) + '%';
+const SURFS = ['Hard', 'Indoor Hard', 'Clay', 'Indoor Clay', 'Grass', 'Carpet'];
 const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC) + '%';
 const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
 const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
@@ -200,7 +201,7 @@ if (!id || !/^\d+$/.test(id)) {
   }
   if (P.splits.length) {
     secs.push(['s-splits', 'Splits']);
-    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pctS(s.win)}</td>
+    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${SURFS.includes(s.split) ? `<span class="sf sf-${s.split.toLowerCase().replace(/\s+/g, '-')}">${esc(s.split)}</span>` : esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pctS(s.win)}</td>
       <td class="n">${wl(s.sets)}</td><td class="n">${pctS(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pctS(s.game)}</td><td class="n">${wl(s.tb)}</td>
       <td class="n">${s.stats_m}</td><td class="n">${pctS(s.hld)}</td><td class="n">${pctS(s.brk)}</td><td class="n">${pctS(s.ace)}</td><td class="n">${pctS(s.df)}</td><td class="n">${pctS(s.first_in)}</td><td class="n">${pctS(s.first_won)}</td><td class="n">${pctS(s.second_won)}</td>
       <td class="n">${pctS(s.spw)}</td><td class="n">${pctS(s.rpw)}</td><td class="n">${pctS(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td><td class="n">${pair(s.nxt)}</td><td class="n">${pctS(s.nxt_p)}</td><td class="n">${pair(s.sbn)}</td><td class="n">${pctS(s.sbn_p)}</td></tr>`).join('');
