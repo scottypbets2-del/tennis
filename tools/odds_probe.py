@@ -35,7 +35,7 @@ def norm(s):
 
 
 acct = get("account")
-print("account:", json.dumps(acct)[:400] if acct else None)
+print("account check:", "ok" if acct else "failed")
 
 # market names for tennis
 mk = get("markets", sportId=12) or []
