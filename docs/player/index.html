@@ -21,13 +21,16 @@ tour: players
 .jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
 .jump a{color:#dbe7f2;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:#1d4566}
 .jump a:hover{background:var(--ball);color:var(--navy)}
-.sec{max-width:1240px}
+.sec{max-width:none}
 .sec h2{font-size:28px;margin:0 0 4px}
 .sec .note{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:80ch}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .tt{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
-.tt th{text-align:left;font:600 12px Barlow,sans-serif;color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26);position:sticky;top:0}
-.tt td{padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tt .wrap{white-space:normal;min-width:120px}
+.tt th{text-align:left;font:600 12px Barlow,sans-serif;color:var(--mute);padding:9px 7px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26);position:sticky;top:0}
+.tt td{padding:8px 7px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tt td:first-child,.tt th:first-child{padding-left:12px}.tt td:last-child,.tt th:last-child{padding-right:12px}
+@media(max-width:1300px){.tt{font-size:13px}.tt th,.tt td{padding-left:5px;padding-right:5px}}
 .tt tr:last-child td{border-bottom:0}
 .tt .n{text-align:right}
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
@@ -95,7 +98,7 @@ const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(1) + '%'
 const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
 const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
 const wl = p => `${p[0]}-${p[1]}`;
-const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: '2-digit'}) : '';
 const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name || 'Unknown')}</a>` : esc(name || '');
 const tlink = r => `<a href="${esc(window.SITE)}itf-men/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
 const drawName = d => d === 'Q' ? 'Qualifying' : 'Main draw';
@@ -125,7 +128,7 @@ if (!id || !/^\d+$/.test(id)) {
   const secs = [];
   if (P.upcoming.length) {
     secs.push(['s-upcoming', 'Next up']);
-    $('tup').innerHTML = P.upcoming.map(u => `<tr><td>${tlink(u)}</td><td>${drawName(u.draw)}</td><td>${esc(u.rd)}</td><td class="n">${num(u.rank)}</td><td class="n">${num(u.opp_rank)}</td><td>${plink(u.opp, u.opp_name)} <span class="dim">${esc(u.opp_nat)}</span></td><td>${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : 'To be played'}</td></tr>`).join('');
+    $('tup').innerHTML = P.upcoming.map(u => `<tr><td class="wrap">${tlink(u)}</td><td>${drawName(u.draw)}</td><td>${esc(u.rd)}</td><td class="n">${num(u.rank)}</td><td class="n">${num(u.opp_rank)}</td><td class="wrap">${plink(u.opp, u.opp_name)} <span class="dim">${esc(u.opp_nat)}</span></td><td>${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : 'To be played'}</td></tr>`).join('');
   }
   if (P.results.length) {
     secs.push(['s-results', 'Recent results']);
@@ -133,15 +136,15 @@ if (!id || !/^\d+$/.test(id)) {
     $('rnote').textContent = `${P.results.length} finished match${P.results.length === 1 ? '' : 'es'}; serve and return statistics for ${withSt} of them.`;
     $('tres').innerHTML = P.results.map(r => {
       const s = r.st || {};
-      return `<tr><td>${day(r.date)}</td><td>${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${esc(r.surf)}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
-        <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td>${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
+      return `<tr><td>${day(r.date)}</td><td class="wrap">${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${esc(r.surf)}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
+        <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td class="wrap">${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
         <td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
         <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${r.st ? pair(s.bp_saved) : '<span class="dim">–</span>'}</td></tr>`;
     }).join('');
   }
   if (P.splits.length) {
     secs.push(['s-splits', 'Splits']);
-    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td>${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pct(s.win)}</td>
+    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pct(s.win)}</td>
       <td class="n">${wl(s.sets)}</td><td class="n">${pct(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pct(s.game)}</td><td class="n">${wl(s.tb)}</td>
       <td class="n">${s.stats_m}</td><td class="n">${pct(s.hld)}</td><td class="n">${pct(s.brk)}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
       <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${pct(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td></tr>`).join('');
