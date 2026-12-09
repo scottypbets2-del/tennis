@@ -69,7 +69,8 @@ tour: itf-men
 .col:not(:last-child) .m::after{content:"";position:absolute;right:-29px;top:50%;width:28px;border-top:1px solid var(--line)}
 .m.hit{box-shadow:0 0 0 3px var(--ball)}
 .m.ip{border-color:var(--live)}
-.m.click{cursor:pointer}.m.click:hover{border-color:var(--hard)}
+.m.click{cursor:pointer}
+.n a.pn{color:inherit;text-decoration:none}.n a.pn:hover{text-decoration:underline;color:var(--hard)}.m.click:hover{border-color:var(--hard)}
 .m .ft{display:flex;justify-content:flex-end;padding:2px 8px 4px;font-size:12px}
 .m .ft .tag{background:var(--hard);color:#fff}
 .pane{position:fixed;inset:0;background:rgba(6,16,26,.55);display:flex;justify-content:flex-end;z-index:20}
@@ -136,7 +137,7 @@ function row(pid, seed, entry, cls, sc, mark) {
   const [name, nat] = P[pid] || ['Unknown', ''];
   const tags = (entry && entry !== 'DA' ? ` <span class="tag">${esc(entry)}</span>` : '') + (mark ? ' <span class="tag q">Q</span>' : '');
   const scs = sc.map(([g, tb]) => `<span>${g}${tb != null ? `<sup>${esc(tb)}</sup>` : ''}</span>`).join('');
-  return `<div class="r ${cls}" data-name="${esc(name.toLowerCase())}"><div class="n">${esc(name)}<span class="nat">${esc(nat)}</span>${seed ? `<span class="sd">(${esc(seed)})</span>` : ''}${tags}</div><div class="sc">${scs}</div></div>`;
+  return `<div class="r ${cls}" data-name="${esc(name.toLowerCase())}"><div class="n"><a class="pn" href="${esc(window.SITE)}player/?id=${encodeURIComponent(pid)}">${esc(name)}</a><span class="nat">${esc(nat)}</span>${seed ? `<span class="sd">(${esc(seed)})</span>` : ''}${tags}</div><div class="sc">${scs}</div></div>`;
 }
 function card(m, markQ) {
   if (!m) return `<div class="m">${row()}${row()}</div>`;
@@ -254,8 +255,8 @@ function openMatch(mid) {
   $('pane').hidden = false; $('px').focus();
 }
 function closeMatch() { $('pane').hidden = true; }
-$('draw').addEventListener('click', e => { const c = e.target.closest('.m[data-mid]'); if (c) openMatch(c.dataset.mid); });
-$('draw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('.m[data-mid]'); if (c) { e.preventDefault(); openMatch(c.dataset.mid); } } });
+$('draw').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.m[data-mid]'); if (c) openMatch(c.dataset.mid); });
+$('draw').addEventListener('keydown', e => { if (e.target.closest('a')) return; if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('.m[data-mid]'); if (c) { e.preventDefault(); openMatch(c.dataset.mid); } } });
 $('px').addEventListener('click', closeMatch);
 $('pane').addEventListener('click', e => { if (e.target === $('pane')) closeMatch(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMatch(); });
