@@ -60,6 +60,11 @@ class Acc:
         self.m = self.w = self.sw = self.sl = self.gw = self.gl = self.tbw = self.tbl = 0
         self.st = defaultdict(float)
         self.st_m = 0
+        self.nh = [0, 0]          # after a missed break chance: next service game [held, played]
+
+    def add_next(self, held, played):
+        self.nh[0] += held
+        self.nh[1] += played
 
     def add(self, won, sets, mine, theirs):
         self.m += 1
@@ -111,6 +116,7 @@ class Acc:
             "dr": round(rpw_p / (100 - spw_p), 2) if spw_p is not None and rpw_p is not None and spw_p < 100 else None,
             "bp_saved": [int(s["opp_bp_opp"] - s["opp_bp_conv"]), int(s["opp_bp_opp"])],
             "bp_won": [int(s["Break Points Conversions"]), int(s["Break Point Opportunities"])],
+            "nxt": list(self.nh), "nxt_p": pct(*self.nh),
         }
 
 
@@ -209,6 +215,13 @@ def export(con, out=OUT):
         WHERE m.p1_id IS NOT NULL AND m.p2_id IS NOT NULL AND m.status IN ('PC','IP','TP')
         ORDER BY t.start_date DESC, m.draw DESC, m.round DESC""").fetchall()
 
+    nxt = defaultdict(lambda: [0, 0])                # (match_id, player_id) -> [held next, followed]
+    for prow in bpf.values():
+        for r in prow:
+            if r["next_held"] is not None:
+                nxt[(r["match_id"], r["player_id"])][0] += r["next_held"]
+                nxt[(r["match_id"], r["player_id"])][1] += 1
+
     per = defaultdict(list)
     for m in matches:
         per[m["p1_id"]].append(m)
@@ -237,6 +250,11 @@ def export(con, out=OUT):
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
                     "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
                     "live": m["live_id"]}
+            if (m["match_id"], pid) in nxt:                # counted even if the draw hasn't caught up yet
+                for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+                            "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
+                    if key:
+                        splits[key].add_next(*nxt[(m["match_id"], pid)])
             if m["status"] != "PC" or m["winner_id"] is None:
                 upcoming.append({**base, "status": m["status"]})
                 continue

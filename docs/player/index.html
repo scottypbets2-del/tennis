@@ -32,6 +32,8 @@ tour: players
 .tt td:first-child,.tt th:first-child{padding-left:12px}.tt td:last-child,.tt th:last-child{padding-right:12px}
 @media(max-width:1300px){.tt{font-size:12.5px}.tt th,.tt td{padding-left:4px;padding-right:4px}}
 .tt tr:last-child td{border-bottom:0}
+@media(max-width:1600px){.spl{font-size:12.5px}.spl th,.spl td{padding-left:4px;padding-right:4px}}
+@media(max-width:1150px){.spl{font-size:11.5px}.spl th,.spl td{padding-left:3px;padding-right:3px}.spl th{font-size:11px}}
 .tt .n{text-align:right}
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
 .res{display:inline-block;width:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:2px 0}
@@ -79,10 +81,10 @@ tour: players
 <section class="band sec" id="s-splits" hidden>
   <h2>Splits</h2>
   <p class="note">Win/loss, sets and games count every finished match. Serve and return columns use only matches with ITF live-scoring statistics (the "Stats" column says how many).</p>
-  <div class="scroll"><table class="tt"><thead><tr>
+  <div class="scroll"><table class="tt spl"><thead><tr>
     <th>Split</th><th class="n" data-tip="Matches played (finished matches, walkovers included).">M</th><th class="n" data-tip="Matches won and lost.">W-L</th><th class="n" data-tip="Percentage of matches won.">Win%</th><th class="n" data-tip="Sets won and lost. A match tiebreak (e.g. [10-7]) counts as a set.">Sets</th><th class="n" data-tip="Percentage of sets won.">Set%</th><th class="n" data-tip="Games won and lost.">Games</th><th class="n" data-tip="Percentage of games won.">Game%</th><th class="n" data-tip="Tiebreaks won and lost (7-6 sets; match tiebreaks not included).">TB</th>
     <th class="n" data-tip="How many of these matches have ITF live-scoring statistics. The serve and return columns are based on those matches only.">Stats</th><th class="n" data-tip="Hold percentage: the share of his service games he won.">Hld%</th><th class="n" data-tip="Break percentage: the share of his opponents’ service games he won.">Brk%</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th><th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
-    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Total points won: the percentage of all points in the match(es) that he won.">TPW</th><th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="Break points converted: break points he won out of break-point chances he had on return.">BPCnv</th>
+    <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Total points won: the percentage of all points in the match(es) that he won.">TPW</th><th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="Break points converted: break points he won out of break-point chances he had on return.">BPCnv</th><th class="n" data-tip="After a missed break chance (he had break point but his opponent held): how many of his next service games he held, out of how many. Only matches the ITF scored point by point.">MBC-H</th><th class="n" data-tip="After a missed break chance: the percentage of his next service games he held. Compare with Hld% to see if missing a chance hurts his serve.">MBC-H%</th>
   </tr></thead><tbody id="tspl"></tbody></table></div>
 </section>
 
@@ -115,6 +117,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const $ = id => document.getElementById(id);
 // one decimal on wide screens, whole numbers on narrower ones so tables fit without scrolling
 const DEC = matchMedia('(min-width: 1300px)').matches ? 1 : 0;
+const DEC_SPL = matchMedia('(min-width: 1600px)').matches ? 1 : 0;
+const pctS = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC_SPL) + '%';
 const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC) + '%';
 const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
 const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
@@ -178,10 +182,10 @@ if (!id || !/^\d+$/.test(id)) {
   }
   if (P.splits.length) {
     secs.push(['s-splits', 'Splits']);
-    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pct(s.win)}</td>
-      <td class="n">${wl(s.sets)}</td><td class="n">${pct(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pct(s.game)}</td><td class="n">${wl(s.tb)}</td>
-      <td class="n">${s.stats_m}</td><td class="n">${pct(s.hld)}</td><td class="n">${pct(s.brk)}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
-      <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${pct(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td></tr>`).join('');
+    $('tspl').innerHTML = P.splits.map((s, i) => `<tr class="${i === 0 ? 'split-main' : ''}"><td class="wrap" style="min-width:90px">${esc(s.split)}</td><td class="n">${s.m}</td><td class="n">${wl([s.w, s.l])}</td><td class="n">${pctS(s.win)}</td>
+      <td class="n">${wl(s.sets)}</td><td class="n">${pctS(s.set)}</td><td class="n">${wl(s.games)}</td><td class="n">${pctS(s.game)}</td><td class="n">${wl(s.tb)}</td>
+      <td class="n">${s.stats_m}</td><td class="n">${pctS(s.hld)}</td><td class="n">${pctS(s.brk)}</td><td class="n">${pctS(s.ace)}</td><td class="n">${pctS(s.df)}</td><td class="n">${pctS(s.first_in)}</td><td class="n">${pctS(s.first_won)}</td><td class="n">${pctS(s.second_won)}</td>
+      <td class="n">${pctS(s.spw)}</td><td class="n">${pctS(s.rpw)}</td><td class="n">${pctS(s.tpw)}</td><td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pair(s.bp_saved)}</td><td class="n">${pair(s.bp_won)}</td><td class="n">${pair(s.nxt)}</td><td class="n">${pctS(s.nxt_p)}</td></tr>`).join('');
   }
   const F = P.bpf;
   if (F && (F.chances || (F.hold_all && F.hold_all[1]))) {
