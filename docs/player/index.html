@@ -54,14 +54,14 @@ tour: players
 
 <section class="band sec" id="s-upcoming" hidden>
   <h2>Next up</h2>
-  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th>Opponent</th><th class="n">Opp. ATP rank</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
+  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th class="n">Rk</th><th class="n">vRk</th><th>Opponent</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
 </section>
 
 <section class="band sec" id="s-results" hidden>
   <h2>Recent results</h2>
   <p class="note" id="rnote"></p>
   <div class="scroll"><table class="tt"><thead><tr>
-    <th>Date</th><th>Tournament</th><th>Surface</th><th>Rd</th><th></th><th class="n">vRk</th><th>Opponent</th><th>Score</th>
+    <th>Date</th><th>Tournament</th><th>Surface</th><th>Rd</th><th></th><th class="n" title="This player's ATP rank at the time">Rk</th><th class="n" title="Opponent's ATP rank at the time">vRk</th><th>Opponent</th><th>Score</th>
     <th class="n" title="Dominance ratio: return points won % ÷ serve points lost %">DR</th><th class="n" title="Aces per serve point">A%</th><th class="n" title="Double faults per serve point">DF%</th>
     <th class="n" title="First serves in">1stIn</th><th class="n" title="First-serve points won">1st%</th><th class="n" title="Second-serve points won">2nd%</th>
     <th class="n" title="Serve points won">SPW</th><th class="n" title="Return points won">RPW</th><th class="n" title="Break points saved / faced">BPSvd</th>
@@ -84,7 +84,7 @@ tour: players
 </section>
 
 <section class="band sec">
-  <p class="note">Data: ITF men's World Tennis Tour draws and live-scoring statistics collected by this site since 7 December 2026, and the ATP rankings. ATP Tour, Challenger and WTA matches will be added.</p>
+  <p class="note">Rk and vRk are this player's and the opponent's ATP singles ranks from the list current on the match date. Data: ITF men's World Tennis Tour draws and live-scoring statistics collected by this site since 7 December 2026, and the ATP rankings. ATP Tour, Challenger and WTA matches will be added.</p>
 </section>
 
 <script>
@@ -125,7 +125,7 @@ if (!id || !/^\d+$/.test(id)) {
   const secs = [];
   if (P.upcoming.length) {
     secs.push(['s-upcoming', 'Next up']);
-    $('tup').innerHTML = P.upcoming.map(u => `<tr><td>${tlink(u)}</td><td>${drawName(u.draw)}</td><td>${esc(u.rd)}</td><td>${plink(u.opp, u.opp_name)} <span class="dim">${esc(u.opp_nat)}</span></td><td class="n">${num(u.opp_rank)}</td><td>${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : 'To be played'}</td></tr>`).join('');
+    $('tup').innerHTML = P.upcoming.map(u => `<tr><td>${tlink(u)}</td><td>${drawName(u.draw)}</td><td>${esc(u.rd)}</td><td class="n">${num(u.rank)}</td><td class="n">${num(u.opp_rank)}</td><td>${plink(u.opp, u.opp_name)} <span class="dim">${esc(u.opp_nat)}</span></td><td>${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : 'To be played'}</td></tr>`).join('');
   }
   if (P.results.length) {
     secs.push(['s-results', 'Recent results']);
@@ -134,7 +134,7 @@ if (!id || !/^\d+$/.test(id)) {
     $('tres').innerHTML = P.results.map(r => {
       const s = r.st || {};
       return `<tr><td>${day(r.date)}</td><td>${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${esc(r.surf)}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
-        <td class="n">${num(r.opp_rank)}</td><td>${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
+        <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td>${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td>
         <td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
         <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${r.st ? pair(s.bp_saved) : '<span class="dim">–</span>'}</td></tr>`;
     }).join('');

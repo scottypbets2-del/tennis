@@ -113,24 +113,40 @@ class Acc:
 
 
 def rankings_lookup():
-    """normalised name + country -> latest ATP ranking row (rank, points, age, week, url)."""
+    """Latest ATP ranking per player, plus each player's weekly history for 'rank on the day'.
+    Keys are (normalised name, country)."""
     if not RANKINGS_DB.exists():
-        return {}
+        return {}, {}
     r = sqlite3.connect(RANKINGS_DB)
     r.row_factory = sqlite3.Row
-    out = {}
+    latest, history = {}, defaultdict(list)
     try:
         week = r.execute("SELECT MAX(week) FROM rankings WHERE tour='atp'").fetchone()[0]
-        for x in r.execute("SELECT * FROM rankings WHERE tour='atp' AND week=?", (week,)):
-            out[(norm(x["name"]), (x["country"] or "").upper())] = dict(x)
+        for x in r.execute("SELECT * FROM rankings WHERE tour='atp' ORDER BY week"):
+            key = (norm(x["name"]), (x["country"] or "").upper())
+            history[key].append((x["week"], x["rank"]))
+            if x["week"] == week:
+                latest[key] = dict(x)
     except sqlite3.OperationalError:
         pass
-    return out
+    return latest, history
+
+
+def rank_on(history, key, day):
+    """ATP rank from the latest list published on or before `day` (else the earliest we have)."""
+    weeks = history.get(key)
+    if not weeks:
+        return None
+    best = weeks[0][1]
+    for wk, rank in weeks:
+        if day and wk <= day:
+            best = rank
+    return best
 
 
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
-    rk = rankings_lookup()
+    rk, hist = rankings_lookup()
     stats = defaultdict(dict)                       # (match_id, player_id) -> {stat: value}
     for r in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0 AND stat IN (%s)"
                          % ",".join("?" * len(NEED)), NEED):
@@ -163,11 +179,13 @@ def export(con, out=OUT):
             o = players.get(opp, {})
             seed = m["p1_seed"] if me_first else m["p2_seed"]
             entry = m["p1_entry"] if me_first else m["p2_entry"]
-            orank = rk.get((norm(o.get("name")), (o.get("nationality") or "").upper()))
+            day = m["match_date"] or m["start_date"]
+            okey = (norm(o.get("name")), (o.get("nationality") or "").upper())
+            mkey = (norm(p["name"]), (p["nationality"] or "").upper())
             base = {"t": m["tname"], "tid": m["tournament_key"].lower(), "cat": m["category"], "surf": m["surface"],
                     "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
-                    "opp_rank": orank["rank"] if orank else None, "seed": seed, "entry": entry,
+                    "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
                     "live": m["live_id"]}
             if m["status"] != "PC" or m["winner_id"] is None:
                 upcoming.append({**base, "status": m["status"]})
