@@ -21,7 +21,7 @@ tour: players
 .jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
 .jump a{color:#dbe7f2;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;background:#1d4566}
 .jump a:hover{background:var(--ball);color:var(--navy)}
-.sec{max-width:none}
+.sec{max-width:none;padding-left:max(2vw,12px);padding-right:max(2vw,12px)}
 .sec h2{font-size:28px;margin:0 0 4px}
 .sec .note{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:80ch}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -30,7 +30,7 @@ tour: players
 .tt th{text-align:left;font:600 12px Barlow,sans-serif;color:var(--mute);padding:9px 7px;border-bottom:1px solid var(--line);background:light-dark(#f0f3f6,#0f1b26);position:sticky;top:0}
 .tt td{padding:8px 7px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .tt td:first-child,.tt th:first-child{padding-left:12px}.tt td:last-child,.tt th:last-child{padding-right:12px}
-@media(max-width:1300px){.tt{font-size:13px}.tt th,.tt td{padding-left:5px;padding-right:5px}}
+@media(max-width:1300px){.tt{font-size:12.5px}.tt th,.tt td{padding-left:4px;padding-right:4px}}
 .tt tr:last-child td{border-bottom:0}
 .tt .n{text-align:right}
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
@@ -94,7 +94,9 @@ tour: players
 {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
-const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(1) + '%';
+// one decimal on wide screens, whole numbers on narrower ones so tables fit without scrolling
+const DEC = matchMedia('(min-width: 1300px)').matches ? 1 : 0;
+const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC) + '%';
 const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
 const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
 const wl = p => `${p[0]}-${p[1]}`;
