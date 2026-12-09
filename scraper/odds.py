@@ -1,0 +1,290 @@
+"""Pinnacle opening and closing lines for ITF men's matches, from OddsPapi.
+
+Runs inside the draws job when ODDSPAPI_KEY is set. For every finished ITF Men fixture that
+matches one of our matches, the Pinnacle price history is fetched once (free on OddsPapi's
+free plan, which only serves history for finished matches) and boiled down to:
+
+  ml   moneyline           open / close price for our player 1 and player 2
+  tot  total games         main line (prices closest to even) at open and at close, over / under
+  hcp  game handicap       main line at open and at close, from our player 1's side
+
+Prices are stored as decimal odds; the site shows them as American odds.
+The fixture list (which uses the monthly request allowance) is refreshed at most every 3 hours.
+"""
+import json
+import os
+import sqlite3
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+BASE = "https://api.oddspapi.io/v4"
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / "data" / "odds_state.json"
+MARKETS = ROOT / "data" / "odds_markets.json"
+FIXTURE_EVERY = timedelta(hours=3)
+MAX_PER_RUN = 40
+TRIES = 3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS match_odds (
+  match_id    INTEGER PRIMARY KEY REFERENCES matches(match_id),
+  fixture_id  TEXT,
+  start_time  TEXT,
+  swapped     INTEGER,        -- 1 = OddsPapi lists our player 2 first
+  fx_status   INTEGER,        -- OddsPapi status: 2 = finished
+  odds        TEXT,           -- JSON summary (see module doc), NULL until fetched
+  tries       INTEGER DEFAULT 0,
+  fetched_at  TEXT
+);
+"""
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()
+    return " ".join(s.lower().replace("-", " ").replace(",", " ").replace(".", " ").split())
+
+
+def surname(n):
+    return n.split()[-1] if n else ""
+
+
+class Api:
+    def __init__(self, key):
+        self.key = key
+        self.last = {}
+
+    def get(self, path, gap=1.0, **params):
+        wait = self.last.get(path, 0) + gap - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        params["apiKey"] = self.key
+        url = f"{BASE}/{path}?" + urllib.parse.urlencode(params)
+        for _ in range(4):
+            self.last[path] = time.time()
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "tennis-site", "Accept-Encoding": "identity"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.load(r)
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", "replace")[:200]
+                if e.code == 429:
+                    try:
+                        ms = json.loads(body).get("error", {}).get("retryMs", 5000)
+                    except ValueError:
+                        ms = 5000
+                    time.sleep(ms / 1000 + 0.5)
+                    continue
+                print(f"odds: HTTP {e.code} on /{path}: {body}")
+                return None
+            except (urllib.error.URLError, TimeoutError) as e:
+                print(f"odds: network error on /{path}: {e}")
+                time.sleep(3)
+        return None
+
+
+# ---------- turning a price history into open / close ----------
+
+def _snaps(market, outcome):
+    o = (market.get("outcomes") or {}).get(str(outcome)) or {}
+    arr = (o.get("players") or {}).get("0") or []
+    return sorted((s for s in arr if s.get("price")), key=lambda s: s["createdAt"])
+
+
+def _price_at(snaps, t):
+    """Latest snapshot at or before t, if it was active."""
+    cur = None
+    for s in snaps:
+        if s["createdAt"] <= t:
+            cur = s
+        else:
+            break
+    return cur["price"] if cur and cur.get("active") else None
+
+
+def _last_active_before(snaps, t):
+    good = [s for s in snaps if s.get("active") and s["createdAt"] <= t]
+    return good[-1] if good else None
+
+
+def summarize(markets, mk, start):
+    """markets: Pinnacle markets of one fixture. mk: marketId -> market info. start: ISO start time."""
+    out = {}
+    start = start or "9999"
+    # moneyline: very first price posted, and the last active price before the start
+    m = markets.get("121")
+    if m:
+        a, b = _snaps(m, 121), _snaps(m, 122)
+        if a and b:
+            ca, cb = _last_active_before(a, start), _last_active_before(b, start)
+            out["ml"] = {"o": [a[0]["price"], b[0]["price"]],
+                         "c": [ca["price"], cb["price"]] if ca and cb else None,
+                         "ot": min(a[0]["createdAt"], b[0]["createdAt"]),
+                         "ct": max(ca["createdAt"], cb["createdAt"]) if ca and cb else None}
+
+    def family(kind):
+        lines = []
+        for mid, m in markets.items():
+            info = mk.get(mid)
+            if not info or info.get("marketType") != kind or info.get("period") != "result":
+                continue
+            if kind == "totals-games" and "Participant" in (info.get("marketName") or ""):
+                continue
+            o1, o2 = [str(x["outcomeId"]) for x in info.get("outcomes", [])][:2]
+            s1, s2 = _snaps(m, o1), _snaps(m, o2)
+            if s1 and s2:
+                lines.append((info.get("handicap"), s1, s2))
+        return lines
+
+    def main_line(lines, t):
+        best = None
+        for line, s1, s2 in lines:
+            p1, p2 = _price_at(s1, t), _price_at(s2, t)
+            if p1 and p2:
+                gap = abs(p1 - p2)
+                if best is None or gap < best[0]:
+                    best = (gap, line, p1, p2)
+        return best
+
+    for key, kind in (("tot", "totals-games"), ("hcp", "spreads-games")):
+        lines = family(kind)
+        if not lines:
+            continue
+        first = min(min(s1[0]["createdAt"], s2[0]["createdAt"]) for _, s1, s2 in lines)
+        t_open = (datetime.fromisoformat(first.replace("Z", "+00:00")) + timedelta(seconds=60)) \
+            .strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        last_active = [s["createdAt"] for _, s1, s2 in lines for s in s1 + s2 if s.get("active") and s["createdAt"] <= start]
+        t_close = max(last_active) if last_active else None
+        o = main_line(lines, t_open)
+        c = main_line(lines, t_close) if t_close else None
+        out[key] = {"o": [o[1], o[2], o[3]] if o else None,       # [line, side 1 price, side 2 price]
+                    "c": [c[1], c[2], c[3]] if c else None}
+    return out
+
+
+def flip(o):
+    """Turn a summary around so that 'side 1' is the other player (moneyline and handicap)."""
+    o = json.loads(json.dumps(o))
+    if "ml" in o:
+        for k in ("o", "c"):
+            if o["ml"].get(k):
+                o["ml"][k] = o["ml"][k][::-1]
+    if "hcp" in o:
+        for k in ("o", "c"):
+            if o["hcp"].get(k):
+                line, p1, p2 = o["hcp"][k]
+                o["hcp"][k] = [-line if line is not None else None, p2, p1]
+    return o
+
+
+# ---------- the run ----------
+
+def load_state():
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def run(con, key=None):
+    key = (key or os.environ.get("ODDSPAPI_KEY") or "").strip()
+    con.executescript(SCHEMA)
+    for f in (STATE, MARKETS):          # the workflow commits these two files, so they must exist
+        if not f.exists():
+            f.write_text("{}")
+    if not key:
+        return 0
+    api = Api(key)
+    state = load_state()
+    now = datetime.now(timezone.utc)
+
+    # market reference (one request, kept on disk)
+    try:
+        mk = json.loads(MARKETS.read_text())
+    except (OSError, ValueError):
+        mk = {}
+    if not mk:
+        rows = api.get("markets", sportId=12) or []
+        mk = {str(m["marketId"]): {k: m.get(k) for k in ("marketName", "marketType", "period", "handicap", "outcomes")}
+              for m in rows if m.get("marketType") in ("moneyline", "totals-games", "spreads-games")}
+        if mk:
+            MARKETS.write_text(json.dumps(mk, separators=(",", ":")))
+
+    # fixture list, at most every 3 hours
+    last = state.get("last_fixtures")
+    if not last or now - datetime.fromisoformat(last) >= FIXTURE_EVERY:
+        fx = api.get("fixtures", sportId=12, **{"from": (now - timedelta(days=3)).strftime("%Y-%m-%d"),
+                                                "to": (now + timedelta(days=1)).strftime("%Y-%m-%d")})
+        if fx is not None:
+            state["last_fixtures"] = now.isoformat()
+            link_fixtures(con, [f for f in fx if f.get("categoryName") == "ITF Men"], state)
+        acct = api.get("account")
+        if acct:   # only the counters, never the account details
+            state["quota"] = {k: acct.get(k) for k in ("request_limit", "requests_used", "requests_remaining") if k in acct}
+
+    # price histories for finished, linked matches not fetched yet
+    todo = con.execute("""SELECT match_id, fixture_id, start_time, swapped FROM match_odds
+                          WHERE odds IS NULL AND tries < ? AND fx_status = 2
+                          ORDER BY start_time DESC LIMIT ?""", (TRIES, MAX_PER_RUN)).fetchall()
+    done = 0
+    for match_id, fid, start, swapped in todo:
+        h = api.get("historical-odds", gap=5.2, fixtureId=fid, bookmakers="pinnacle")
+        pin = (((h or {}).get("bookmakers") or {}).get("pinnacle") or {}).get("markets") or {}
+        summary = summarize(pin, mk, start) if pin else {}
+        if swapped:
+            summary = flip(summary)
+        con.execute("UPDATE match_odds SET tries=tries+1, fetched_at=?, odds=? WHERE match_id=?",
+                    (now.isoformat(), json.dumps(summary, separators=(",", ":")) if summary or (h is not None and not pin and _final_try(con, match_id)) else None,
+                     match_id))
+        done += 1 if summary else 0
+    con.commit()
+    STATE.write_text(json.dumps(state, indent=1, sort_keys=True))
+    n = con.execute("SELECT COUNT(*), SUM(odds IS NOT NULL AND odds != '{}') FROM match_odds").fetchone()
+    print(f"odds: {n[0]} ITF matches linked to OddsPapi, Pinnacle lines for {n[1] or 0} (+{done} this run); quota {state.get('quota')}")
+    return done
+
+
+def _final_try(con, match_id):
+    r = con.execute("SELECT tries FROM match_odds WHERE match_id=?", (match_id,)).fetchone()
+    return r and r[0] + 1 >= TRIES
+
+
+def link_fixtures(con, fixtures, state):
+    """Match OddsPapi fixtures to our matches by the two player names (surname fallback within the same city)."""
+    ours, by_sur = {}, {}
+    for mid, a, b, tname in con.execute("""SELECT m.match_id, p1.name, p2.name, t.name FROM matches m
+                                           JOIN players p1 ON p1.player_id=m.p1_id JOIN players p2 ON p2.player_id=m.p2_id
+                                           JOIN tournaments t USING(tournament_key)"""):
+        na, nb = norm(a), norm(b)
+        ours[(na, nb)] = (mid, 0)
+        ours[(nb, na)] = (mid, 1)
+        city = norm(tname).split(" ", 1)[-1]
+        by_sur.setdefault((surname(na), surname(nb), city), []).append((mid, 0))
+        by_sur.setdefault((surname(nb), surname(na), city), []).append((mid, 1))
+    linked = 0
+    for f in fixtures:
+        if f.get("statusName") == "Cancelled":
+            continue
+        a, b = norm(f.get("participant1Name")), norm(f.get("participant2Name"))
+        hit = ours.get((a, b))
+        if not hit:
+            cand = by_sur.get((surname(a), surname(b), norm(f.get("tournamentName"))), [])
+            hit = cand[0] if len(cand) == 1 else None
+        if not hit:
+            continue
+        mid, swapped = hit
+        con.execute("""INSERT INTO match_odds (match_id, fixture_id, start_time, swapped, fx_status) VALUES (?,?,?,?,?)
+                       ON CONFLICT(match_id) DO UPDATE SET fixture_id=excluded.fixture_id,
+                       start_time=excluded.start_time, swapped=excluded.swapped, fx_status=excluded.fx_status""",
+                    (mid, f["fixtureId"], (f.get("trueStartTime") or f.get("startTime") or "")[:19], swapped, f.get("statusId")))
+        linked += 1
+    print(f"odds: {linked} of {len(fixtures)} ITF Men fixtures linked to our draws")
+
+
+if __name__ == "__main__":
+    c = sqlite3.connect(ROOT / "data" / "tennis.db")
+    run(c)

@@ -87,6 +87,13 @@ tour: itf-men
 .stt td{padding:8px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .stt td:first-child{text-align:left;width:28%}.stt td:last-child{text-align:right;width:28%}.stt td:nth-child(2){text-align:center;color:var(--mute);font-size:13px}
 .stt .hi{font-weight:700}
+.odt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.odt th{font:600 12px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.odt th:first-child,.odt td:first-child{text-align:left}
+.odt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.odt td:first-child{white-space:normal}.odt .mk td{color:var(--mute);font-size:12px;font-weight:600;padding-top:12px;border-bottom:0}
+.odt .mv{color:var(--mute);font-size:12px}
+h4.odh{margin:18px 0 0;font-size:15px}
 .bar2{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--line);margin-top:4px}.bar2 i{background:var(--hard)}.bar2 i+i{background:var(--clay)}
 .none{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute)}
 .itf{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 16px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600}
@@ -216,6 +223,27 @@ function findMatch(mid) {
   for (const t of D.tours) for (const [code, d] of Object.entries(t.draws)) { const m = d.m.find(x => String(x[13]) === String(mid)); if (m) return {t, code, d, m}; }
 }
 function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '–'; }
+const amer = d => d == null ? '–' : d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1));
+const lineTxt = (v, sign) => v == null ? '' : (v > 0 && sign ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+function oddsBlock(O, n1, n2) {
+  if (!O || !(O.ml || O.tot || O.hcp)) return '';
+  const rows = [];
+  if (O.ml) rows.push(['Moneyline', [[n1, O.ml.o && [null, O.ml.o[0]], O.ml.c && [null, O.ml.c[0]]], [n2, O.ml.o && [null, O.ml.o[1]], O.ml.c && [null, O.ml.c[1]]]]]);
+  if (O.hcp) rows.push(['Game handicap', [
+    [n1, O.hcp.o, O.hcp.c, 1, v => lineTxt(v, true)],
+    [n2, O.hcp.o, O.hcp.c, 2, v => lineTxt(-v, true)]]]);
+  if (O.tot) rows.push(['Total games', [
+    ['Over', O.tot.o, O.tot.c, 1, v => lineTxt(v)],
+    ['Under', O.tot.o, O.tot.c, 2, v => lineTxt(v)]]]);
+  const body = rows.map(([label, sides]) => `<tr class="mk"><td colspan="3">${label}</td></tr>` + sides.map(r => {
+    if (r.length === 3) return `<tr><td>${esc(r[0])}</td><td>${r[1] ? amer(r[1][1]) : '–'}</td><td>${r[2] ? amer(r[2][1]) : '–'}</td></tr>`;
+    const [name, o, c, i, fl] = r;
+    const f = q => q ? `<span class="mv">${fl(q[0])}</span> ${amer(q[i])}` : '–';
+    return `<tr><td>${esc(name)}</td><td>${f(o)}</td><td>${f(c)}</td></tr>`;
+  }).join('')).join('');
+  return `<h4 class="odh">Pinnacle lines</h4><table class="odt"><thead><tr><th></th><th>Open</th><th>Close</th></tr></thead><tbody>${body}</tbody></table>
+    <p class="sub" style="margin-top:8px">Pinnacle prices in American odds, via OddsPapi. Open = first price posted; close = last price before the match. Handicap and total show Pinnacle's main line (the one priced closest to even).</p>`;
+}
 function statRows(S) {
   const g = (k, i) => S[k] ? S[k][i] : null;
   const rows = [];
@@ -251,6 +279,7 @@ function openMatch(mid) {
     <div class="vs"><div class="${w === p1 ? 'won' : w ? 'lost' : ''}"><a href="${esc(window.SITE)}player/?id=${encodeURIComponent(p1)}">${esc(nm(p1))}</a> <span class="nat">${esc(nat(p1))}</span>${s1 ? `<span class="sd">(${esc(s1)})</span>` : ''}<br><b>${sc(a) || '&nbsp;'}</b></div><span class="nat">v</span><div class="${w === p2 ? 'won' : w ? 'lost' : ''}"><a href="${esc(window.SITE)}player/?id=${encodeURIComponent(p2)}">${esc(nm(p2))}</a> <span class="nat">${esc(nat(p2))}</span>${s2 ? `<span class="sd">(${esc(s2)})</span>` : ''}<br><b>${sc(b) || '&nbsp;'}</b></div></div>
     ${S ? `<table class="stt"><tbody>${statRows(S)}</tbody></table><p class="sub" style="margin-top:10px">Whole-match statistics from the ITF's live scoring.</p>`
         : `<div class="none">${st === 'PC' ? 'No detailed statistics were recorded for this match. The ITF only logs stats for matches scored point by point.' : 'Statistics appear here after the match, if the ITF records them.'}</div>`}
+    ${oddsBlock(D.odds && D.odds[mid], nm(p1), nm(p2))}
     ${live ? `<a class="itf" href="https://www.world.tennis/en/match/?matchId=${encodeURIComponent(live)}">Open the ITF match page</a>` : ''}`;
   $('pane').hidden = false; $('px').focus();
 }

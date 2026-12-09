@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 from playwright.sync_api import sync_playwright
 
-from . import db, parse, stats
+from . import db, odds, parse, stats
 from .export import export
 
 BASE = "https://www.world.tennis"
@@ -206,6 +206,13 @@ def main():
     except Exception as e:                      # stats are a bonus: never lose the draws over them
         errors += 1
         print(f"stats step failed: {e}", flush=True)
+
+    # Pinnacle opening / closing lines from OddsPapi (only when the key is set)
+    try:
+        odds.run(con)
+    except Exception as e:                      # odds are a bonus too
+        errors += 1
+        print(f"odds step failed: {e}", flush=True)
 
     con.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?)",
                 (started, db.now(), n_t, n_d, n_m, errors, note))

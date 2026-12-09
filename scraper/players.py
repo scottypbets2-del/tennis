@@ -200,6 +200,14 @@ def bp_section(pid, rows, hold, players):
     }
 
 
+def ml_side(o, side):
+    """[opening, closing] Pinnacle moneyline (decimal) for one side of a match, or None."""
+    ml = (o or {}).get("ml")
+    if not ml or not ml.get("o"):
+        return None
+    return [ml["o"][side], ml["c"][side] if ml.get("c") else None]
+
+
 def saved_section(rows, brk, players):
     """Saved break point(s) and held, then the opponent's next service game."""
     if not rows and not brk:
@@ -271,6 +279,12 @@ def export(con, out=OUT):
                 nxt[(r["match_id"], r["player_id"])][0] += r["next_held"]
                 nxt[(r["match_id"], r["player_id"])][1] += 1
 
+    odds = {}                                       # match_id -> Pinnacle open/close summary (odds.py)
+    try:
+        for r in con.execute("SELECT match_id, odds FROM match_odds WHERE odds IS NOT NULL AND odds != '{}'"):
+            odds[r[0]] = json.loads(r[1])
+    except sqlite3.OperationalError:
+        pass
     snx = defaultdict(lambda: [0, 0])                # (match_id, player_id) -> [broke next, followed]
     for prow in sbf.values():
         for r in prow:
@@ -338,7 +352,8 @@ def export(con, out=OUT):
             results.append({**base, "res": "W" if won else "L",
                             "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
                             "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
-                            "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid))})
+                            "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
+                            "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1)})
         newest = lambda r: (r["date"] or "", r["draw"] == "M", r["rn"] or 0)   # main draw comes after qualifying
         results.sort(key=newest, reverse=True)
         upcoming.sort(key=newest)

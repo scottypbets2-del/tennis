@@ -5,6 +5,7 @@ docs/weeks/YYYY-MM-DD.json one file per tour week (the Monday it starts), with t
                            week's tournaments, draws, players and match stats
 """
 import json
+import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -64,6 +65,21 @@ def stats_for(con, with_stats):
     return stats
 
 
+def odds_for(con, tours):
+    """Pinnacle open/close summaries (see odds.py) for this week's matches, sides as in our draw."""
+    ids = [m[13] for t in tours for d in t["draws"].values() for m in d["m"]]
+    out = {}
+    try:
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            for r in con.execute("SELECT match_id, odds FROM match_odds WHERE odds IS NOT NULL AND odds != '{}' AND match_id IN (%s)"
+                                 % ",".join("?" * len(chunk)), chunk):
+                out[r[0]] = json.loads(r[1])
+    except sqlite3.OperationalError:            # no odds table yet
+        pass
+    return out
+
+
 def export(con, today=None, docs=DOCS):
     from .stats import migrate
     migrate(con)
@@ -86,7 +102,7 @@ def export(con, today=None, docs=DOCS):
             if r:
                 players[pid] = [r["name"], r["nationality"]]
         doc = {"week": wk, "players": players, "tours": tours,
-               "stats": stats_for(con, with_stats)}
+               "stats": stats_for(con, with_stats), "odds": odds_for(con, tours)}
         (out_dir / f"{wk}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         index.append({"week": wk, "end": max(t["end_date"] for t in weeks[wk]),
                       "tours": [{"id": t["tournament_key"].lower(), "name": t["name"]} for t in weeks[wk]]})
