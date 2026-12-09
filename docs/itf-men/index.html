@@ -206,7 +206,7 @@ function setup() {
   $('wnext').disabled = i <= 0; $('wprev').disabled = i >= IDX.weeks.length - 1;
   $('stats').innerHTML = [[T.length, 'tournaments'], [Object.keys(P).length, 'players'], [ms.filter(m => m[2] === 'PC').length, 'matches finished'], [ms.filter(m => m[2] === 'IP').length, 'in progress'], [ms.filter(m => m[2] === 'TP' && m[4] && m[7]).length, 'set and waiting']]
     .map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('');
-  $('tabs').innerHTML = T.map(t => `<button class="tab" data-id="${esc(t.id)}"><span class="dot" style="background:${surfCol(t.surf)}"></span>${esc(t.name)}<small>${esc(t.cat)} · ${esc(t.surf)} · ${fmtDay(t.start)}</small></button>`).join('');
+  $('tabs').innerHTML = T.map(t => `<button class="tab" data-id="${esc(t.id)}"><span class="dot" style="background:${surfCol(t.surf)}"></span>${esc(t.name)}<small>${esc(t.cat)} · ${esc(/^indoor/i.test(t.io) ? 'Indoor ' + t.surf : t.surf)} · ${fmtDay(t.start)}</small></button>`).join('');
   render();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { const t = D.tours.find(x => x.id === b.dataset.id); draw = t.draws.M ? 'M' : 'Q'; location.hash = b.dataset.id; } });

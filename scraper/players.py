@@ -53,6 +53,16 @@ def flip_score(score):
     return " ".join(parts)
 
 
+SURF_ORDER = ["Hard", "Indoor Hard", "Clay", "Indoor Clay", "Grass"]
+
+
+def surf_label(surface, io):
+    """'Hard' + 'Indoor' -> 'Indoor Hard'; outdoor courts keep the plain name."""
+    if not surface:
+        return None
+    return f"Indoor {surface}" if (io or "").lower().startswith("indoor") else surface
+
+
 class Acc:
     """Accumulates one split (overall, a surface, ...)."""
 
@@ -291,18 +301,18 @@ def export(con, out=OUT):
             day = m["match_date"] or m["start_date"]
             okey = (norm(o.get("name")), (o.get("nationality") or "").upper())
             mkey = (norm(p["name"]), (p["nationality"] or "").upper())
-            base = {"t": m["tname"], "tid": m["tournament_key"].lower(), "cat": m["category"], "surf": m["surface"],
+            base = {"t": m["tname"], "tid": m["tournament_key"].lower(), "cat": m["category"], "surf": surf_label(m["surface"], m["indoor_outdoor"]),
                     "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
                     "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
                     "live": m["live_id"]}
             if (m["match_id"], pid) in nxt:                # counted even if the draw hasn't caught up yet
-                for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+                for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
                             "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
                     if key:
                         splits[key].add_next(*nxt[(m["match_id"], pid)])
             if (m["match_id"], pid) in snx:
-                for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+                for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
                             "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
                     if key:
                         splits[key].add_saved(*snx[(m["match_id"], pid)])
@@ -315,7 +325,7 @@ def export(con, out=OUT):
             won = m["winner_id"] == pid
             sets = [(a, b, k) if won else (b, a, k) for a, b, k in parse_score(m["score"])]
             mine, theirs = stats.get((m["match_id"], pid)), stats.get((m["match_id"], opp))
-            for key in ("All matches", f"{m['surface']} courts" if m["surface"] else None,
+            for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
                         "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
                 if key:
                     splits[key].add(won, sets, mine, theirs)
@@ -329,7 +339,11 @@ def export(con, out=OUT):
                             "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
                             "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid))})
-        order = ["All matches", "Main draw", "Qualifying"] + sorted(k for k in splits if k.endswith("courts")) + \
+        newest = lambda r: (r["date"] or "", r["draw"] == "M", r["rn"] or 0)   # main draw comes after qualifying
+        results.sort(key=newest, reverse=True)
+        upcoming.sort(key=newest)
+        order = ["All matches", "Main draw", "Qualifying"] + [k for k in SURF_ORDER if k in splits] + \
+                sorted(k for k in splits if k not in SURF_ORDER and k.split()[-1] in ("Hard", "Clay", "Grass", "Carpet")) + \
                 sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
         bio = None
         b = bios.get(ranking["player_key"]) if ranking else None
