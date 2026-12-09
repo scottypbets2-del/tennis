@@ -64,12 +64,14 @@ def value_of(display):
 
 def ingest(con, path=LIVE_FILE):
     """Load data/live_stats.json (written by the home-PC collector) into the database."""
+    from . import games
     migrate(con)
+    games.migrate(con)
     if not Path(path).exists():
         print("stats: no live_stats.json yet (the home-PC collector hasn't run)", flush=True)
         return 0
     doc = json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    linked = with_stats = 0
+    linked = with_stats = with_pbp = 0
     for live_id, rec in (doc.get("matches") or {}).items():
         key = parse_tennis_id(rec.get("tennisId"))
         if not key:
@@ -90,6 +92,8 @@ def ingest(con, path=LIVE_FILE):
             (match_id, live_id, rec.get("date"), rec.get("status"), rec.get("tries") or 0,
              1 if rows else 0, rec.get("checked")))
         linked += 1
+        if rec.get("pbp") and games.ingest_match(con, match_id, p1, p2, rec["pbp"]):
+            with_pbp += 1
         if not rows:
             continue
         names = {}
@@ -112,5 +116,7 @@ def ingest(con, path=LIVE_FILE):
                 (match_id, 0, pid, stat, value_of(s.get("v")), s.get("v")))
         with_stats += 1
     con.commit()
-    print(f"stats: {linked} matches linked to the ITF live-scoring service, {with_stats} with statistics", flush=True)
+    followups = games.compute_followups(con)
+    print(f"stats: {linked} matches linked to the ITF live-scoring service, {with_stats} with statistics, "
+          f"{with_pbp} with point-by-point ({followups} missed break chances)", flush=True)
     return with_stats

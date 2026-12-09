@@ -158,6 +158,26 @@ def age_today(birth, today):
     return today.year - b.year - ((today.month, today.day) < (b.month, b.day))
 
 
+def bp_section(pid, rows, hold, players):
+    """Missed break chances and the next service game, for the player page."""
+    if not rows and not hold:
+        return None
+    follow = [r for r in rows if r["next_held"] is not None]
+    return {
+        "chances": len(rows), "bps": sum(r["bps_missed"] for r in rows),
+        "followed": len(follow), "held": sum(r["next_held"] for r in follow),
+        "faced": sum(1 for r in follow if (r["next_bp_faced"] or 0) > 0),
+        "hold_all": hold,                               # [held, played] in matches with point-by-point
+        "moments": [{"date": r["day"], "t": r["tname"], "tid": r["tournament_key"].lower(),
+                     "rd": r["round_name"], "draw": r["draw"], "rn": r["round"],
+                     "opp": r["opponent_id"], "opp_name": players.get(r["opponent_id"], {}).get("name"),
+                     "opp_nat": players.get(r["opponent_id"], {}).get("nationality"),
+                     "set": r["set_no"], "game": r["game_no"], "bps": r["bps_missed"],
+                     "next": [r["next_set"], r["next_game"]] if r["next_set"] else None,
+                     "held": r["next_held"], "faced": r["next_bp_faced"]} for r in rows],
+    }
+
+
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     rk, hist = rankings_lookup()
@@ -168,6 +188,20 @@ def export(con, out=OUT):
                          % ",".join("?" * len(NEED)), NEED):
         stats[(r[0], r[1])][r[2]] = r[3]
     players = {r["player_id"]: dict(r) for r in con.execute("SELECT * FROM players")}
+    # missed break chances and what happened on his next service game
+    bpf, hold = defaultdict(list), defaultdict(lambda: [0, 0])
+    try:
+        for r in con.execute("""SELECT f.*, t.name AS tname, t.tournament_key, m.round_name, m.draw, m.round,
+                                       COALESCE(l.match_date, t.start_date) AS day
+                                FROM bp_followups f JOIN matches m USING(match_id) JOIN tournaments t USING(tournament_key)
+                                LEFT JOIN match_links l USING(match_id)
+                                ORDER BY day DESC, f.match_id, f.set_no, f.game_no"""):
+            bpf[r["player_id"]].append(dict(r))
+        for r in con.execute("SELECT server_id, server_won FROM games WHERE tiebreak=0 AND server_won IS NOT NULL"):
+            hold[r[0]][0] += r[1]
+            hold[r[0]][1] += 1
+    except sqlite3.OperationalError:
+        pass
     matches = con.execute("""
         SELECT m.*, t.name AS tname, t.category, t.surface, t.indoor_outdoor, t.start_date, t.end_date,
                t.tournament_key, l.live_id, l.match_date
@@ -244,6 +278,7 @@ def export(con, out=OUT):
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
             "results": results, "upcoming": upcoming,
             "splits": [splits[k].row(k) for k in order if k in splits],
+            "bpf": bp_section(pid, bpf.get(pid, []), hold.get(pid), players),
             "h2h": sorted(([o, players.get(o, {}).get("name"), players.get(o, {}).get("nationality"), w, l, last]
                            for o, (w, l, last) in h2h.items()), key=lambda x: (-(x[3] + x[4]), x[1] or "")),
         }
