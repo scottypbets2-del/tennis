@@ -83,28 +83,41 @@ class Site:
 AGE_RE = re.compile(r'player-hero__label">\s*Age:\s*</span>\s*<span class="player-hero__value">\s*(\d+)')
 
 
-def fetch_ages(con, site, per_run=60, refresh_days=60):
+def fetch_ages(con, site, per_run=40, refresh_days=60):
     """Players' ages from their ITF profile pages (the ITF publishes age, not birth date).
-    A few dozen per run; each is re-checked after `refresh_days` since ages tick over."""
+    A few dozen per run, slowly; each is re-checked after `refresh_days` since ages tick over.
+    When the site's bot protection steps in, wait and retry; after repeated blocks, stop
+    until the next run."""
     cutoff = (date.today() - timedelta(days=refresh_days)).isoformat()
     todo = con.execute("""SELECT player_id, profile_link FROM players
                           WHERE profile_link IS NOT NULL AND (age_checked IS NULL OR age_checked < ?)
                           ORDER BY age_checked IS NOT NULL, age_checked LIMIT ?""", (cutoff, per_run)).fetchall()
-    got = 0
+    got = checked = blocks = 0
     for pid, link in todo:
+        time.sleep(random.uniform(2.0, 4.0))          # extra pause on top of the usual one
         status, html = site.get_text(link)
-        age = None
-        if status == 200:
-            m = AGE_RE.search(html)
-            age = int(m.group(1)) if m else None
-        elif status != 404:
-            continue                              # try again next run
+        if status == 0:                                # bot-check page: back off, retry once
+            blocks += 1
+            if blocks >= 4:
+                print("ages: blocked repeatedly, stopping until next run", flush=True)
+                break
+            time.sleep(20)
+            site.page.reload(wait_until="domcontentloaded")
+            site.page.wait_for_timeout(5000)
+            status, html = site.get_text(link)
+            if status == 0:
+                continue
+        if status not in (200, 404):
+            continue
+        m = AGE_RE.search(html) if status == 200 else None
+        age = int(m.group(1)) if m else None
         con.execute("UPDATE players SET age = COALESCE(?, age), age_checked = ? WHERE player_id = ?",
                     (age, date.today().isoformat(), pid))
+        checked += 1
         got += age is not None
     con.commit()
     left = con.execute("SELECT COUNT(*) FROM players WHERE profile_link IS NOT NULL AND age_checked IS NULL").fetchone()[0]
-    print(f"ages: checked {len(todo)} profiles, {got} with an age; {left} still to check", flush=True)
+    print(f"ages: checked {checked} profiles, {got} with an age; {left} still to check", flush=True)
 
 
 def weeks_to_check(today):
