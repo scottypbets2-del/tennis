@@ -1,4 +1,12 @@
 {
- "last_fixtures": "2026-12-09T22:25:14.771703+00:00",
+ "last_fixtures": "2026-12-10T01:31:43.323767+00:00",
+ "last_link": {
+  "finished_unlinked": 1,
+  "fixtures": 212,
+  "linked": 203,
+  "unlinked_sample": [
+   "Hamilton: Azuma Visaya v Nikolas Baker"
+  ]
+ },
  "quota": {}
 }
