@@ -52,7 +52,7 @@ jobs:
             echo "::group::Update at $(date -u +'%H:%M') UTC"
             git pull -q --rebase origin main || true       # picks up new stats from the home PC
             python -m scraper.run || echo "scrape failed, will try again next round"
-            git add -A data/tennis.db data/odds_state.json data/odds_markets.json docs/weeks docs/players
+            git add -A data/tennis.db data/odds_state.json data/odds_markets.json docs/weeks docs/weeks-women docs/players
             if ! git diff --cached --quiet; then
               git commit -q -m "Update draws $(date -u +'%Y-%m-%d %H:%M') UTC"
               for i in 1 2 3; do

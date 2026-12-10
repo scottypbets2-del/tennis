@@ -65,9 +65,10 @@ class Site:
             return 0, ""                              # bot-check page instead of the profile
         return status, text
 
-    def calendar(self, day):
+    def calendar(self, day, circuit="MT"):
+        """circuit: MT = men's World Tennis Tour, WT = women's."""
         d = day.isoformat()
-        q = (f"{API}/GetCalendar?circuitCode=MT&searchString=&skip=0&take=100&nationCodes=&zoneCodes="
+        q = (f"{API}/GetCalendar?circuitCode={circuit}&searchString=&skip=0&take=100&nationCodes=&zoneCodes="
              f"&dateFrom={d}&dateTo={d}&indoorOutdoor=&categories=&isOrderAscending=true"
              f"&orderField=startDate&surfaceCodes=&singlesDrawFormat=")
         return self.get(q).get("items") or []
@@ -120,6 +121,9 @@ def fetch_ages(con, site, per_run=40, refresh_days=60):
     print(f"ages: checked {checked} profiles, {got} with an age; {left} still to check", flush=True)
 
 
+CIRCUITS = ("MT", "WT")       # ITF men's and women's World Tennis Tour
+
+
 def weeks_to_check(today):
     """This week's events, plus next week's (their qualifying starts on the weekend)."""
     next_monday = today + timedelta(days=7 - today.weekday())
@@ -152,10 +156,12 @@ def main():
 
         try:
             items = {}
-            for day in weeks_to_check(today):
-                for it in site.calendar(day):
-                    items[it["tournamentKey"]] = it
-            print(f"{len(items)} tournaments this week and next", flush=True)
+            for circuit in CIRCUITS:
+                for day in weeks_to_check(today):
+                    for it in site.calendar(day, circuit):
+                        items[it["tournamentKey"]] = it
+            print(f"{len(items)} tournaments this week and next "
+                  f"({sum(k.startswith('M-') for k in items)} men, {sum(k.startswith('W-') for k in items)} women)", flush=True)
 
             for key, it in items.items():
                 t = parse.tournament_row(it)

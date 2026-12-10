@@ -1,4 +1,4 @@
-"""Pinnacle opening and closing lines for ITF men's matches, from OddsPapi.
+"""Pinnacle opening and closing lines for ITF men's and women's matches, from OddsPapi.
 
 Runs inside the draws job when ODDSPAPI_KEY is set. For every finished ITF Men fixture that
 matches one of our matches, the Pinnacle price history is fetched once (free on OddsPapi's
@@ -221,7 +221,7 @@ def run(con, key=None):
                                                 "to": (now + timedelta(days=1)).strftime("%Y-%m-%d")})
         if fx is not None:
             state["last_fixtures"] = now.isoformat()
-            link_fixtures(con, [f for f in fx if f.get("categoryName") == "ITF Men"], state)
+            link_fixtures(con, [f for f in fx if f.get("categoryName") in ("ITF Men", "ITF Women")], state)
         acct = api.get("account")
         if acct:   # only the counters, never the account details
             state["quota"] = {k: v for k, v in acct.items()
@@ -318,7 +318,7 @@ def link_fixtures(con, fixtures, state):
         linked += 1
     state["last_link"] = {"fixtures": len(fixtures), "linked": linked, "finished_unlinked": len(unlinked),
                           "unlinked_sample": unlinked[:15]}
-    print(f"odds: {linked} of {len(fixtures)} ITF Men fixtures linked to our draws")
+    print(f"odds: {linked} of {len(fixtures)} ITF fixtures linked to our draws")
 
 
 if __name__ == "__main__":

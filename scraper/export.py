@@ -1,6 +1,7 @@
 """Export the website's data files from the database.
 
 docs/weeks/index.json      the list of weeks (newest first) with their tournaments
+docs/weeks-women/...      the same for ITF women
 docs/weeks/YYYY-MM-DD.json one file per tour week (the Monday it starts), with that
                            week's tournaments, draws, players and match stats
 """
@@ -80,17 +81,15 @@ def odds_for(con, tours):
     return out
 
 
-def export(con, today=None, docs=DOCS):
-    from .stats import migrate
-    migrate(con)
-    last = con.execute("SELECT finished_at FROM runs ORDER BY finished_at DESC LIMIT 1").fetchone()
-    updated = last["finished_at"] if last else db.now()
+TOURS = (("M-", "weeks"), ("W-", "weeks-women"))     # tournament key prefix -> folder under docs/
 
+
+def export_tour(con, prefix, out_dir, updated):
     weeks = {}
-    for t in con.execute("SELECT * FROM tournaments WHERE start_date != '' ORDER BY start_date, category DESC, name"):
+    for t in con.execute("""SELECT * FROM tournaments WHERE start_date != '' AND tournament_key LIKE ?
+                            ORDER BY start_date, category DESC, name""", (prefix + "%",)):
         weeks.setdefault(week_of(t["start_date"]), []).append(t)
 
-    out_dir = docs / "weeks"
     out_dir.mkdir(parents=True, exist_ok=True)
     index = []
     for wk in sorted(weeks, reverse=True):
@@ -108,10 +107,20 @@ def export(con, today=None, docs=DOCS):
                       "tours": [{"id": t["tournament_key"].lower(), "name": t["name"]} for t in weeks[wk]]})
     (out_dir / "index.json").write_text(
         json.dumps({"updated": updated, "weeks": index}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"exported {len(index)} weeks -> {out_dir}")
+
+
+def export(con, today=None, docs=DOCS):
+    from .stats import migrate
+    migrate(con)
+    last = con.execute("SELECT finished_at FROM runs ORDER BY finished_at DESC LIMIT 1").fetchone()
+    updated = last["finished_at"] if last else db.now()
+
+    for prefix, folder in TOURS:
+        export_tour(con, prefix, docs / folder, updated)
     old = docs / "data.json"                    # replaced by the weekly files
     if old.exists():
         old.unlink()
-    print(f"exported {len(index)} weeks -> docs/weeks/")
     from . import players                       # player profile pages
     players.export(con, out=docs / "players")
 
