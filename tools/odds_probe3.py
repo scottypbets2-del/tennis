@@ -1,5 +1,6 @@
 """List ITF Men fixtures on OddsPapi that we failed to link to our draws (names only, no account details)."""
-import os, sqlite3, collections
+import os, sys, sqlite3, collections
+sys.path.insert(0, os.getcwd())
 from datetime import datetime, timedelta, timezone
 from scraper import odds
 api = odds.Api(os.environ["ODDSPAPI_KEY"].strip())
