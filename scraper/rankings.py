@@ -17,7 +17,7 @@ import json
 import random
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -126,6 +126,63 @@ def save(con, tour, week, rows):
     con.commit()
 
 
+ATP_HISTORY = ATP_FILE.parent / "atp_rankings_history"     # past weeks, also from the home PC
+HISTORY_FROM = date(2026, 1, 5)
+
+
+def tie_and_age(rows, on):
+    counts = {}
+    for r in rows:
+        counts[r["rank"]] = counts.get(r["rank"], 0) + 1
+    for r in rows:
+        if r.get("birth") and r.get("age") is None:
+            r["age"] = age_on(r["birth"], on)
+        r["tied"] = r.get("tied") or (1 if counts.get(r["rank"], 0) > 1 else 0)
+
+
+def history(con, page, budget_s=3000):
+    """Past weekly lists since HISTORY_FROM, so Rk / vRk show the ranking on each match date.
+    ATP: files the home PC saved in data/atp_rankings_history/. WTA: the WTA feed, top 2000 per week.
+    Weeks already stored are skipped, so this is quick once filled."""
+    have = {(t, w) for t, w in con.execute("SELECT DISTINCT tour, week FROM rankings")}
+    added = 0
+    for f in sorted(ATP_HISTORY.glob("*.json")) if ATP_HISTORY.exists() else []:
+        res = json.loads(f.read_text(encoding="utf-8-sig"))
+        week = res.get("week") or f.stem
+        if ("atp", week) in have or len(res.get("rows") or []) < 100:
+            continue
+        save(con, "atp", week, res["rows"])
+        have.add(("atp", week)); added += 1
+    t0 = time.time()
+    js = WTA_JS.replace("page < 40", "page < 20")
+    opened = False
+    d = HISTORY_FROM
+    last = wta_monday(date.today())
+    while d < last and time.time() - t0 < budget_s:
+        if ("wta", d.isoformat()) not in have:
+            if not opened:
+                page.goto("https://www.wtatennis.com/rankings/singles", wait_until="domcontentloaded", timeout=90000)
+                page.wait_for_timeout(4000)
+                opened = True
+            try:
+                res = page.evaluate(js, d.isoformat())
+            except Exception as e:
+                print(f"WTA history {d}: failed ({e})", flush=True)
+                d += timedelta(days=7)
+                continue
+            week = res.get("week") or d.isoformat()
+            if len(res["rows"]) >= 100 and ("wta", week) not in have:
+                tie_and_age(res["rows"], date.fromisoformat(week))
+                save(con, "wta", week, res["rows"])
+                have.add(("wta", week)); added += 1
+                print(f"WTA history: {len(res['rows'])} players for {week}", flush=True)
+            have.add(("wta", d.isoformat()))
+            time.sleep(random.uniform(1.5, 3))
+        d += timedelta(days=7)
+    if added:
+        print(f"rankings history: {added} past weeks added", flush=True)
+
+
 def export(con, out=DOCS):
     out.mkdir(parents=True, exist_ok=True)
     for tour in ("atp", "wta"):
@@ -190,6 +247,10 @@ def main():
                 failed.append(tour)
                 print(f"{tour.upper()} rankings failed: {e}", flush=True)
             time.sleep(random.uniform(2, 4))
+        try:
+            history(con, page)
+        except Exception as e:
+            print(f"rankings history step failed: {e}", flush=True)
         browser.close()
     export(con)
     if failed and len(failed) == len(tours):

@@ -4,7 +4,7 @@ name: Update rankings
 # (in case a list is published late), or run it by hand from the Actions tab.
 on:
   push:
-    paths: ["data/atp_rankings.json"]      # the home PC just delivered new ATP rankings
+    paths: ["data/atp_rankings.json", "data/atp_rankings_history/**"]      # the home PC just delivered ATP rankings
   schedule:
     - cron: "41 6,12,18 * * 1,2"
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   rankings:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

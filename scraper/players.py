@@ -153,19 +153,21 @@ def rankings_lookup(tour="atp"):
                 latest[key] = dict(x)
     except sqlite3.OperationalError:
         pass
+    history["__weeks__"] = sorted({w for v in list(history.values()) for w, _ in v})
     return latest, history
 
 
 def rank_on(history, key, day):
-    """ATP rank from the latest list published on or before `day` (else the earliest we have)."""
+    """Rank from the latest list published on or before `day`; None if the player wasn't on that list.
+    Before our first stored list, the earliest rank we have stands in."""
     weeks = history.get(key)
     if not weeks:
         return None
-    best = weeks[0][1]
-    for wk, rank in weeks:
-        if day and wk <= day:
-            best = rank
-    return best
+    lists = [w for w in history.get("__weeks__", []) if day and w <= day]
+    if not lists:
+        return weeks[0][1]
+    on = dict(weeks).get(lists[-1])
+    return on
 
 
 def load_bios():
