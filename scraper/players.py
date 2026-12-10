@@ -200,6 +200,32 @@ def bp_section(pid, rows, hold, players):
     }
 
 
+def total_games(score):
+    """Games in a finished match; a match tiebreak ([10-7]) counts as one game, as Pinnacle settles it."""
+    n = 0
+    for tok in (score or "").split():
+        if tok.startswith("["):
+            n += 1
+            continue
+        m = re.match(r"(\d+)-(\d+)", tok)
+        if not m:
+            return None
+        n += int(m[1]) + int(m[2])
+    return n or None
+
+
+def total_side(o, score, note):
+    """[closing line, games played, 'O' / 'U' / 'P'] or None. Retirements are void, so no result."""
+    t = (o or {}).get("tot") or {}
+    q = t.get("c") or None
+    if not q or q[0] is None:
+        return None
+    line = q[0]
+    games = None if note in ("RET", "WO", "DEF") else total_games(score)
+    res = None if games is None else "O" if games > line else "U" if games < line else "P"
+    return [line, games, res]
+
+
 def ml_side(o, side):
     """[opening, closing] Pinnacle moneyline (decimal) for one side of a match, or None."""
     ml = (o or {}).get("ml")
@@ -353,7 +379,8 @@ def export(con, out=OUT):
                             "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
                             "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
-                            "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1)})
+                            "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1),
+                            "tot": total_side(odds.get(m["match_id"]), m["score"], m["result_note"])})
         newest = lambda r: (r["date"] or "", r["draw"] == "M", r["rn"] or 0)   # main draw comes after qualifying
         results.sort(key=newest, reverse=True)
         upcoming.sort(key=newest)

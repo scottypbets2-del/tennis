@@ -38,6 +38,9 @@ tour: players
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
 .res{display:inline-block;width:22px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:2px 0}
 .res.W{background:#1f8a4c;color:#fff}.res.L{background:var(--live);color:#fff}
+@media(max-width:1600px){.scw{white-space:normal!important;min-width:64px;max-width:84px}}
+@media(max-width:1150px){.spl .sf{white-space:normal;font-size:10.5px;padding:1px 4px;max-width:52px;line-height:1.25}.spl .mlc{white-space:normal!important;max-width:46px}.spl .scw{min-width:56px;max-width:70px}.spl .totc{white-space:normal!important;max-width:46px}}
+.ou{display:inline-block;min-width:18px;text-align:center;border-radius:4px;font-weight:700;font-size:11px;padding:1px 4px;color:#fff}.ou-O{background:#1f8a4c}.ou-U{background:#b3261e}.ou-P{background:#6b7585}
 .sf{display:inline-block;border-radius:4px;font-weight:700;font-size:12px;padding:2px 7px;white-space:nowrap;background:#e6e8ec;color:#1b2330}
 .sf-hard{background:#1f63c6;color:#fff}.sf-indoor-hard{background:#a9d4f7;color:#0d3a66}
 .sf-clay{background:#e0661c;color:#fff}.sf-indoor-clay{background:#fcc896;color:#6b3208}
@@ -75,7 +78,7 @@ tour: players
   <h2>Recent results</h2>
   <p class="note" id="rnote"></p>
   <div class="scroll"><table class="tt spl"><thead><tr>
-    <th data-tip="The day the match was played.">Date</th><th>Tournament</th><th>Surface</th><th data-tip="Round. Q1, Q2, Q3 are qualifying rounds; R32 = round of 32, R16 = round of 16, QF = quarterfinal, SF = semifinal, F = final.">Rd</th><th></th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Score</th><th class="n" data-tip="Pinnacle moneyline for this player, opening → closing price, in American odds (via OddsPapi). Dash = no Pinnacle line found for the match.">ML O→C</th>
+    <th data-tip="The day the match was played.">Date</th><th>Tournament</th><th>Surface</th><th data-tip="Round. Q1, Q2, Q3 are qualifying rounds; R32 = round of 32, R16 = round of 16, QF = quarterfinal, SF = semifinal, F = final.">Rd</th><th></th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Score</th><th class="n" data-tip="Pinnacle moneyline for this player, opening → closing price, in American odds (via OddsPapi). Dash = no Pinnacle line found for the match.">ML O→C</th><th class="n" data-tip="Pinnacle closing total games line, and whether the match went Over (O) or Under (U). P = push (landed exactly on the line). A match tiebreak counts as one game. Retirements are void, so no result.">Total</th>
     <th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th>
     <th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
     <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="After a missed break chance in this match: how many of his next service games he held, out of how many. Dash = no missed chances, or no point-by-point for this match.">MBC-H</th><th class="n" data-tip="After saving break point(s) in this match: how many of his opponent's next service games he broke, out of how many. Dash = no saved break points, or no point-by-point for this match.">SBP-B</th>
@@ -143,7 +146,8 @@ const pct = v => v == null ? '<span class="dim">–</span>' : v.toFixed(DEC) + '
 const num = v => v == null ? '<span class="dim">–</span>' : esc(v);
 const pair = p => p && p[1] ? `${p[0]}/${p[1]}` : '<span class="dim">–</span>';
 const wl = p => `${p[0]}-${p[1]}`;
-const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: '2-digit'}) : '';
+const THIS_YEAR = String(new Date().getFullYear());
+const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, s.startsWith(THIS_YEAR) ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: '2-digit'}) : '';
 const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name || 'Unknown')}</a>` : esc(name || '');
 const tlink = r => `<a href="${esc(window.SITE)}itf-men/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
 const drawName = d => d === 'Q' ? 'Qualifying' : 'Main draw';
@@ -195,7 +199,7 @@ if (!id || !/^\d+$/.test(id)) {
     $('tres').innerHTML = P.results.map(r => {
       const s = r.st || {};
       return `<tr><td>${day(r.date)}</td><td class="wrap">${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${r.surf ? `<span class="sf sf-${esc(r.surf.toLowerCase().replace(/\s+/g, '-'))}">${esc(r.surf)}</span>` : ''}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
-        <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td class="wrap">${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td>${esc(r.score)}</td><td class="n">${r.ml ? `${amer(r.ml[0])} → ${amer(r.ml[1])}` : '<span class="dim">–</span>'}</td>
+        <td class="n">${num(r.rank)}</td><td class="n">${num(r.opp_rank)}</td><td class="wrap">${plink(r.opp, r.opp_name)} <span class="dim">${esc(r.opp_nat)}</span></td><td class="scw">${esc(r.score)}</td><td class="n mlc">${r.ml ? `${amer(r.ml[0])}<span class="dim">→</span>&#8203;${amer(r.ml[1])}` : '<span class="dim">–</span>'}</td><td class="n totc">${r.tot ? `${r.tot[0]}${r.tot[2] ? ` <span class="ou ou-${r.tot[2]}" title="${r.tot[1]} games played">${r.tot[2]}</span> <span class="dim">${r.tot[1]}</span>` : ''}` : '<span class="dim">–</span>'}</td>
         <td class="n">${s.dr != null ? s.dr.toFixed(2) : '<span class="dim">–</span>'}</td><td class="n">${pct(s.ace)}</td><td class="n">${pct(s.df)}</td><td class="n">${pct(s.first_in)}</td><td class="n">${pct(s.first_won)}</td><td class="n">${pct(s.second_won)}</td>
         <td class="n">${pct(s.spw)}</td><td class="n">${pct(s.rpw)}</td><td class="n">${r.st ? pair(s.bp_saved) : '<span class="dim">–</span>'}</td><td class="n">${pair(r.mbc)}</td><td class="n">${pair(r.sbp)}</td></tr>`;
     }).join('');
