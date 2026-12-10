@@ -2,15 +2,7 @@
 layout: default
 title: ITF Women
 tour: itf-women
+weeks: /weeks-women/
+heading: ITF women's World Tennis Tour draws
 ---
-<style>
-.soon{max-width:760px}
-.soon h1{font-size:clamp(34px,5vw,52px);margin:0 0 8px}
-.soon p{font-size:17px;color:var(--mute);margin:0 0 14px;max-width:60ch}
-.soon a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600}
-</style>
-<section class="band soon">
-  <h1>ITF Women draws are coming soon</h1>
-  <p>This tab will carry live draws and results for ITF women's World Tennis Tour events (W15 to W100), updated about every 30 minutes, the same way the ITF Men tab works today.</p>
-  <a href="{{ '/itf-men/' | relative_url }}">See the ITF Men draws</a>
-</section>
+{% include draws.html %}

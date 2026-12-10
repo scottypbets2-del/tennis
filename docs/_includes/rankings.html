@@ -71,9 +71,8 @@ function draw() {
 const reset = () => { shown = 100; draw(); };
 for (const id of ['rq', 'rc', 'rr']) $(id).addEventListener(id === 'rq' ? 'input' : 'change', reset);
 $('rmore').addEventListener('click', () => { shown += 100; draw(); });
-const ours = window.RANK_URL.endsWith('atp.json')
-  ? fetch(window.SITE + 'players/atp_map.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  : Promise.resolve({});
+const ours = fetch(window.SITE + 'players/' + (window.RANK_URL.endsWith('wta.json') ? 'wta' : 'atp') + '_map.json', {cache: 'no-store'})
+  .then(r => r.ok ? r.json() : {}).catch(() => ({}));
 Promise.all([fetch(window.RANK_URL, {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); }), ours]).then(([d, m]) => {
   OURS = m;
   R = d;

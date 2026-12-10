@@ -30,12 +30,13 @@ tour: players
 <section class="band" style="padding-top:20px">
   <div class="pbar">
     <label>Find a player<input id="pq" type="search" placeholder="Type a name" autocomplete="off" autofocus></label>
+    <label>Tour<select id="pt"><option value="">Men and women</option><option value="atp">Men</option><option value="wta">Women</option></select></label>
     <label>Country<select id="pc"><option value="">All countries</option></select></label>
-    <label>Show<select id="ps"><option value="played" selected>Played a match</option><option value="all">All players</option><option value="ranked">ATP-ranked</option></select></label>
+    <label>Show<select id="ps"><option value="played" selected>Played a match</option><option value="all">All players</option><option value="ranked">ATP / WTA ranked</option></select></label>
     <span class="pcount" id="pcount"></span>
   </div>
   <table class="pt">
-    <thead><tr><th>Player</th><th>Country</th><th class="n" data-tip="Current ATP singles ranking (blank if unranked).">ATP rank</th><th class="n" data-tip="Finished matches in our database (ITF men’s events since 7 December 2026).">Matches</th><th class="n">W-L</th></tr></thead>
+    <thead><tr><th>Player</th><th>Country</th><th class="n" data-tip="Current singles ranking: ATP for men, WTA for women (blank if unranked).">Rank</th><th class="n" data-tip="Finished matches in our database (ITF events since 7 December 2026 for men, 9 December 2026 for women).">Matches</th><th class="n">W-L</th></tr></thead>
     <tbody id="pbody"><tr><td colspan="5" class="dim">Loading…</td></tr></tbody>
   </table>
   <button class="more" id="pmore" hidden>Show 100 more</button>
@@ -47,15 +48,15 @@ const $ = id => document.getElementById(id);
 const fold = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 let L = [], shown = 100;
 function draw() {
-  const q = fold($('pq').value.trim()), c = $('pc').value, s = $('ps').value;
-  const list = L.filter(p => (!q || fold(p[1]).includes(q)) && (!c || p[2] === c) && (s === 'all' || (s === 'played' ? p[3] > 0 : p[5] != null)));
-  $('pbody').innerHTML = list.slice(0, shown).map(p => `<tr><td><a href="${esc(window.SITE)}player/?id=${encodeURIComponent(p[0])}">${esc(p[1])}</a></td><td>${esc(p[2])}</td><td class="n">${p[5] ?? '<span class="dim">–</span>'}</td><td class="n">${p[3]}</td><td class="n">${p[4]}-${p[3] - p[4]}</td></tr>`).join('')
+  const q = fold($('pq').value.trim()), c = $('pc').value, s = $('ps').value, t = $('pt').value;
+  const list = L.filter(p => (!q || fold(p[1]).includes(q)) && (!c || p[2] === c) && (s === 'all' || (s === 'played' ? p[3] > 0 : p[5] != null)) && (!t || p[6] === t));
+  $('pbody').innerHTML = list.slice(0, shown).map(p => `<tr><td><a href="${esc(window.SITE)}player/?id=${encodeURIComponent(p[0])}">${esc(p[1])}</a></td><td>${esc(p[2])}</td><td class="n">${p[5] != null ? `<span class="dim">${p[6] === 'wta' ? 'WTA' : 'ATP'}</span> ${p[5]}` : '<span class="dim">–</span>'}</td><td class="n">${p[3]}</td><td class="n">${p[4]}-${p[3] - p[4]}</td></tr>`).join('')
     || '<tr><td colspan="5" class="dim">No players match.</td></tr>';
   $('pcount').textContent = `${list.length.toLocaleString()} player${list.length === 1 ? '' : 's'}`;
   $('pmore').hidden = list.length <= shown;
 }
 const reset = () => { shown = 100; draw(); };
-$('pq').addEventListener('input', reset); $('pc').addEventListener('change', reset); $('ps').addEventListener('change', reset);
+$('pq').addEventListener('input', reset); $('pc').addEventListener('change', reset); $('ps').addEventListener('change', reset); $('pt').addEventListener('change', reset);
 $('pmore').addEventListener('click', () => { shown += 100; draw(); });
 fetch(window.PLAYERS_URL + 'index.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
   L = d.players;

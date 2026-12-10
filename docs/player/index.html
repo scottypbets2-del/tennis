@@ -71,14 +71,14 @@ tour: players
 
 <section class="band sec" id="s-upcoming" hidden>
   <h2>Next up</h2>
-  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
+  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th>Draw</th><th>Round</th><th class="n" data-tip="This player's singles ranking (ATP or WTA) on the date of the match.">Rk</th><th class="n" data-tip="The opponent's singles ranking (ATP or WTA) on the date of the match.">vRk</th><th>Opponent</th><th>Status</th></tr></thead><tbody id="tup"></tbody></table></div>
 </section>
 
 <section class="band sec" id="s-results" hidden>
   <h2>Recent results</h2>
   <p class="note" id="rnote"></p>
   <div class="scroll"><table class="tt spl"><thead><tr>
-    <th data-tip="The day the match was played.">Date</th><th>Tournament</th><th>Surface</th><th data-tip="Round. Q1, Q2, Q3 are qualifying rounds; R32 = round of 32, R16 = round of 16, QF = quarterfinal, SF = semifinal, F = final.">Rd</th><th></th><th class="n" data-tip="This player's ATP singles ranking on the date of the match.">Rk</th><th class="n" data-tip="The opponent's ATP singles ranking on the date of the match.">vRk</th><th>Opponent</th><th>Score</th><th class="n" data-tip="Pinnacle moneyline for this player, opening → closing price, in American odds (via OddsPapi). Dash = no Pinnacle line found for the match.">ML O→C</th><th class="n" data-tip="Pinnacle closing total games line, and whether the match went Over (O) or Under (U). P = push (landed exactly on the line). A match tiebreak counts as one game. Retirements are void, so no result.">Total</th>
+    <th data-tip="The day the match was played.">Date</th><th>Tournament</th><th>Surface</th><th data-tip="Round. Q1, Q2, Q3 are qualifying rounds; R32 = round of 32, R16 = round of 16, QF = quarterfinal, SF = semifinal, F = final.">Rd</th><th></th><th class="n" data-tip="This player's singles ranking (ATP or WTA) on the date of the match.">Rk</th><th class="n" data-tip="The opponent's singles ranking (ATP or WTA) on the date of the match.">vRk</th><th>Opponent</th><th>Score</th><th class="n" data-tip="Pinnacle moneyline for this player, opening → closing price, in American odds (via OddsPapi). Dash = no Pinnacle line found for the match.">ML O→C</th><th class="n" data-tip="Pinnacle closing total games line, and whether the match went Over (O) or Under (U). P = push (landed exactly on the line). A match tiebreak counts as one game. Retirements are void, so no result.">Total</th>
     <th class="n" data-tip="Dominance ratio: % of return points won divided by % of serve points lost. Above 1.00 means he did better on return than his opponent did against his serve, which usually means a winning performance.">DR</th><th class="n" data-tip="Ace rate: aces as a percentage of all points he served.">A%</th><th class="n" data-tip="Double-fault rate: double faults as a percentage of all points he served.">DF%</th>
     <th class="n" data-tip="First serves in: the percentage of first serves that landed in.">1stIn</th><th class="n" data-tip="First-serve points won: of the points where his first serve went in, the percentage he won.">1st%</th><th class="n" data-tip="Second-serve points won: of the points played on his second serve, the percentage he won.">2nd%</th>
     <th class="n" data-tip="Serve points won: the percentage of all points on his serve that he won.">SPW</th><th class="n" data-tip="Return points won: the percentage of all points on his opponent’s serve that he won.">RPW</th><th class="n" data-tip="Break points saved: break points he saved out of break points he faced on his serve.">BPSvd</th><th class="n" data-tip="After a missed break chance in this match: how many of his next service games he held, out of how many. Dash = no missed chances, or no point-by-point for this match.">MBC-H</th><th class="n" data-tip="After saving break point(s) in this match: how many of his opponent's next service games he broke, out of how many. Dash = no saved break points, or no point-by-point for this match.">SBP-B</th>
@@ -129,7 +129,7 @@ tour: players
 </section>
 
 <section class="band sec">
-  <p class="note">Rk and vRk are this player's and the opponent's ATP singles ranks from the list current on the match date. Data: ITF men's World Tennis Tour draws and live-scoring statistics collected by this site since 7 December 2026, and the ATP rankings. ATP Tour, Challenger and WTA matches will be added.</p>
+  <p class="note" id="srcnote">Rk and vRk are this player's and the opponent's singles ranks (ATP for men, WTA for women) from the list current on the match date. Data: ITF World Tennis Tour draws and live-scoring statistics collected by this site, the ATP and WTA rankings, and Pinnacle lines via OddsPapi.</p>
 </section>
 
 <script>
@@ -149,7 +149,7 @@ const wl = p => `${p[0]}-${p[1]}`;
 const THIS_YEAR = String(new Date().getFullYear());
 const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, s.startsWith(THIS_YEAR) ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: '2-digit'}) : '';
 const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name || 'Unknown')}</a>` : esc(name || '');
-const tlink = r => `<a href="${esc(window.SITE)}itf-men/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
+const tlink = r => `<a href="${esc(window.SITE)}${/^w-/i.test(r.tid || '') ? 'itf-women' : 'itf-men'}/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
 const drawName = d => d === 'Q' ? 'Qualifying' : 'Main draw';
 const shortRd = r => (r || '').replace('Qualifying round ', 'Q').replace('Qualifying final', 'QF').replace('Round of ', 'R').replace('Quarterfinals', 'QF').replace('Semifinals', 'SF').replace('Final', 'F');
 
@@ -159,6 +159,7 @@ if (!id || !/^\d+$/.test(id)) {
   $('pbio').innerHTML = `Pick a player from the <a href="${esc(window.SITE)}players/">Players</a> list.`;
 } else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(P => {
   document.title = `${P.name} · Player`;
+  const TOUR = P.tour === 'wta' ? 'WTA' : 'ATP';
   $('pname').innerHTML = `${esc(P.name)}<span class="nat">${esc(P.nat)}</span>`;
   const R = P.ranking;
   const B = P.bio || {};
@@ -174,12 +175,12 @@ if (!id || !/^\d+$/.test(id)) {
     B.turned_pro ? `Turned pro ${esc(B.turned_pro)}` : null,
     B.career_high ? `Career high No. ${esc(B.career_high)}${B.career_high_date ? ` (${esc(longDay(B.career_high_date))})` : ''}` : null,
     `Country ${esc(P.nat)}`,
-    R && R.url ? `<a href="${esc(R.url)}">ATP profile</a>` : null,
+    R && R.url ? `<a href="${esc(R.url)}">${TOUR} profile</a>` : null,
     P.itf_url ? `<a href="${esc(P.itf_url)}">ITF profile</a>` : null].filter(Boolean).join(' · ');
   if (R) {
     $('rkbox').hidden = false;
     const mv = R.movement ? (R.movement > 0 ? ` · ▲ ${R.movement}` : ` · ▼ ${-R.movement}`) : '';
-    $('rkbox').innerHTML = `<span>ATP rank</span><b>${R.tied ? 'T' : ''}${esc(R.rank)}</b><span>${Number(R.points).toLocaleString()} points${mv}</span>`;
+    $('rkbox').innerHTML = `<span>${TOUR} rank</span><b>${R.tied ? 'T' : ''}${esc(R.rank)}</b><span>${Number(R.points).toLocaleString()} points${mv}</span>`;
   }
   const all = P.splits.find(s => s.split === 'All matches');
   $('kpis').innerHTML = all ? [[wl([all.w, all.l]), 'win-loss'], [all.win == null ? '–' : Math.round(all.win) + '%', 'matches won'],

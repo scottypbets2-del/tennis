@@ -136,8 +136,8 @@ class Acc:
         }
 
 
-def rankings_lookup():
-    """Latest ATP ranking per player, plus each player's weekly history for 'rank on the day'.
+def rankings_lookup(tour="atp"):
+    """Latest ATP (or WTA) ranking per player, plus each player's weekly history for 'rank on the day'.
     Keys are (normalised name, country)."""
     if not RANKINGS_DB.exists():
         return {}, {}
@@ -145,8 +145,8 @@ def rankings_lookup():
     r.row_factory = sqlite3.Row
     latest, history = {}, defaultdict(list)
     try:
-        week = r.execute("SELECT MAX(week) FROM rankings WHERE tour='atp'").fetchone()[0]
-        for x in r.execute("SELECT * FROM rankings WHERE tour='atp' ORDER BY week"):
+        week = r.execute("SELECT MAX(week) FROM rankings WHERE tour=?", (tour,)).fetchone()[0]
+        for x in r.execute("SELECT * FROM rankings WHERE tour=? ORDER BY week", (tour,)):
             key = (norm(x["name"]), (x["country"] or "").upper())
             history[key].append((x["week"], x["rank"]))
             if x["week"] == week:
@@ -256,7 +256,9 @@ def saved_section(rows, brk, players):
 
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
-    rk, hist = rankings_lookup()
+    lookups = {t: rankings_lookup(t) for t in ("atp", "wta")}
+    women = {r[0] for r in con.execute("""SELECT p1_id FROM matches WHERE tournament_key LIKE 'W-%'
+                                          UNION SELECT p2_id FROM matches WHERE tournament_key LIKE 'W-%'""")}
     bios = load_bios()
     today = date.today()
     stats = defaultdict(dict)                       # (match_id, player_id) -> {stat: value}
@@ -328,6 +330,8 @@ def export(con, out=OUT):
         p = players.get(pid)
         if not p:
             continue
+        tour = "wta" if pid in women else "atp"
+        rk, hist = lookups[tour]
         ranking = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
         splits = defaultdict(Acc)
         h2h = defaultdict(lambda: [0, 0, None])
@@ -388,7 +392,9 @@ def export(con, out=OUT):
                 sorted(k for k in splits if k not in SURF_ORDER and k.split()[-1] in ("Hard", "Clay", "Grass", "Carpet")) + \
                 sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
         bio = None
-        b = bios.get(ranking["player_key"]) if ranking else None
+        b = bios.get(ranking["player_key"]) if ranking and tour == "atp" else None
+        if tour == "wta" and ranking and ranking.get("birth_date"):     # the WTA list carries birth dates
+            b = {"birth_date": ranking["birth_date"]}
         if b:
             bio = {k: b.get(k) for k in ("birth_date", "birthplace", "height_cm", "plays", "backhand", "turned_pro",
                                          "career_high", "career_high_date")}
@@ -398,7 +404,7 @@ def export(con, out=OUT):
                 except ValueError:
                     pass
         doc = {
-            "id": pid, "name": p["name"], "nat": p["nationality"], "bio": bio,
+            "id": pid, "name": p["name"], "nat": p["nationality"], "bio": bio, "tour": tour,
             "itf_age": p.get("age"),
             "itf_url": ("https://www.world.tennis" + p["profile_link"]) if p.get("profile_link") else None,
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
@@ -411,16 +417,20 @@ def export(con, out=OUT):
         }
         (out / f"{pid}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         allm = splits["All matches"] if "All matches" in splits else Acc()
-        index.append([pid, p["name"], p["nationality"], allm.m, allm.w, ranking["rank"] if ranking else None])
+        index.append([pid, p["name"], p["nationality"], allm.m, allm.w, ranking["rank"] if ranking else None, tour])
     index.sort(key=lambda x: (x[5] is None, x[5] or 0, -x[3], x[1]))
-    # ATP player id -> our player page, so the rankings page can link to us
-    atp_map = {}
-    for pid, p in players.items():
-        r = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
-        if r and pid in per:
-            atp_map[r["player_key"]] = pid
-    (out / "atp_map.json").write_text(json.dumps(atp_map, separators=(",", ":")), encoding="utf-8")
-    (out / "index.json").write_text(json.dumps({"cols": ["id", "name", "nat", "m", "w", "atp_rank"], "players": index},
+    # ATP / WTA player id -> our player page, so the rankings pages can link to us
+    for tour in ("atp", "wta"):
+        rk = lookups[tour][0]
+        tmap = {}
+        for pid, p in players.items():
+            if pid not in per or (pid in women) != (tour == "wta"):
+                continue
+            r = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
+            if r:
+                tmap[r["player_key"]] = pid
+        (out / f"{tour}_map.json").write_text(json.dumps(tmap, separators=(",", ":")), encoding="utf-8")
+    (out / "index.json").write_text(json.dumps({"cols": ["id", "name", "nat", "m", "w", "rank", "tour"], "players": index},
                                                separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     print(f"exported {len(index)} player profiles -> docs/players/")
     return {r[1]: r[0] for r in index}
