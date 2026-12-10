@@ -12,6 +12,7 @@ import argparse
 import json
 import random
 import re
+from pathlib import Path
 import sys
 import time
 from datetime import date, timedelta
@@ -79,6 +80,72 @@ class Site:
     def drawsheet(self, tid, draw):
         return self.get(f"{API}/GetDrawsheet?eventClassificationCode={draw}&matchTypeCode=S"
                         f"&tourType=N&tournamentId={tid}&weekNumber=0")
+
+
+def load_tournament(con, site, key, t):
+    """Fetch one tournament's qualifying and main draws into the database. Returns (draws, matches)."""
+    f = site.filters(key)
+    t["itf_tournament_id"] = f.get("tournamentId")
+    db.upsert_tournament(con, t)
+    n_d = n_m = 0
+    for code in sorted(parse.draw_codes(f), reverse=True):   # Q before M
+        sheet = site.drawsheet(t["itf_tournament_id"], code)
+        stamp = db.now()
+        draw_row, players, rows = parse.drawsheet_rows(key, code, sheet, stamp)
+        if not rows:
+            continue
+        for pid, (name, nat, link) in players.items():
+            db.upsert_player(con, pid, name, nat, link)
+        db.upsert_draw(con, draw_row)
+        for r in rows:
+            db.upsert_match(con, r)
+        n_d += 1
+        n_m += len(rows)
+    con.commit()
+    return n_d, n_m
+
+
+BACKFILL = Path(__file__).resolve().parent.parent / "data" / "backfill.json"
+
+
+def backfill(con, site, budget_s=360):
+    """Past weeks, a few tournaments per run, from data/backfill.json:
+    {"weeks": ["2026-11-30", ...] (Mondays, worked through in order), "done": {"2026-11-30": [keys]}}.
+    Stops after `budget_s` seconds so the regular 30-minute update stays on time."""
+    try:
+        q = json.loads(BACKFILL.read_text())
+    except (OSError, ValueError):
+        return
+    t0 = time.time()
+    loaded = 0
+    while q.get("weeks") and time.time() - t0 < budget_s:
+        week = q["weeks"][0]
+        done = set(q.setdefault("done", {}).get(week, []))
+        items = {}
+        for circuit in CIRCUITS:
+            for it in site.calendar(date.fromisoformat(week), circuit):
+                if (it.get("startDate") or "")[:10] >= week and it["tournamentKey"] not in done:
+                    items[it["tournamentKey"]] = it
+        for key, it in items.items():
+            if time.time() - t0 >= budget_s:
+                break
+            t = parse.tournament_row(it)
+            if t["start_date"] and not (week <= t["start_date"] < (date.fromisoformat(week) + timedelta(days=7)).isoformat()):
+                done.add(key)
+                continue
+            load_tournament(con, site, key, t)
+            done.add(key)
+            loaded += 1
+            print(f"  backfill {week}: {t['name']} ok", flush=True)
+        q["done"][week] = sorted(done)
+        if not [k for k in items if k not in done]:
+            q["weeks"].pop(0)
+            q.setdefault("finished", []).append(week)
+            q["done"].pop(week, None)
+            print(f"backfill: week of {week} complete", flush=True)
+        BACKFILL.write_text(json.dumps(q, indent=1))
+    if loaded:
+        print(f"backfill: {loaded} past tournaments loaded, {len(q.get('weeks', []))} weeks still queued", flush=True)
 
 
 AGE_RE = re.compile(r'player-hero__label">\s*Age:\s*</span>\s*<span class="player-hero__value">\s*(\d+)')
@@ -169,24 +236,8 @@ def main():
                 if end < today - timedelta(days=1):
                     continue                    # finished: nothing left to update
                 try:
-                    f = site.filters(key)
-                    t["itf_tournament_id"] = f.get("tournamentId")
-                    db.upsert_tournament(con, t)
-                    n_t += 1
-                    for code in sorted(parse.draw_codes(f), reverse=True):   # Q before M
-                        sheet = site.drawsheet(t["itf_tournament_id"], code)
-                        stamp = db.now()
-                        draw_row, players, rows = parse.drawsheet_rows(key, code, sheet, stamp)
-                        if not rows:
-                            continue
-                        for pid, (name, nat, link) in players.items():
-                            db.upsert_player(con, pid, name, nat, link)
-                        db.upsert_draw(con, draw_row)
-                        for r in rows:
-                            db.upsert_match(con, r)
-                        n_d += 1
-                        n_m += len(rows)
-                    con.commit()
+                    d, m = load_tournament(con, site, key, t)
+                    n_t += 1; n_d += d; n_m += m
                     print(f"  {t['name']}: ok", flush=True)
                 except Blocked as e:
                     errors += 1
@@ -198,6 +249,12 @@ def main():
             errors += 1
             note = f"blocked on calendar: {e}"
             print(note, flush=True)
+
+        if errors < 3:
+            try:
+                backfill(con, site)
+            except Blocked as e:
+                print(f"backfill: stopped, blocked ({e})", flush=True)
 
         try:
             fetch_ages(con, site)
