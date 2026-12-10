@@ -224,7 +224,8 @@ def run(con, key=None):
             link_fixtures(con, [f for f in fx if f.get("categoryName") == "ITF Men"], state)
         acct = api.get("account")
         if acct:   # only the counters, never the account details
-            state["quota"] = {k: acct.get(k) for k in ("request_limit", "requests_used", "requests_remaining") if k in acct}
+            state["quota"] = {k: v for k, v in acct.items()
+                              if isinstance(v, (int, float)) and any(w in k.lower() for w in ("request", "limit", "used", "remaining", "quota"))}
 
     # price histories for finished, linked matches not fetched yet
     todo = con.execute("""SELECT match_id, fixture_id, start_time, swapped FROM match_odds
@@ -253,9 +254,28 @@ def _final_try(con, match_id):
     return r and r[0] + 1 >= TRIES
 
 
+def city_key(s):
+    return "".join(ch for ch in norm(s) if ch.isalpha())
+
+
+def tokens(name):
+    return {t for t in norm(name).split() if len(t) >= 3}
+
+
+def same_city(our_tname, fx_tname):
+    a = city_key(norm(our_tname).split(" ", 1)[-1])      # "M15 Monastir" -> "monastir"
+    b = city_key(fx_tname)                                 # "Monastir 2"   -> "monastir"
+    return bool(a and b) and (a.startswith(b) or b.startswith(a))
+
+
 def link_fixtures(con, fixtures, state):
-    """Match OddsPapi fixtures to our matches by the two player names (surname fallback within the same city)."""
-    ours, by_sur = {}, {}
+    """Match OddsPapi fixtures to our matches by the two player names.
+
+    1. exact names, either order;  2. same surnames in the same city;
+    3. in the same city, each player shares a name word with one of ours (handles "Barkat Ullah" / "Khan Barkat",
+       "Sasikumar Mukund" / "Mukund Sasikumar", "Maximilian" / "Maximillian Figl"), only if exactly one match fits.
+    """
+    ours, by_sur, rows = {}, {}, []
     for mid, a, b, tname in con.execute("""SELECT m.match_id, p1.name, p2.name, t.name FROM matches m
                                            JOIN players p1 ON p1.player_id=m.p1_id JOIN players p2 ON p2.player_id=m.p2_id
                                            JOIN tournaments t USING(tournament_key)"""):
@@ -265,7 +285,8 @@ def link_fixtures(con, fixtures, state):
         city = norm(tname).split(" ", 1)[-1]
         by_sur.setdefault((surname(na), surname(nb), city), []).append((mid, 0))
         by_sur.setdefault((surname(nb), surname(na), city), []).append((mid, 1))
-    linked = 0
+        rows.append((mid, tokens(a), tokens(b), tname))
+    linked, unlinked = 0, []
     for f in fixtures:
         if f.get("statusName") == "Cancelled":
             continue
@@ -275,6 +296,19 @@ def link_fixtures(con, fixtures, state):
             cand = by_sur.get((surname(a), surname(b), norm(f.get("tournamentName"))), [])
             hit = cand[0] if len(cand) == 1 else None
         if not hit:
+            ta, tb = tokens(f.get("participant1Name")), tokens(f.get("participant2Name"))
+            cand = []
+            for mid, x, y, tname in rows:
+                if not same_city(tname, f.get("tournamentName")):
+                    continue
+                if ta & x and tb & y:
+                    cand.append((mid, 0))
+                elif ta & y and tb & x:
+                    cand.append((mid, 1))
+            hit = cand[0] if len(cand) == 1 else None
+        if not hit:
+            if f.get("statusId") == 2:
+                unlinked.append(f"{f.get('tournamentName')}: {f.get('participant1Name')} v {f.get('participant2Name')}")
             continue
         mid, swapped = hit
         con.execute("""INSERT INTO match_odds (match_id, fixture_id, start_time, swapped, fx_status) VALUES (?,?,?,?,?)
@@ -282,6 +316,8 @@ def link_fixtures(con, fixtures, state):
                        start_time=excluded.start_time, swapped=excluded.swapped, fx_status=excluded.fx_status""",
                     (mid, f["fixtureId"], (f.get("trueStartTime") or f.get("startTime") or "")[:19], swapped, f.get("statusId")))
         linked += 1
+    state["last_link"] = {"fixtures": len(fixtures), "linked": linked, "finished_unlinked": len(unlinked),
+                          "unlinked_sample": unlinked[:15]}
     print(f"odds: {linked} of {len(fixtures)} ITF Men fixtures linked to our draws")
 
 
