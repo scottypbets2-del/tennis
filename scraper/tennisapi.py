@@ -34,7 +34,15 @@ HIST = ROOT / "data" / "history"
 API_PLAYER = 700_000_000_000
 COURTS = {1: ("Hard", "Outdoor"), 2: ("Clay", "Outdoor"), 3: ("Hard", "Indoor"), 4: ("Carpet", "Indoor"), 5: ("Grass", "Outdoor"),
           6: ("Clay", "Indoor")}
+WIDE = ["Aces", "Double Faults", "First Serve Percentage", "Serve Points Played", "First Serve Points Won",
+        "Second Serve Points Won", "Break Point Opportunities", "Break Points Conversions", "Points Won",
+        "Return Points Played", "First Serve Return Points Won", "Second Serve Return Points Won"]
 EXTRA = """
+CREATE TABLE IF NOT EXISTS stats_wide (            -- one row per player per match (compact; expanded when the site is built)
+  match_id INTEGER, player_id INTEGER, aces INTEGER, df INTEGER, fs_pct REAL, spp INTEGER, fsw INTEGER, ssw INTEGER,
+  bpo INTEGER, bpc INTEGER, pw INTEGER, rpp INTEGER, fsrw INTEGER, ssrw INTEGER,
+  PRIMARY KEY (match_id, player_id)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS api_loaded (
   tournament_key TEXT PRIMARY KEY, complete INTEGER, digest TEXT, loaded_at TEXT
 );
@@ -262,11 +270,10 @@ def load_draw(con, players, tour, t, prefix, cat, doc, stamp):
                 sa, sb = a.get("stats"), b.get("stats")
                 if winner and p1 and p2 and sa and sb:
                     for pid, me, opp in ((p1, sa, sb), (p2, sb, sa)):
-                        for stat, v in stats_rows(me, opp).items():
-                            con.execute("""INSERT INTO match_stats (match_id, set_number, player_id, stat, value, value_display)
-                                           VALUES (?,0,?,?,?,?) ON CONFLICT(match_id, set_number, player_id, stat)
-                                           DO UPDATE SET value=excluded.value, value_display=excluded.value_display""",
-                                        (mid, pid, stat, v, str(v)))
+                        st = stats_rows(me, opp)
+                        if st:
+                            con.execute("INSERT OR REPLACE INTO stats_wide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                        (mid, pid, *[st.get(k) for k in WIDE]))
                     lk = r.get("matchKey") or f"{r.get('player1Id')}-{r.get('player2Id')}-{tid}-{rid}"
                     con.execute("""INSERT INTO match_links (match_id, live_id, match_date, live_status, stats_tries, has_stats, checked_at)
                                    VALUES (?,?,?,?,1,1,?) ON CONFLICT(match_id) DO UPDATE SET has_stats=1, live_id=excluded.live_id,
@@ -281,6 +288,14 @@ def season(api, year, only_current=False):
     HIST.mkdir(parents=True, exist_ok=True)
     con = db.connect(HIST / f"api-{year}.db")
     con.executescript(STATS_SCHEMA + EXTRA)
+    if con.execute("SELECT COUNT(*) FROM match_stats").fetchone()[0]:          # older layout: move to stats_wide
+        rows = {}
+        for mid, pid, stat, v in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0"):
+            rows.setdefault((mid, pid), {})[stat] = v
+        for (mid, pid), st in rows.items():
+            con.execute("INSERT OR REPLACE INTO stats_wide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (mid, pid, *[st.get(k) for k in WIDE]))
+        con.execute("DELETE FROM match_stats")
+        con.commit()
     loaded = {k: c for k, c in con.execute("SELECT tournament_key, complete FROM api_loaded")}
     today = date.today()
     stamp = db.now()
@@ -320,7 +335,7 @@ def season(api, year, only_current=False):
         print(f"{year} {tour}: {picked} tournaments loaded ({total} draw slots so far), {api.used} requests used", flush=True)
     con.commit()
     m = con.execute("SELECT COUNT(*), SUM(status='PC') FROM matches").fetchone()
-    st = con.execute("SELECT COUNT(DISTINCT match_id) FROM match_stats").fetchone()[0]
+    st = con.execute("SELECT COUNT(DISTINCT match_id) FROM stats_wide").fetchone()[0]
     print(f"{year}: {m[0]} draw slots, {m[1] or 0} finished matches, {st} with statistics", flush=True)
     if not only_current:
         con.execute("VACUUM")
