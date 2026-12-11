@@ -1,6 +1,5 @@
 {
  "weeks": [
-  "2026-11-02",
   "2026-10-26",
   "2026-10-19",
   "2026-10-12",
@@ -46,37 +45,20 @@
   "2026-01-05"
  ],
  "done": {
-  "2026-11-02": [
-   "M-ITF-BER-2026-002",
-   "M-ITF-BRA-2026-015",
-   "M-ITF-CAN-2026-004",
-   "M-ITF-CHN-2026-034",
-   "M-ITF-EGY-2026-031",
-   "M-ITF-ESP-2026-050",
-   "M-ITF-GRE-2026-015",
-   "M-ITF-ITA-2026-031",
-   "M-ITF-MEX-2026-010",
-   "M-ITF-NGR-2026-002",
-   "M-ITF-TUN-2026-044",
-   "M-ITF-TUR-2026-027",
-   "M-ITF-USA-2026-047",
-   "M-ITF-USA-2026-048",
-   "M-ITF-UZB-2026-002",
-   "W-ITF-CZE-2026-005",
-   "W-ITF-GRE-2026-006",
-   "W-ITF-JPN-2026-022",
-   "W-ITF-KOR-2026-007",
-   "W-ITF-LUX-2026-001",
-   "W-ITF-MEX-2026-010",
-   "W-ITF-NGR-2026-001",
-   "W-ITF-USA-2026-064"
+  "2026-10-26": [
+   "M-ITF-AUS-2026-012",
+   "M-ITF-GBR-2026-008",
+   "M-ITF-MLT-2026-001",
+   "M-ITF-USA-2026-040",
+   "M-ITF-USA-2026-044"
   ]
  },
  "finished": [
   "2026-11-30",
   "2026-11-23",
   "2026-11-16",
-  "2026-11-09"
+  "2026-11-09",
+  "2026-11-02"
  ],
  "note": "Past weeks to load, worked through in order (newest first). Edit to add or reorder."
 }

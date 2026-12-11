@@ -1,25 +1,22 @@
 {
- "last_fixtures": "2026-12-11T00:59:55.011302+00:00",
+ "last_fixtures": "2026-12-11T04:25:39.699377+00:00",
  "last_link": {
-  "finished_unlinked": 193,
-  "fixtures": 717,
-  "linked": 457,
+  "finished_unlinked": 12,
+  "fixtures": 654,
+  "linked": 609,
   "unlinked_sample": [
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Moriya, Hiroki v Bax, Florent",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Dellavedova, Matthew v Vales, Amit",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Delaney, Jake v Hong, Seongchan",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Johnson, Spencer v Sharipov, Marat",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Demin, Yaroslav v Simundza, Josip",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Purcell, Max v Trotter, James Kent",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Peliwo, Filip v Sornlaksup, Pawit",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Dev, S D Prajwal v Cui, Jie",
-   "ATP Challenger Copenhagen, Denmark Men Singles: Arnaboldi, Federico v Miyoshi, Kenta (2004)",
-   "ATP Challenger Copenhagen, Denmark Men Singles: Pieleanu, Rares Teodor v Inchauspe, Paul",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Samrej, Kasidit v Castelnuovo, Luca",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Sach, Tai Leonard v Hoole, Casey",
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Honda, Naoya v Matsuda, Koki",
-   "ATP Challenger Trnava 2, Slovakia Men Singles: Lanik, Tomas v Makk, Peter",
-   "ATP Challenger Trnava 2, Slovakia Men Singles: Ghibaudo, Antoine v Sels, Jelle"
+   "ATP Challenger Copenhagen, Denmark Men Singles: Rejchtman Vinciguerra, William v Friberg, Karl",
+   "ATP Challenger Monastir 3, Tunisia Men Singles: Coulibaly, Eliakim v Ajdukovic, Duje",
+   "Hamilton: Azuma Visaya v Nikolas Baker",
+   "ATP Challenger Trnava 2, Slovakia Men Singles: Barsukov, Nikolai v Recek, Dominik",
+   "Next Gen ATP Finals Men Singles: Kouame, Moise v Basile, Pierluigi",
+   "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Kumstat, Jan",
+   "Next Gen ATP Finals Men Singles: Cina, Federico v Blanch, Darwin",
+   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Schwaerzler, Joel",
+   "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Basile, Pierluigi",
+   "Next Gen ATP Finals Men Singles: Kouame, Moise v Kumstat, Jan",
+   "Next Gen ATP Finals Men Singles: Cina, Federico v Schwaerzler, Joel",
+   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Blanch, Darwin"
   ]
  },
  "quota": {}
