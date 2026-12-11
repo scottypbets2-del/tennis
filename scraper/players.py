@@ -26,6 +26,9 @@ NEED = ["Aces", "Double Faults", "First Serve Percentage", "First Serve Points W
         "Serve Games Won", "Serve Games Played", "Return Games Won", "Return Games Played"]
 
 
+RESULTS_SHOWN = 150          # recent results listed on a player page (splits and head-to-heads use every match)
+
+
 def norm(name):
     s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
     return " ".join(s.lower().replace("-", " ").replace("'", "").split())
@@ -410,7 +413,8 @@ def export(con, out=OUT):
             "itf_age": p.get("age"),
             "itf_url": ("https://www.world.tennis" + p["profile_link"]) if p.get("profile_link") else None,
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
-            "results": results, "upcoming": upcoming,
+            "results": [{k: v for k, v in r.items() if v is not None} for r in results[:RESULTS_SHOWN]],
+            "results_total": len(results), "upcoming": upcoming,
             "splits": [splits[k].row(k) for k in order if k in splits],
             "bpf": bp_section(pid, bpf.get(pid, []), hold.get(pid), players),
             "sbf": saved_section(sbf.get(pid, []), brk.get(pid), players),

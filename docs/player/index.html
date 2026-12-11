@@ -196,7 +196,9 @@ if (!id || !/^\d+$/.test(id)) {
   if (P.results.length) {
     secs.push(['s-results', 'Recent results']);
     const withSt = P.results.filter(r => r.st).length;
-    $('rnote').textContent = `${P.results.length} finished match${P.results.length === 1 ? '' : 'es'}; serve and return statistics for ${withSt} of them.`;
+    const total = P.results_total || P.results.length;
+    $('rnote').textContent = (total > P.results.length ? `Latest ${P.results.length} of ${total} finished matches` : `${total} finished match${total === 1 ? '' : 'es'}`)
+      + `; serve and return statistics for ${withSt} of ${total > P.results.length ? 'those shown' : 'them'}.`;
     $('tres').innerHTML = P.results.map(r => {
       const s = r.st || {};
       return `<tr><td>${day(r.date)}</td><td class="wrap">${tlink(r)} <span class="dim">${esc(r.cat)}</span></td><td>${r.surf ? `<span class="sf sf-${esc(r.surf.toLowerCase().replace(/\s+/g, '-'))}">${esc(r.surf)}</span>` : ''}</td><td title="${esc(drawName(r.draw) + ' · ' + r.rd)}">${esc(r.draw === 'Q' ? 'Q' + r.rn : shortRd(r.rd))}</td><td><span class="res ${r.res}">${r.res}</span></td>
