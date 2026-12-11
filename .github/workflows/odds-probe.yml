@@ -14,3 +14,4 @@ jobs:
       - run: python "${{ inputs.script }}"
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
