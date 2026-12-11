@@ -1,4 +1,4 @@
-"""Pinnacle opening and closing lines for ITF men's and women's matches, from OddsPapi.
+"""Pinnacle opening and closing lines from OddsPapi: ITF, ATP Challenger, ATP Tour and WTA matches.
 
 Runs inside the draws job when ODDSPAPI_KEY is set. For every finished ITF Men fixture that
 matches one of our matches, the Pinnacle price history is fetched once (free on OddsPapi's
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "odds_state.json"
 MARKETS = ROOT / "data" / "odds_markets.json"
 FIXTURE_EVERY = timedelta(hours=3)
-MAX_PER_RUN = 40
+MAX_PER_RUN = 60
 TRIES = 3
 
 SCHEMA = """
@@ -221,7 +221,7 @@ def run(con, key=None):
                                                 "to": (now + timedelta(days=1)).strftime("%Y-%m-%d")})
         if fx is not None:
             state["last_fixtures"] = now.isoformat()
-            link_fixtures(con, [f for f in fx if f.get("categoryName") in ("ITF Men", "ITF Women") or "challenger" in (f.get("categoryName") or "").lower()], state)
+            link_fixtures(con, [f for f in fx if wanted(f)], state)
         acct = api.get("account")
         if acct:   # only the counters, never the account details
             state["quota"] = {k: v for k, v in acct.items()
@@ -245,13 +245,43 @@ def run(con, key=None):
     con.commit()
     STATE.write_text(json.dumps(state, indent=1, sort_keys=True))
     n = con.execute("SELECT COUNT(*), SUM(odds IS NOT NULL AND odds != '{}') FROM match_odds").fetchone()
-    print(f"odds: {n[0]} ITF matches linked to OddsPapi, Pinnacle lines for {n[1] or 0} (+{done} this run); quota {state.get('quota')}")
+    print(f"odds: {n[0]} matches linked to OddsPapi, Pinnacle lines for {n[1] or 0} (+{done} this run); quota {state.get('quota')}")
     return done
 
 
 def _final_try(con, match_id):
     r = con.execute("SELECT tries FROM match_odds WHERE match_id=?", (match_id,)).fetchone()
     return r and r[0] + 1 >= TRIES
+
+
+def wanted(f):
+    """Singles fixtures from the levels on the site (ITF, Challenger, ATP, WTA)."""
+    cat = (f.get("categoryName") or "").lower()
+    if "double" in (f.get("tournamentName") or "").lower():
+        return False
+    return cat in ("itf men", "itf women") or any(w in cat for w in ("challenger", "atp", "wta"))
+
+
+def recent_api_dbs(now=None):
+    """This season's and last season's Tennis API files (ATP, WTA and Challenger draws live there)."""
+    y = (now or datetime.now(timezone.utc)).year
+    return [f for f in (ROOT / "data" / "history" / f"api-{y}.db", ROOT / "data" / "history" / f"api-{y - 1}.db") if f.exists()]
+
+
+def our_matches(con):
+    """(match_id, name 1, name 2, tournament name) for the live database and the recent Tennis API files."""
+    q = """SELECT m.match_id, p1.name, p2.name, t.name FROM {s}matches m
+           JOIN {s}players p1 ON p1.player_id=m.p1_id JOIN {s}players p2 ON p2.player_id=m.p2_id
+           JOIN {s}tournaments t ON t.tournament_key=m.tournament_key"""
+    yield from con.execute(q.format(s="")).fetchall()
+    con.commit()                                   # ATTACH is not allowed inside a transaction
+    for i, f in enumerate(recent_api_dbs()):
+        alias = f"odds_api{i}"
+        con.execute(f"ATTACH DATABASE ? AS {alias}", (str(f),))
+        try:
+            yield from con.execute(q.format(s=alias + ".")).fetchall()
+        finally:
+            con.execute(f"DETACH DATABASE {alias}")
 
 
 def city_key(s):
@@ -262,10 +292,25 @@ def tokens(name):
     return {t for t in norm(name).split() if len(t) >= 3}
 
 
+FX_PREFIXES = ("atp challenger ", "wta challenger ", "challenger ", "atp ", "wta ", "itf ")
+
+
+def fx_city(fx_tname):
+    """"ATP Challenger Nonthaburi 3, Thailand Men Singles" -> "nonthaburi";  "Monastir 2" -> "monastir"."""
+    t = norm((fx_tname or "").split(",")[0])
+    for p in FX_PREFIXES:
+        if t.startswith(p):
+            t = t[len(p):]
+            break
+    return city_key(t)
+
+
 def same_city(our_tname, fx_tname):
-    a = city_key(norm(our_tname).split(" ", 1)[-1])      # "M15 Monastir" -> "monastir"
-    b = city_key(fx_tname)                                 # "Monastir 2"   -> "monastir"
-    return bool(a and b) and (a.startswith(b) or b.startswith(a))
+    a = city_key(norm(our_tname).split(" ", 1)[-1])      # "M15 Monastir" / "CH75 Nonthaburi" -> city
+    b = fx_city(fx_tname)
+    if not (a and b):
+        return False
+    return a.startswith(b) or b.startswith(a) or (len(b) >= 4 and b in city_key(our_tname))   # "Shanghai Rolex Masters"
 
 
 def link_fixtures(con, fixtures, state):
@@ -276,9 +321,7 @@ def link_fixtures(con, fixtures, state):
        "Sasikumar Mukund" / "Mukund Sasikumar", "Maximilian" / "Maximillian Figl"), only if exactly one match fits.
     """
     ours, by_sur, rows = {}, {}, []
-    for mid, a, b, tname in con.execute("""SELECT m.match_id, p1.name, p2.name, t.name FROM matches m
-                                           JOIN players p1 ON p1.player_id=m.p1_id JOIN players p2 ON p2.player_id=m.p2_id
-                                           JOIN tournaments t USING(tournament_key)"""):
+    for mid, a, b, tname in list(our_matches(con)):
         na, nb = norm(a), norm(b)
         ours[(na, nb)] = (mid, 0)
         ours[(nb, na)] = (mid, 1)
@@ -302,10 +345,11 @@ def link_fixtures(con, fixtures, state):
                 if not same_city(tname, f.get("tournamentName")):
                     continue
                 if ta & x and tb & y:
-                    cand.append((mid, 0))
+                    cand.append((len(ta & x) + len(tb & y), mid, 0))
                 elif ta & y and tb & x:
-                    cand.append((mid, 1))
-            hit = cand[0] if len(cand) == 1 else None
+                    cand.append((len(ta & y) + len(tb & x), mid, 1))
+            cand.sort(reverse=True)                     # most shared name words first; a tie is too risky
+            hit = cand[0][1:] if cand and (len(cand) == 1 or cand[0][0] > cand[1][0]) else None
         if not hit:
             if f.get("statusId") == 2:
                 unlinked.append(f"{f.get('tournamentName')}: {f.get('participant1Name')} v {f.get('participant2Name')}")
@@ -318,7 +362,7 @@ def link_fixtures(con, fixtures, state):
         linked += 1
     state["last_link"] = {"fixtures": len(fixtures), "linked": linked, "finished_unlinked": len(unlinked),
                           "unlinked_sample": unlinked[:15]}
-    print(f"odds: {linked} of {len(fixtures)} ITF fixtures linked to our draws")
+    print(f"odds: {linked} of {len(fixtures)} fixtures linked to our draws")
 
 
 if __name__ == "__main__":
