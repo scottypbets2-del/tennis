@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       years: {default: "", description: "seasons to load in full, e.g. 2026,2025 (blank = current tournaments only)"}
+      rankings: {default: "", description: "seasons of weekly rankings to load, e.g. 2025,2024"}
 
 permissions:
   contents: write
@@ -29,13 +30,15 @@ jobs:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           PYTHONUNBUFFERED: "1"
         run: |
-          if [ -n "${{ inputs.years }}" ]; then python -m scraper.tennisapi --years "${{ inputs.years }}"; else python -m scraper.tennisapi --current; fi
+          if [ -n "${{ inputs.rankings }}" ]; then python -m scraper.rankhist --years "${{ inputs.rankings }}"
+          elif [ -n "${{ inputs.years }}" ]; then python -m scraper.tennisapi --years "${{ inputs.years }}"
+          else python -m scraper.tennisapi --current; fi
       - name: Save
         if: always()
         run: |
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/api-*.db 2>/dev/null || exit 0
+          git add data/history/api-*.db data/history/rankings-*.db 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -q -m "Tennis API draws $(date -u +%Y-%m-%d\ %H:%M) UTC"
           for i in 1 2 3 4 5; do

@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "players"
 RANKINGS_DB = ROOT / "data" / "rankings.db"
+HIST_DIR = ROOT / "data" / "history"
 BIOS = ROOT / "data" / "atp_bios.json"      # birth dates etc., fetched from atptour.com by the home PC
 
 NEED = ["Aces", "Double Faults", "First Serve Percentage", "First Serve Points Won", "Second Serve Points Won",
@@ -156,6 +157,19 @@ def rankings_lookup(tour="atp"):
                 latest[key] = dict(x)
     except sqlite3.OperationalError:
         pass
+    # past seasons' weekly lists (data/history/rankings-<year>.db, top 2,000)
+    for f in sorted(HIST_DIR.glob("rankings-*.db")) if HIST_DIR.exists() else []:
+        try:
+            h = sqlite3.connect(f)
+            for week, rank, name, country in h.execute("""SELECT r.week, r.rank, p.name, p.country FROM rk r
+                                                          JOIN rk_players p ON p.tour = r.tour AND p.api_id = r.api_id
+                                                          WHERE r.tour = ?""", (tour,)):
+                history[(norm(name), (country or "").upper())].append((week, rank))
+            h.close()
+        except sqlite3.Error:
+            continue
+    for v in history.values():
+        v.sort()
     history["__weeks__"] = sorted({w for v in list(history.values()) for w, _ in v})
     return latest, history
 
