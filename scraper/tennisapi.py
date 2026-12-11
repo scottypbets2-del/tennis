@@ -7,7 +7,7 @@ which carries qualifying and main draws, seeds, entry tags, scores and both play
 
 Tournament keys: C-API-<id> (Challenger), A-API-<id> (ATP Tour, Slams, Finals), T-API-<id> (WTA Tour, WTA 125).
 Players are matched to players already in our ITF data by name and country, so one person has one page;
-others get the id API_PLAYER + their Tennis API id.
+others get an id built from their Tennis API id (men and women are numbered separately by the API).
 
     python -m scraper.tennisapi --years 2026            # whole season (skips finished tournaments already loaded)
     python -m scraper.tennisapi --current               # only tournaments around this week (hourly refresh)
@@ -31,7 +31,7 @@ from .stats import STATS_SCHEMA
 HOST = "tennis-api-atp-wta-itf.p.rapidapi.com"
 ROOT = Path(__file__).resolve().parent.parent
 HIST = ROOT / "data" / "history"
-API_PLAYER = 700_000_000_000
+API_PLAYER = {"atp": 700_000_000_000, "wta": 710_000_000_000}   # men and women are numbered separately
 COURTS = {1: ("Hard", "Outdoor"), 2: ("Clay", "Outdoor"), 3: ("Hard", "Indoor"), 4: ("Carpet", "Indoor"), 5: ("Grass", "Outdoor"),
           6: ("Clay", "Indoor")}
 WIDE = ["Aces", "Double Faults", "First Serve Percentage", "Serve Points Played", "First Serve Points Won",
@@ -138,7 +138,7 @@ class Players:
             return None
         if api_id not in self.known:
             hits = self.by_name.get((norm(name), (country or "").upper()), set())
-            pid = next(iter(hits)) if len(hits) == 1 else API_PLAYER + int(api_id)
+            pid = next(iter(hits)) if len(hits) == 1 else API_PLAYER[self.tour] + int(api_id)
             self.known[api_id] = pid
             self.con.execute("INSERT OR REPLACE INTO api_players VALUES (?,?,?)", (api_id, self.tour, pid))
         pid = self.known[api_id]
@@ -186,8 +186,8 @@ def stats_rows(me, opp):
     return {k: v for k, v in out.items() if v is not None}
 
 
-def match_id(tid, code, round_id, pos):
-    return 9_000_000_000_000 + int(tid) * 100_000 + (1 if code == "Q" else 2) * 10_000 + int(round_id) * 100 + int(pos)
+def match_id(tour, tid, code, round_id, pos):
+    return (9_000_000_000_000 if tour == "atp" else 9_500_000_000_000) + int(tid) * 100_000 + (1 if code == "Q" else 2) * 10_000 + int(round_id) * 100 + int(pos)
 
 
 def load_draw(con, players, tour, t, prefix, cat, doc, stamp):
@@ -258,7 +258,7 @@ def load_draw(con, players, tour, t, prefix, cat, doc, stamp):
                     finished_all = False
                 if a.get("bye") or b.get("bye"):
                     status = status or None
-                mid = match_id(tid, code, rid, pos)
+                mid = match_id(tour, tid, code, rid, pos)
                 db.upsert_match(con, {
                     "match_id": mid, "tournament_key": key, "draw": code, "round": rnd,
                     "round_name": parse.round_name(code, rnd, len(rids), len(rs)), "draw_position": pos,
