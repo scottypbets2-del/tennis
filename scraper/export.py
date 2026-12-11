@@ -81,7 +81,7 @@ def odds_for(con, tours):
     return out
 
 
-TOURS = (("M-", "weeks"), ("W-", "weeks-women"))     # tournament key prefix -> folder under docs/
+TOURS = (("M-", "weeks"), ("W-", "weeks-women"), ("C-", "weeks-challenger"))     # tournament key prefix -> folder under docs/
 
 
 def export_tour(con, prefix, out_dir, updated):

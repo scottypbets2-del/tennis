@@ -382,7 +382,7 @@ def export(con, out=OUT):
             one.add(won, sets, mine, theirs)
             st = one.row("") if one.st_m else None
             results.append({**base, "res": "W" if won else "L",
-                            "score": (m["score"] if won else flip_score(m["score"])) + (" RET" if m["result_note"] == "RET" else ""),
+                            "score": ((m["score"] if won else flip_score(m["score"])) or "") + (" RET" if m["result_note"] == "RET" else " W/O" if m["result_note"] in ("WO", "W/O") and not m["score"] else ""),
                             "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
                             "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1),
@@ -392,7 +392,7 @@ def export(con, out=OUT):
         upcoming.sort(key=newest)
         order = ["All matches", "Main draw", "Qualifying"] + [k for k in SURF_ORDER if k in splits] + \
                 sorted(k for k in splits if k not in SURF_ORDER and k.split()[-1] in ("Hard", "Clay", "Grass", "Carpet")) + \
-                sorted(k for k in splits if re.match(r"^[MW]\d+$", k or ""))
+                sorted(k for k in splits if re.match(r"^(?:[MW]|CH)\d+$", k or ""))
         bio = None
         b = bios.get(ranking["player_key"]) if ranking and tour == "atp" else None
         if tour == "wta" and ranking and ranking.get("birth_date"):     # the WTA list carries birth dates

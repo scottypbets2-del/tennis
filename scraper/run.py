@@ -19,7 +19,7 @@ from datetime import date, timedelta
 
 from playwright.sync_api import sync_playwright
 
-from . import db, odds, parse, stats
+from . import challenger, db, odds, parse, stats
 from .export import export
 
 BASE = "https://www.world.tennis"
@@ -269,6 +269,13 @@ def main():
     except Exception as e:                      # stats are a bonus: never lose the draws over them
         errors += 1
         print(f"stats step failed: {e}", flush=True)
+
+    # ATP Challengers collected on the home PC (data/challenger/)
+    try:
+        challenger.ingest(con)
+    except Exception as e:
+        errors += 1
+        print(f"challenger step failed: {e}", flush=True)
 
     # Pinnacle opening / closing lines from OddsPapi (only when the key is set)
     try:

@@ -221,7 +221,7 @@ def run(con, key=None):
                                                 "to": (now + timedelta(days=1)).strftime("%Y-%m-%d")})
         if fx is not None:
             state["last_fixtures"] = now.isoformat()
-            link_fixtures(con, [f for f in fx if f.get("categoryName") in ("ITF Men", "ITF Women")], state)
+            link_fixtures(con, [f for f in fx if f.get("categoryName") in ("ITF Men", "ITF Women") or "challenger" in (f.get("categoryName") or "").lower()], state)
         acct = api.get("account")
         if acct:   # only the counters, never the account details
             state["quota"] = {k: v for k, v in acct.items()
