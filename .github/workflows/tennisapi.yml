@@ -1,0 +1,44 @@
+name: Tennis API draws
+
+# ATP Challenger, ATP Tour and WTA Tour draws (with match statistics) from Matchstat's Tennis API.
+# Hourly: tournaments around this week. By hand: whole seasons (comma-separated years).
+on:
+  schedule:
+    - cron: "29 * * * *"
+  workflow_dispatch:
+    inputs:
+      years: {default: "", description: "seasons to load in full, e.g. 2026,2025 (blank = current tournaments only)"}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tennisapi
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Load draws
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          if [ -n "${{ inputs.years }}" ]; then python -m scraper.tennisapi --years "${{ inputs.years }}"; else python -m scraper.tennisapi --current; fi
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "tennis-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history/api-*.db 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Tennis API draws $(date -u +%Y-%m-%d\ %H:%M) UTC"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase -X theirs origin main && git push -q && break
+            sleep $((RANDOM % 20 + 5))
+          done
