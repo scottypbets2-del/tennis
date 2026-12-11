@@ -62,7 +62,7 @@ def stats_for(con, with_stats):
             pair = st.setdefault(r["stat"], [None, None])
             pair[0 if r["player_id"] == p1 else 1] = r["value"]
         if st:
-            stats[mid] = st
+            stats[mid] = [x for k in KEY_STATS for x in st.get(k, [None, None])]   # pairs in KEY_STATS order
     return stats
 
 
@@ -101,7 +101,7 @@ def export_tour(con, prefix, out_dir, updated):
             if r:
                 players[pid] = [r["name"], r["nationality"]]
         doc = {"week": wk, "players": players, "tours": tours,
-               "stats": stats_for(con, with_stats), "odds": odds_for(con, tours)}
+               "stat_cols": KEY_STATS, "stats": stats_for(con, with_stats), "odds": odds_for(con, tours)}
         (out_dir / f"{wk}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         index.append({"week": wk, "end": max(t["end_date"] for t in weeks[wk]),
                       "tours": [{"id": t["tournament_key"].lower(), "name": t["name"]} for t in weeks[wk]]})

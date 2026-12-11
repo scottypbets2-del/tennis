@@ -27,6 +27,41 @@ NEED = ["Aces", "Double Faults", "First Serve Percentage", "First Serve Points W
         "Serve Games Won", "Serve Games Played", "Return Games Won", "Return Games Played"]
 
 
+def table(rows):
+    """List of dicts -> {"cols": [...], "rows": [[...]]}."""
+    cols = []
+    for r in rows:
+        for k in r:
+            if k not in cols:
+                cols.append(k)
+    return {"cols": cols, "rows": [[r.get(k) for k in cols] for r in rows]}
+
+
+TOUR_FIELDS = ("t", "cat", "surf")
+
+
+def compact(rows):
+    """Result rows -> {"cols", "rows", "tourns"}: each field name written once, statistics flattened
+    into "st.<name>" columns, and each tournament's name / category / surface stored once (by tid)."""
+    tourns, flat = {}, []
+    for r in rows:
+        r = dict(r)
+        if r.get("tid"):
+            tourns.setdefault(r["tid"], [r.get(k) for k in TOUR_FIELDS])
+            for k in TOUR_FIELDS:
+                r.pop(k, None)
+        st = r.pop("st", None) or {}
+        for k, v in st.items():
+            r["st." + k] = v
+        flat.append(r)
+    cols = []
+    for r in flat:
+        for k, v in r.items():
+            if v is not None and k not in cols:
+                cols.append(k)
+    return {"cols": cols, "rows": [[r.get(k) for k in cols] for r in flat], "tourns": tourns, "tcols": list(TOUR_FIELDS)}
+
+
 RESULTS_SHOWN = 150          # recent results listed on a player page (splits and head-to-heads use every match)
 
 
@@ -427,9 +462,9 @@ def export(con, out=OUT):
             "itf_age": p.get("age"),
             "itf_url": ("https://www.world.tennis" + p["profile_link"]) if p.get("profile_link") else None,
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
-            "results": [{k: v for k, v in r.items() if v is not None} for r in results[:RESULTS_SHOWN]],
+            "results": compact(results[:RESULTS_SHOWN]),
             "results_total": len(results), "upcoming": upcoming,
-            "splits": [splits[k].row(k) for k in order if k in splits],
+            "splits": table([splits[k].row(k) for k in order if k in splits]),
             "bpf": bp_section(pid, bpf.get(pid, []), hold.get(pid), players),
             "sbf": saved_section(sbf.get(pid, []), brk.get(pid), players),
             "h2h": sorted(([o, players.get(o, {}).get("name"), players.get(o, {}).get("nationality"), w, l, last]

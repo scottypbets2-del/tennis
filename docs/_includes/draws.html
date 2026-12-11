@@ -308,6 +308,13 @@ function pickWeek() {
 function loadWeek(wk, keepHash) {
   return getJSON(window.WEEKS_URL + wk + '.json').then(d => {
     D = d;
+    if (D.stat_cols) {                       // compact form: values in stat_cols order, two per stat
+      for (const [mid, a] of Object.entries(D.stats || {})) {
+        if (!Array.isArray(a)) continue;
+        const o = {}; D.stat_cols.forEach((k, i) => { if (a[2 * i] != null || a[2 * i + 1] != null) o[k] = [a[2 * i], a[2 * i + 1]]; });
+        D.stats[mid] = o;
+      }
+    }
     if (!keepHash || !D.tours.some(t => t.id === location.hash.slice(1))) history.replaceState(null, '', '#' + (D.tours[0]?.id || ''));
     const t0 = D.tours.find(x => x.id === location.hash.slice(1)) || D.tours[0];
     draw = t0 && t0.draws.M ? 'M' : 'Q';
