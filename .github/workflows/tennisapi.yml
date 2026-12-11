@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tennisapi
+  group: tennisapi-${{ inputs.rankings != '' && 'rankings' || 'draws' }}
   cancel-in-progress: false
 
 jobs:
