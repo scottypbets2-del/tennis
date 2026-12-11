@@ -1,6 +1,5 @@
 {
  "weeks": [
-  "2026-11-16",
   "2026-11-09",
   "2026-11-02",
   "2026-10-26",
@@ -48,31 +47,16 @@
   "2026-01-05"
  ],
  "done": {
-  "2026-11-16": [
-   "M-ITF-ARG-2026-012",
-   "M-ITF-BOL-2026-002",
-   "M-ITF-BRA-2026-021",
-   "M-ITF-EGY-2026-033",
-   "M-ITF-ESP-2026-052",
-   "M-ITF-GRE-2026-017",
-   "M-ITF-IND-2026-007",
-   "M-ITF-MAS-2026-002",
-   "M-ITF-MEX-2026-011",
-   "M-ITF-POR-2026-016",
-   "M-ITF-THA-2026-014",
-   "M-ITF-TUN-2026-046",
-   "M-ITF-TUN-2026-047",
-   "M-ITF-TUR-2026-029",
-   "M-ITF-USA-2026-043",
-   "M-ITF-USA-2026-046",
-   "M-ITF-USA-2026-050",
-   "W-ITF-AUS-2026-014",
-   "W-ITF-SVK-2026-005"
+  "2026-11-09": [
+   "M-ITF-CAN-2026-005",
+   "M-ITF-ITA-2026-032",
+   "M-ITF-USA-2026-049"
   ]
  },
  "finished": [
   "2026-11-30",
-  "2026-11-23"
+  "2026-11-23",
+  "2026-11-16"
  ],
  "note": "Past weeks to load, worked through in order (newest first). Edit to add or reorder."
 }
