@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       years: {default: "2025,2024,2023,2022,2021,2020,2019,2018,2017", description: "comma-separated seasons"}
+      minutes: {default: "320", description: "minutes of loading per run"}
 
 permissions:
   contents: write
@@ -68,7 +69,9 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
       - name: Load the season
-        run: python -m scraper.history --year ${{ matrix.year }} --minutes 320
+        run: |
+          m="${{ inputs.minutes }}"; [ -z "$m" ] && m=320
+          python -m scraper.history --year ${{ matrix.year }} --minutes $m
       - name: Save
         if: always()
         run: |
