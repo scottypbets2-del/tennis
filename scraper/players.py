@@ -259,8 +259,8 @@ def saved_section(rows, brk, players):
 def export(con, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     lookups = {t: rankings_lookup(t) for t in ("atp", "wta")}
-    women = {r[0] for r in con.execute("""SELECT p1_id FROM matches WHERE tournament_key LIKE 'W-%'
-                                          UNION SELECT p2_id FROM matches WHERE tournament_key LIKE 'W-%'""")}
+    women = {r[0] for r in con.execute("""SELECT p1_id FROM matches WHERE tournament_key LIKE 'W-%' OR tournament_key LIKE 'T-%'
+                                          UNION SELECT p2_id FROM matches WHERE tournament_key LIKE 'W-%' OR tournament_key LIKE 'T-%'""")}
     bios = load_bios()
     today = date.today()
     stats = defaultdict(dict)                       # (match_id, player_id) -> {stat: value}

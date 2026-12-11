@@ -149,7 +149,7 @@ const wl = p => `${p[0]}-${p[1]}`;
 const THIS_YEAR = String(new Date().getFullYear());
 const day = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(undefined, s.startsWith(THIS_YEAR) ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: '2-digit'}) : '';
 const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name || 'Unknown')}</a>` : esc(name || '');
-const tlink = r => `<a href="${esc(window.SITE)}${/^w-/i.test(r.tid || '') ? 'itf-women' : /^c-/i.test(r.tid || '') ? 'challenger' : 'itf-men'}/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
+const tlink = r => `<a href="${esc(window.SITE)}${({w: 'itf-women', c: 'challenger', a: 'atp', t: 'wta'})[(r.tid || 'm')[0].toLowerCase()] || 'itf-men'}/#${encodeURIComponent(r.tid)}">${esc(r.t)}</a>`;
 const drawName = d => d === 'Q' ? 'Qualifying' : 'Main draw';
 const shortRd = r => (r || '').replace('Qualifying round ', 'Q').replace('Qualifying final', 'QF').replace('Round of ', 'R').replace('Quarterfinals', 'QF').replace('Semifinals', 'SF').replace('Final', 'F');
 

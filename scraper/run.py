@@ -287,7 +287,8 @@ def main():
     con.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?)",
                 (started, db.now(), n_t, n_d, n_m, errors, note))
     con.commit()
-    export(con)
+    from . import combine
+    export(combine.build())                     # live data plus every past season
     print(f"done: {n_t} tournaments, {n_d} draws, {n_m} matches, {errors} errors")
     if n_t == 0 and errors:
         sys.exit(1)                             # make the failed run visible on GitHub

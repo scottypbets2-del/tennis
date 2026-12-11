@@ -1,0 +1,61 @@
+"""Merge the live database with the past-season files (data/history/*.db) into one temporary
+database for building the site, so draws, player pages, splits and head-to-heads cover every season.
+
+Past-season files keep match statistics compactly (stats_wide: one row per player per match);
+here they are expanded into match_stats, the layout the page builders read.
+The live database is never changed.
+"""
+import shutil
+import sqlite3
+import tempfile
+from pathlib import Path
+
+from . import db
+
+ROOT = Path(__file__).resolve().parent.parent
+HIST = ROOT / "data" / "history"
+TABLES = ["tournaments", "draws", "players", "matches", "match_links", "match_stats"]
+WIDE = [("aces", "Aces"), ("df", "Double Faults"), ("fs_pct", "First Serve Percentage"), ("spp", "Serve Points Played"),
+        ("fsw", "First Serve Points Won"), ("ssw", "Second Serve Points Won"), ("bpo", "Break Point Opportunities"),
+        ("bpc", "Break Points Conversions"), ("pw", "Points Won"), ("rpp", "Return Points Played"),
+        ("fsrw", "First Serve Return Points Won"), ("ssrw", "Second Serve Return Points Won")]
+
+
+def cols(con, schema, table):
+    return [r[1] for r in con.execute(f"PRAGMA {schema}.table_info({table})")]
+
+
+def build(live=ROOT / "data" / "tennis.db"):
+    """Returns a connection to the merged database (a temporary file)."""
+    tmp = Path(tempfile.mkdtemp()) / "export.db"
+    src = sqlite3.connect(live)
+    dst = sqlite3.connect(tmp)
+    src.backup(dst)                                # consistent copy of the live database
+    src.close()
+    dst.row_factory = sqlite3.Row
+    from .stats import STATS_SCHEMA
+    dst.executescript(STATS_SCHEMA)
+    files = sorted(HIST.glob("*.db")) if HIST.exists() else []
+    added = 0
+    for f in files:
+        dst.execute("ATTACH DATABASE ? AS h", (str(f),))
+        have = {r[0] for r in dst.execute("SELECT name FROM h.sqlite_master WHERE type='table'")}
+        for t in TABLES:
+            if t not in have:
+                continue
+            common = [c for c in cols(dst, "main", t) if c in set(cols(dst, "h", t))]
+            if not common:
+                continue
+            cl = ",".join(common)
+            cur = dst.execute(f"INSERT OR IGNORE INTO main.{t} ({cl}) SELECT {cl} FROM h.{t}")
+            if t == "matches":
+                added += cur.rowcount
+        if "stats_wide" in have:
+            for col, stat in WIDE:
+                dst.execute(f"""INSERT OR IGNORE INTO main.match_stats (match_id, set_number, player_id, stat, value, value_display)
+                                SELECT match_id, 0, player_id, ?, {col}, CAST({col} AS TEXT) FROM h.stats_wide WHERE {col} IS NOT NULL""",
+                            (stat,))
+        dst.commit()
+        dst.execute("DETACH DATABASE h")
+    print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
+    return dst
