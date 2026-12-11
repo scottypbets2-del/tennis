@@ -40,8 +40,23 @@
  ],
  "done": {
   "2026-09-14": [
+   "M-ITF-ARM-2026-005",
+   "M-ITF-BRA-2026-013",
+   "M-ITF-CHN-2026-027",
+   "M-ITF-EGY-2026-025",
+   "M-ITF-ESP-2026-040",
    "M-ITF-FRA-2026-015",
-   "M-ITF-SRB-2026-018"
+   "M-ITF-ITA-2026-039",
+   "M-ITF-POR-2026-018",
+   "M-ITF-SRB-2026-018",
+   "M-ITF-THA-2026-010",
+   "M-ITF-TUN-2026-037",
+   "W-ITF-BUL-2026-003",
+   "W-ITF-CHN-2026-032",
+   "W-ITF-EGY-2026-025",
+   "W-ITF-FRA-2026-020",
+   "W-ITF-GER-2026-014",
+   "W-ITF-JPN-2026-009"
   ]
  },
  "finished": [
