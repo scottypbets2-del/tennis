@@ -1,6 +1,5 @@
 {
  "weeks": [
-  "2026-05-18",
   "2026-05-11",
   "2026-05-04",
   "2026-04-27",
@@ -22,40 +21,18 @@
   "2026-01-05"
  ],
  "done": {
-  "2026-05-18": [
-   "M-ITF-AUT-2026-005",
-   "M-ITF-BIH-2026-002",
-   "M-ITF-BOT-2026-001",
-   "M-ITF-BRA-2026-002",
-   "M-ITF-CHN-2026-009",
-   "M-ITF-CRO-2026-005",
-   "M-ITF-EGY-2026-021",
-   "M-ITF-ESP-2026-026",
-   "M-ITF-FRA-2026-020",
-   "M-ITF-GEO-2026-002",
-   "M-ITF-ITA-2026-029",
-   "M-ITF-KOR-2026-002",
-   "M-ITF-ROU-2026-001",
-   "M-ITF-SLO-2026-004",
-   "M-ITF-SRB-2026-002",
-   "M-ITF-TUN-2026-025",
-   "M-ITF-TUR-2026-014",
-   "M-ITF-USA-2026-025",
-   "W-ITF-ARM-2026-001",
-   "W-ITF-AUT-2026-002",
-   "W-ITF-CHN-2026-017",
-   "W-ITF-CRO-2026-002",
-   "W-ITF-EGY-2026-020",
-   "W-ITF-ESP-2026-006",
-   "W-ITF-ITA-2026-029",
-   "W-ITF-JPN-2026-010",
-   "W-ITF-JPN-2026-018",
-   "W-ITF-KOR-2026-004",
-   "W-ITF-SLO-2026-004",
-   "W-ITF-SRB-2026-003",
-   "W-ITF-SVK-2026-004",
-   "W-ITF-TUN-2026-021",
-   "W-ITF-USA-2026-023"
+  "2026-05-11": [
+   "M-ITF-BIH-2026-001",
+   "M-ITF-CHN-2026-013",
+   "M-ITF-CZE-2026-002",
+   "M-ITF-EGY-2026-020",
+   "M-ITF-ESP-2026-015",
+   "M-ITF-GEO-2026-001",
+   "M-ITF-ITA-2026-008",
+   "M-ITF-KOR-2026-001",
+   "M-ITF-SRB-2026-001",
+   "M-ITF-TUN-2026-024",
+   "M-ITF-USA-2026-016"
   ]
  },
  "finished": [
@@ -86,7 +63,8 @@
   "2026-06-15",
   "2026-06-08",
   "2026-06-01",
-  "2026-05-25"
+  "2026-05-25",
+  "2026-05-18"
  ],
  "note": "Past weeks to load, worked through in order (newest first). Edit to add or reorder."
 }
