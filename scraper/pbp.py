@@ -79,12 +79,13 @@ def bp_count(sts, server):
     return n
 
 
-def parse(match_id, reply, ids):
+def parse(match_id, reply, ids, official=None):
     """Tennis API point-by-point reply -> rows for the games table. ids: api id -> our player id.
 
-    The feed's "1"/"2" (server numbers and the order of the score) do not always follow the player
-    order in meta: sometimes they are the other way round. The game winners (named) settle it: the
-    orientation in which the winner leads the last score of most games is the right one.
+    Inside a reply, the server numbers, the running game score ("finalScore") and the point scores all
+    use one order of the two players, and each game's winner is read from those. Which real player is
+    "1" is not reliable in the reply (its names are sometimes the other way round), so both ways are
+    tried against the official score: official = (p1, p2, winner, score). Returns [] when neither fits.
     """
     if not isinstance(reply, dict):
         return None
@@ -95,72 +96,83 @@ def parse(match_id, reply, ids):
     p = {"1": meta.get("player1") or {}, "2": meta.get("player2") or {}}
     names = {k: norm(v.get("name")) for k, v in p.items()}
     other = {"1": "2", "2": "1"}
-    flat = []
+    found = []
     for st in sets:
+        set_no = st.get("setNumber")
+        if set_no is None:
+            continue
+        prev = (0, 0)
         for g in st.get("games") or []:
             srv = str(g.get("server") or "")
-            if srv in ("1", "2") and st.get("setNumber") is not None:
+            if srv not in ("1", "2"):
+                continue
+            tb = 1 if g.get("tiebreak") else 0
+            sts = [x for x in (state(q) for q in (g.get("fifteens_content") or "").split(",")) if x is not None]
+            m = re.match(r"\s*(\d+)-(\d+)", g.get("finalScore") or "")
+            cur = (int(m.group(1)), int(m.group(2))) if m else None
+            winner = None
+            if cur and not tb:                         # running game score: whose count went up
+                d = (cur[0] - prev[0], cur[1] - prev[1])
+                winner = "1" if d == (1, 0) else "2" if d == (0, 1) else None
+            if tb and cur and cur[0] != cur[1]:        # "6-7(1)"
+                winner = "1" if cur[0] > cur[1] else "2"
+            if winner is None and sts and sts[-1][0] != sts[-1][1]:   # who led before the last point
+                winner = "1" if sts[-1][0] > sts[-1][1] else "2"
+            if winner is None:
                 w = norm(g.get("winnerName"))
-                mw = "1" if w and w == names["1"] else "2" if w and w == names["2"] else None
-                sts = [x for x in (state(q) for q in (g.get("fifteens_content") or "").split(",")) if x is not None]
-                flat.append((st, g, srv, mw, sts))
+                winner = "1" if w and w == names["1"] else "2" if w and w == names["2"] else None
+            prev = cur or prev
+            _, seq = game_points(g.get("fifteens_content"), tb, winner)
+            sts = sts if sts and sts[0] == (0, 0) else [(0, 0)] + sts
+            if not tb:
+                CHECK["games"] += 1
+                CHECK["agree"] += bp_count(sts, srv) == (g.get("fifteens_content") or "").count("BP")
+            pts = "".join("S" if c == srv else "R" for c in seq) if not tb else "".join(seq)
+            found.append((int(set_no), int(g.get("gameNumber") or 0), srv, winner,
+                          0 if tb else bp_count(sts, srv), tb, pts))
 
-    def fits(swap, set_no=None):
-        n = 0
-        for st, g, srv, mw, sts in flat:
-            if mw and sts and (set_no is None or st["setNumber"] == set_no):
-                a, b = sts[-1]
-                dw = other[mw] if swap else mw
-                n += (a > b and dw == "1") or (b > a and dw == "2")
-        return n
-    whole = fits(True) > fits(False)
-    set_swap = {}
-    for sn in {st["setNumber"] for st, *_ in flat}:            # decided set by set; the whole match breaks a tie
-        t, f = fits(True, sn), fits(False, sn)
-        set_swap[sn] = whole if t == f else t > f
-    rows, game_no = [], {}
-    for st, g, srv, mw, sts in flat:
-        set_no = int(st["setNumber"])
-        swap = set_swap[st["setNumber"]]
+    def build(swap):
         side = {d: ids.get(p[other[d] if swap else d].get("id")) for d in ("1", "2")}
-        tb = 1 if g.get("tiebreak") else 0
-        winner = (other[mw] if swap else mw) if mw else None
-        _, seq = game_points(g.get("fifteens_content"), tb, winner)
-        sts = sts if sts and sts[0] == (0, 0) else [(0, 0)] + sts
-        ret = other[srv]
-        if not tb:
-            CHECK["games"] += 1
-            CHECK["agree"] += bp_count(sts, srv) == (g.get("fifteens_content") or "").count("BP")
-        pts = "".join("S" if c == srv else "R" for c in seq) if not tb else "".join(seq)
-        gn = int(g.get("gameNumber") or 0) or game_no.get(set_no, 0) + 1
-        game_no[set_no] = gn
-        rows.append((match_id, set_no, gn, side[srv], side[ret],
-                     None if winner is None else int(winner == srv), 0 if tb else bp_count(sts, srv), tb, pts))
-    return rows
+        rows, last = [], {}
+        for set_no, gn, srv, winner, bps, tb, pts in found:
+            gn = gn or last.get(set_no, 0) + 1
+            last[set_no] = gn
+            rows.append((match_id, set_no, gn, side[srv], side[other[srv]],
+                         None if winner is None else int(winner == srv), bps, tb, pts))
+        return rows
+
+    if official is None:
+        return build(False)
+    for swap in (False, True):
+        rows = build(swap)
+        if agrees(rows, *official):
+            return rows
+    return []
 
 
 def agrees(rows, p1, p2, winner, score):
-    """Do the games each player won, set by set, agree with the official score? A game or so missing
-    (the feed often leaves out a match's last game) is fine; anything else means the record is unreliable."""
+    """Do the games each player won, set by set, agree with the official score? The feed often leaves
+    out the last game of a set, so one game missing per set is fine; anything else means the record
+    is unreliable (or the players are the wrong way round)."""
     if winner not in (p1, p2) or not score:
         return False
     loser = p2 if winner == p1 else p1
     parts = score.split()
     sets = [m for m in (re.match(r"^(\d+)-(\d+)", x) for x in parts) if m]
     ret = any(x.upper() in ("RET", "DEF", "ABD") for x in parts)
-    missing = 0
+    checked = 0
     for i, m in enumerate(sets, 1):
+        if ret and i == len(sets):
+            continue
         won = {p1: 0, p2: 0}
         for r in rows:
             if r[1] == i and r[5] is not None and r[3] in won and r[4] in won:
                 won[r[3] if r[5] else r[4]] += 1
         dw, dl = won[winner] - int(m.group(1)), won[loser] - int(m.group(2))
-        if ret and i == len(sets):
-            continue
         if dw > 0 or dl > 0 or dw + dl < -1:
             return False
-        missing -= dw + dl
-    return missing <= 1
+        checked += 1
+    return checked > 0
 
 
 def open_season(year):
@@ -212,10 +224,9 @@ def season(api, year, deadline, since=None):
             info = {r[0]: r[2:] for r in todo[i:i + 600]}
             for mid, tour, reply in pool.map(fetch, todo[i:i + 600]):
                 tmap = ids.get(tour, {})
-                rows = parse(mid, reply, {k: tmap.get(k, API_PLAYER.get(tour, 0) + k) for k in _ids(reply)})
-                if rows and not agrees(rows, *info[mid]):
+                rows = parse(mid, reply, {k: tmap.get(k, API_PLAYER.get(tour, 0) + k) for k in _ids(reply)}, info[mid])
+                if not rows and isinstance(reply, dict) and (reply.get("result") or {}).get("sets"):
                     rejected += 1
-                    rows = []
                 ok = 1 if rows else 0
                 if rows:
                     con.execute("DELETE FROM games WHERE match_id=?", (mid,))

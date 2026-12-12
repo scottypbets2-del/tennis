@@ -9,7 +9,7 @@ for mid, live, p1, p2, w, score, _ in d["rows"]:
     rep = api.get("/tennis/v2/extend/api/event/pbp/" + key.replace("-", "/"))
     tm = {int(k): v for k, v in d["ids"][tour].items()}
     ids = {k: (tm.get(k) or API_PLAYER[tour] + k) for k in pbp._ids(rep)}
-    rows = pbp.parse(mid, rep, ids) or []
+    rows = pbp.parse(mid, rep, ids, (p1, p2, w, score)) or []
     out = []
     for i in range(1, 6):
         won = {p1: 0, p2: 0, None: 0}
