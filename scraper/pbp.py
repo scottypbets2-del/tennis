@@ -11,6 +11,7 @@ Recent results get these columns for every level.
     python -m scraper.pbp --current                           # matches from the last 14 days (hourly)
 """
 import argparse
+import re
 import os
 import sqlite3
 import time
@@ -104,19 +105,24 @@ def parse(match_id, reply, ids):
                 sts = [x for x in (state(q) for q in (g.get("fifteens_content") or "").split(",")) if x is not None]
                 flat.append((st, g, srv, mw, sts))
 
-    def fits(swap):
+    def fits(swap, set_no=None):
         n = 0
         for st, g, srv, mw, sts in flat:
-            if mw and sts:
+            if mw and sts and (set_no is None or st["setNumber"] == set_no):
                 a, b = sts[-1]
                 dw = other[mw] if swap else mw
                 n += (a > b and dw == "1") or (b > a and dw == "2")
         return n
-    swap = fits(True) > fits(False)
-    side = {d: ids.get(p[other[d] if swap else d].get("id")) for d in ("1", "2")}
+    whole = fits(True) > fits(False)
+    set_swap = {}
+    for sn in {st["setNumber"] for st, *_ in flat}:            # decided set by set; the whole match breaks a tie
+        t, f = fits(True, sn), fits(False, sn)
+        set_swap[sn] = whole if t == f else t > f
     rows, game_no = [], {}
     for st, g, srv, mw, sts in flat:
         set_no = int(st["setNumber"])
+        swap = set_swap[st["setNumber"]]
+        side = {d: ids.get(p[other[d] if swap else d].get("id")) for d in ("1", "2")}
         tb = 1 if g.get("tiebreak") else 0
         winner = (other[mw] if swap else mw) if mw else None
         _, seq = game_points(g.get("fifteens_content"), tb, winner)
@@ -131,6 +137,30 @@ def parse(match_id, reply, ids):
         rows.append((match_id, set_no, gn, side[srv], side[ret],
                      None if winner is None else int(winner == srv), 0 if tb else bp_count(sts, srv), tb, pts))
     return rows
+
+
+def agrees(rows, p1, p2, winner, score):
+    """Do the games each player won, set by set, agree with the official score? A game or so missing
+    (the feed often leaves out a match's last game) is fine; anything else means the record is unreliable."""
+    if winner not in (p1, p2) or not score:
+        return False
+    loser = p2 if winner == p1 else p1
+    parts = score.split()
+    sets = [m for m in (re.match(r"^(\d+)-(\d+)", x) for x in parts) if m]
+    ret = any(x.upper() in ("RET", "DEF", "ABD") for x in parts)
+    missing = 0
+    for i, m in enumerate(sets, 1):
+        won = {p1: 0, p2: 0}
+        for r in rows:
+            if r[1] == i and r[5] is not None and r[3] in won and r[4] in won:
+                won[r[3] if r[5] else r[4]] += 1
+        dw, dl = won[winner] - int(m.group(1)), won[loser] - int(m.group(2))
+        if ret and i == len(sets):
+            continue
+        if dw > 0 or dl > 0 or dw + dl < -1:
+            return False
+        missing -= dw + dl
+    return missing <= 1
 
 
 def open_season(year):
@@ -151,7 +181,7 @@ def season(api, year, deadline, since=None):
     ids = {"atp": {}, "wta": {}}
     for api_id, tour, pid in con.execute("SELECT api_id, tour, player_id FROM a.api_players"):
         ids.setdefault(tour, {})[api_id] = pid
-    q = """SELECT m.match_id, l.live_id FROM a.matches m JOIN a.match_links l USING(match_id)
+    q = """SELECT m.match_id, l.live_id, m.p1_id, m.p2_id, m.winner_id, m.score FROM a.matches m JOIN a.match_links l USING(match_id)
            LEFT JOIN pbp_loaded p USING(match_id)
            WHERE l.live_id LIKE 'api:%' AND m.winner_id IS NOT NULL
              AND COALESCE(m.result_note, '') NOT IN ('WO', 'W/O') AND COALESCE(m.score, '') NOT LIKE '%W/O%'
@@ -164,7 +194,7 @@ def season(api, year, deadline, since=None):
     print(f"{year}: {len(todo)} matches to fetch", flush=True)
 
     def fetch(item):
-        mid, live = item
+        mid, live = item[:2]
         parts = live.split(":", 2)
         tour = parts[1] if len(parts) == 3 else "atp"
         key = parts[2].split("-") if len(parts) == 3 else []
@@ -172,16 +202,20 @@ def season(api, year, deadline, since=None):
             return mid, tour, None
         return mid, tour, api.get("/tennis/v2/extend/api/event/pbp/" + "/".join(key))
 
-    done = found = 0
+    done = found = rejected = 0
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with ThreadPoolExecutor(WORKERS) as pool:
         for i in range(0, len(todo), 600):
             if time.time() > deadline:
                 print(f"{year}: time is up", flush=True)
                 break
+            info = {r[0]: r[2:] for r in todo[i:i + 600]}
             for mid, tour, reply in pool.map(fetch, todo[i:i + 600]):
                 tmap = ids.get(tour, {})
                 rows = parse(mid, reply, {k: tmap.get(k, API_PLAYER.get(tour, 0) + k) for k in _ids(reply)})
+                if rows and not agrees(rows, *info[mid]):
+                    rejected += 1
+                    rows = []
                 ok = 1 if rows else 0
                 if rows:
                     con.execute("DELETE FROM games WHERE match_id=?", (mid,))
@@ -191,7 +225,8 @@ def season(api, year, deadline, since=None):
                                SET ok=excluded.ok, tries=tries+1, loaded_at=excluded.loaded_at""", (mid, ok, stamp))
                 done += 1
             con.commit()
-            print(f"{year}: {done}/{len(todo)} fetched, {found} with point-by-point, {api.used} requests", flush=True)
+            print(f"{year}: {done}/{len(todo)} fetched, {found} with point-by-point "
+                  f"({rejected} left out: games disagree with the score), {api.used} requests", flush=True)
     n = games.compute_followups(con)
     if since is None:
         con.execute("VACUUM")
