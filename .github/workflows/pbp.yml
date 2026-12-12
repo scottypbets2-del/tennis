@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:            # same queue as the hourly Tennis API run, which also writes this season's file
+  group: tennisapi-draws
+  cancel-in-progress: false
+
 jobs:
   plan:
     runs-on: ubuntu-latest
