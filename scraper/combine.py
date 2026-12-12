@@ -14,7 +14,8 @@ from . import db
 
 ROOT = Path(__file__).resolve().parent.parent
 HIST = ROOT / "data" / "history"
-TABLES = ["tournaments", "draws", "players", "matches", "match_links", "match_stats"]
+TABLES = ["tournaments", "draws", "players", "matches", "match_links", "match_stats",
+          "games", "bp_followups", "bp_saved_followups"]
 WIDE = [("aces", "Aces"), ("df", "Double Faults"), ("fs_pct", "First Serve Percentage"), ("spp", "Serve Points Played"),
         ("fsw", "First Serve Points Won"), ("ssw", "Second Serve Points Won"), ("bpo", "Break Point Opportunities"),
         ("bpc", "Break Points Conversions"), ("pw", "Points Won"), ("rpp", "Return Points Played"),
@@ -35,6 +36,8 @@ def build(live=ROOT / "data" / "tennis.db"):
     dst.row_factory = sqlite3.Row
     from .stats import STATS_SCHEMA
     dst.executescript(STATS_SCHEMA)
+    from . import games
+    games.migrate(dst)
     files = sorted(HIST.glob("*.db")) if HIST.exists() else []
     added = 0
     for f in files:
