@@ -79,7 +79,12 @@ def bp_count(sts, server):
 
 
 def parse(match_id, reply, ids):
-    """Tennis API point-by-point reply -> rows for the games table. ids: api id -> our player id."""
+    """Tennis API point-by-point reply -> rows for the games table. ids: api id -> our player id.
+
+    The feed's "1"/"2" (server numbers and the order of the score) do not always follow the player
+    order in meta: sometimes they are the other way round. The game winners (named) settle it: the
+    orientation in which the winner leads the last score of most games is the right one.
+    """
     if not isinstance(reply, dict):
         return None
     meta, res = reply.get("meta") or {}, reply.get("result") or {}
@@ -87,37 +92,44 @@ def parse(match_id, reply, ids):
     if not sets:
         return []
     p = {"1": meta.get("player1") or {}, "2": meta.get("player2") or {}}
-    side = {k: ids.get(v.get("id")) for k, v in p.items()}
     names = {k: norm(v.get("name")) for k, v in p.items()}
-    rows = []
+    other = {"1": "2", "2": "1"}
+    flat = []
     for st in sets:
-        set_no = st.get("setNumber")
-        prev = (0, 0)
         for g in st.get("games") or []:
             srv = str(g.get("server") or "")
-            if srv not in ("1", "2") or set_no is None:
-                continue
-            tb = 1 if g.get("tiebreak") else 0
-            w = norm(g.get("winnerName"))
-            winner = "1" if w and w == names["1"] else "2" if w and w == names["2"] else None
-            fs = (g.get("finalScore") or "").split("(")[0].split("-")
-            try:
-                cur = (int(fs[0]), int(fs[1]))
-            except (ValueError, IndexError):
-                cur = None
-            if winner is None and cur:
-                winner = "1" if cur[0] > prev[0] else "2" if cur[1] > prev[1] else None
-            if tb and winner is None and cur:          # "6-7(1)": the set score says who took the tiebreak
-                winner = "1" if cur[0] > cur[1] else "2"
-            prev = cur or prev
-            sts, seq = game_points(g.get("fifteens_content"), tb, winner)
-            ret = "2" if srv == "1" else "1"
-            if not tb:
-                CHECK["games"] += 1
-                CHECK["agree"] += bp_count(sts, srv) == (g.get("fifteens_content") or "").count("BP")
-            pts = "".join("S" if c == srv else "R" for c in seq) if not tb else "".join(seq)
-            rows.append((match_id, int(set_no), int(g.get("gameNumber") or len(rows) + 1), side[srv], side[ret],
-                         None if winner is None else int(winner == srv), 0 if tb else bp_count(sts, srv), tb, pts))
+            if srv in ("1", "2") and st.get("setNumber") is not None:
+                w = norm(g.get("winnerName"))
+                mw = "1" if w and w == names["1"] else "2" if w and w == names["2"] else None
+                sts = [x for x in (state(q) for q in (g.get("fifteens_content") or "").split(",")) if x is not None]
+                flat.append((st, g, srv, mw, sts))
+
+    def fits(swap):
+        n = 0
+        for st, g, srv, mw, sts in flat:
+            if mw and sts:
+                a, b = sts[-1]
+                dw = other[mw] if swap else mw
+                n += (a > b and dw == "1") or (b > a and dw == "2")
+        return n
+    swap = fits(True) > fits(False)
+    side = {d: ids.get(p[other[d] if swap else d].get("id")) for d in ("1", "2")}
+    rows, game_no = [], {}
+    for st, g, srv, mw, sts in flat:
+        set_no = int(st["setNumber"])
+        tb = 1 if g.get("tiebreak") else 0
+        winner = (other[mw] if swap else mw) if mw else None
+        _, seq = game_points(g.get("fifteens_content"), tb, winner)
+        sts = sts if sts and sts[0] == (0, 0) else [(0, 0)] + sts
+        ret = other[srv]
+        if not tb:
+            CHECK["games"] += 1
+            CHECK["agree"] += bp_count(sts, srv) == (g.get("fifteens_content") or "").count("BP")
+        pts = "".join("S" if c == srv else "R" for c in seq) if not tb else "".join(seq)
+        gn = int(g.get("gameNumber") or 0) or game_no.get(set_no, 0) + 1
+        game_no[set_no] = gn
+        rows.append((match_id, set_no, gn, side[srv], side[ret],
+                     None if winner is None else int(winner == srv), 0 if tb else bp_count(sts, srv), tb, pts))
     return rows
 
 
