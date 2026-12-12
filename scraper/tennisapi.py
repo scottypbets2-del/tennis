@@ -85,7 +85,11 @@ def norm(s):
 
 
 def level(tour, tier, rank_id):
-    """Which of our tours a calendar entry belongs to, and its category label; None = not ours."""
+    """Which of our tours a calendar entry belongs to, and its category label; None = not ours.
+
+    Older seasons use the old tier names ("ATP World Tour 250", WTA "International" / "Premier" /
+    "Premier 5" / "125K Series"); those are mapped to today's labels so splits group them together.
+    """
     t = (tier or "").strip()
     if tour == "atp":
         m = re.match(r"Challenger\s*(\d+)?", t)
@@ -95,9 +99,10 @@ def level(tour, tier, rank_id):
             return "A", "GS"
         if rank_id == 3:
             return "A", "M1000"
-        if t in ("ATP 250", "ATP 500"):
-            return "A", t.replace(" ", "")
-        if rank_id in (2, 7) and t == "Finals":
+        m = re.match(r"ATP (?:World Tour )?(250|500)$", t)
+        if m:
+            return "A", f"ATP{m.group(1)}"
+        if rank_id in (2, 7) and t in ("Finals", "ATP World Tour Finals"):
             return "A", "Finals"
         return None
     m = re.match(r"WTA\s*(\d+)", t)
@@ -107,6 +112,14 @@ def level(tour, tier, rank_id):
         return "T", "GS"
     if t == "Championships":
         return "T", "Finals"
+    if t == "125K Series":
+        return "T", "WTA125"
+    if t == "International":
+        return "T", "WTA250"
+    if t == "Premier":
+        return "T", "WTA1000" if rank_id == 3 else "WTA500"
+    if t in ("Premier 5", "Premier Mandatory"):
+        return "T", "WTA1000"
     return None
 
 
