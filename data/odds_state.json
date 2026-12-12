@@ -1,13 +1,10 @@
 {
- "last_fixtures": "2026-12-11T21:15:44.214956+00:00",
+ "last_fixtures": "2026-12-12T00:42:24.378078+00:00",
  "last_link": {
-  "finished_unlinked": 16,
-  "fixtures": 667,
-  "linked": 620,
+  "finished_unlinked": 14,
+  "fixtures": 550,
+  "linked": 506,
   "unlinked_sample": [
-   "ATP Challenger Copenhagen, Denmark Men Singles: Rejchtman Vinciguerra, William v Friberg, Karl",
-   "ATP Challenger Monastir 3, Tunisia Men Singles: Coulibaly, Eliakim v Ajdukovic, Duje",
-   "Hamilton: Azuma Visaya v Nikolas Baker",
    "ATP Challenger Trnava 2, Slovakia Men Singles: Barsukov, Nikolai v Recek, Dominik",
    "Next Gen ATP Finals Men Singles: Kouame, Moise v Basile, Pierluigi",
    "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Kumstat, Jan",
@@ -19,7 +16,9 @@
    "Next Gen ATP Finals Men Singles: Landaluce, Martin v Blanch, Darwin",
    "Monastir 2: Cesar Bouchelaghem v Mohamed Nazim Makhlouf",
    "Next Gen ATP Finals Men Singles: Kumstat, Jan v Basile, Pierluigi",
-   "Next Gen ATP Finals Men Singles: Kouame, Moise v Sakamoto, Rei"
+   "Next Gen ATP Finals Men Singles: Kouame, Moise v Sakamoto, Rei",
+   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Cina, Federico",
+   "Next Gen ATP Finals Men Singles: Blanch, Darwin v Schwaerzler, Joel"
   ]
  },
  "quota": {}
