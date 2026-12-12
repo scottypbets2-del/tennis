@@ -319,6 +319,18 @@ def export(con, out=OUT):
     for r in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0 AND stat IN (%s)"
                          % ",".join("?" * len(NEED)), NEED):
         stats[(r[0], r[1])][r[2]] = r[3]
+    try:                                            # service / return games from point-by-point where the stats lack them
+        for mid, pid, won, played, side in con.execute(
+                """SELECT match_id, server_id, SUM(server_won), COUNT(*), 'Serve' FROM games
+                   WHERE tiebreak=0 AND server_won IS NOT NULL GROUP BY match_id, server_id
+                   UNION ALL
+                   SELECT match_id, returner_id, SUM(1 - server_won), COUNT(*), 'Return' FROM games
+                   WHERE tiebreak=0 AND server_won IS NOT NULL GROUP BY match_id, returner_id"""):
+            st = stats.get((mid, pid))
+            if st is not None and st.get(f"{side} Games Played") is None:
+                st[f"{side} Games Won"], st[f"{side} Games Played"] = won, played
+    except sqlite3.OperationalError:
+        pass
     players = {r["player_id"]: dict(r) for r in con.execute("SELECT * FROM players")}
     # missed break chances and what happened on his next service game
     bpf, hold = defaultdict(list), defaultdict(lambda: [0, 0])
