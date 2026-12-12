@@ -1,16 +1,14 @@
 {
  "weeks": [
-  "2026-01-19",
   "2026-01-12",
   "2026-01-05"
  ],
  "done": {
-  "2026-01-19": [
-   "M-ITF-CHI-2026-002",
-   "M-ITF-FRA-2026-005",
-   "M-ITF-IND-2026-002",
-   "M-ITF-TUN-2026-003",
-   "M-ITF-TUR-2026-003"
+  "2026-01-12": [
+   "M-ITF-IND-2026-001",
+   "M-ITF-TUN-2026-002",
+   "M-ITF-TUR-2026-002",
+   "M-ITF-USA-2026-003"
   ]
  },
  "finished": [
@@ -58,7 +56,8 @@
   "2026-02-16",
   "2026-02-09",
   "2026-02-02",
-  "2026-01-26"
+  "2026-01-26",
+  "2026-01-19"
  ],
  "note": "Past weeks to load, worked through in order (newest first). Edit to add or reorder."
 }
