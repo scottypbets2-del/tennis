@@ -1,9 +1,9 @@
 {
- "last_fixtures": "2026-12-13T18:23:28.556443+00:00",
+ "last_fixtures": "2026-12-13T21:24:30.203067+00:00",
  "last_link": {
-  "finished_unlinked": 19,
+  "finished_unlinked": 18,
   "fixtures": 382,
-  "linked": 346,
+  "linked": 347,
   "unlinked_sample": [
    "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Basile, Pierluigi",
    "Next Gen ATP Finals Men Singles: Kouame, Moise v Kumstat, Jan",
@@ -19,7 +19,7 @@
    "WTA 125K Limoges, France Women Singles: Kucmova, Aneta v Liu, Min",
    "WTA 125K Limoges, France Women Singles: Hodzic, Mina v Boulard, Liv",
    "WTA 125K Limoges, France Women Singles: Laboutkova, Aneta v Kazionova, Ekaterina",
-   "ATP Challenger Blumenau, Brazil Men Singles: Oliveira Da Silva, Davi v Bogo, Enrique"
+   "WTA 125K Limoges, France Women Singles: Martynov, Diana v Smith, Tina Nadine"
   ]
  },
  "quota": {}
