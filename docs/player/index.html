@@ -34,6 +34,16 @@ tour: players
 .tt .l{text-align:left}
 .tt tr:last-child td{border-bottom:0}
 .tt tr.tot td{font-weight:700;background:light-dark(#f8fafb,#132231)}
+.tt tr.grp td{font-weight:700;background:light-dark(#eef3f8,#16283a);border-top:2px solid var(--line)}
+.tt .ind{padding-left:34px;display:inline-block}
+.tt .ind2{padding-left:72px;display:inline-block}
+.tt tr.sub2 td{background:light-dark(#fafbfc,#0f1d2a)}
+.tg-b.sm{width:19px;height:19px;font-size:14px;margin-right:8px}
+.tg-b,.tg-sp{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:9px;vertical-align:middle}
+.tg-b{border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:700 16px/1 Barlow,sans-serif;cursor:pointer;padding:0}
+.tg-b:hover{background:var(--ball);color:var(--navy)}.tg-b:focus-visible{outline:2px solid var(--hard);outline-offset:1px}
+.tt tr.sep td{border-top:2px solid var(--line)}
+.tt tr.lfirst td{border-top:2px solid light-dark(#c9d3de,#2b3e52)}
 .tt a{text-decoration:none;font-weight:600}.tt a:hover{text-decoration:underline}
 .tt small{color:var(--mute);font-weight:400}
 .dim{color:var(--mute)}
@@ -203,25 +213,68 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
   const head = first => `<tr><th>${first}</th><th>W–L</th><th>Win%</th><th data-tip="Share of games won.">Games%</th><th data-tip="Tiebreaks won and lost.">TB</th>
     <th data-tip="Serve points won (average of matches with statistics).">SPW</th><th data-tip="Return points won (average of matches with statistics).">RPW</th>
     <th data-tip="Held the next service game after missing a break chance.">MBC-H</th><th data-tip="Broke in the opponent's next service game after saving break point(s).">SBP-B</th></tr>`;
-  const line = (label, ms, cls = '') => {
+  const line = (label, ms, cls = '', attrs = '') => {
     const o = agg(ms);
-    return `<tr class="${cls}"><td>${label}</td><td>${o.w}–${o.l}</td><td>${pct(o.w, o.w + o.l)}</td><td>${pct(o.gw, o.gw + o.gl)}</td><td>${o.tw}–${o.tl}</td>
+    return `<tr class="${cls}"${attrs}><td>${label}</td><td>${o.w}–${o.l}</td><td>${pct(o.w, o.w + o.l)}</td><td>${pct(o.gw, o.gw + o.gl)}</td><td>${o.tw}–${o.tl}</td>
       <td>${av(o.spw)}</td><td>${av(o.rpw)}</td><td>${fr(o.mbc)}</td><td>${fr(o.sbp)}</td></tr>`;
   };
   const today = new Date(), thisYear = today.getFullYear();
   const PERIODS = [[String(thisYear), m => m.year === thisYear], ['Last 52 weeks', m => (today - dt(m.date)) / 864e5 <= 364], ['Career', () => true]];
-  const LV = ['GS', 'GS / 1000 / Finals', '500 / 250', 'Challenger / WTA 125', 'ITF'];
+  // tour -> level groups, each split by category (only the ones this player has played are shown)
+  const W = P.tour === 'wta';
+  const GROUPS = W ? [
+    ['WTA Tour', [['GS', 'Grand Slams'], ['WTA1000', 'WTA 1000'], ['WTA500', 'WTA 500'], ['WTA250', 'WTA 250'], ['Finals', 'WTA Finals']]],
+    ['WTA 125', [['WTA125', 'WTA 125']]],
+    ['ITF', 'W']] : [
+    ['ATP Tour', [['GS', 'Grand Slams'], ['M1000', 'Masters 1000'], ['ATP500', 'ATP 500'], ['ATP250', 'ATP 250'], ['Finals', 'ATP Finals / Next Gen']]],
+    ['ATP Challenger Tour', 'CH'],
+    ['ITF', 'M']];
+  const openGroups = new Set();                       // level groups the visitor has expanded (+)
+  function levelRows(ms) {
+    let html = '';
+    for (const [g, subs] of GROUPS) {
+      let list = subs;
+      if (typeof subs === 'string') {                 // prize-money tiers, biggest first: CH175 … CH50, M25, M15 / W100 … W15
+        const cats = [...new Set(M.map(m => m.cat).filter(c => c && (subs === 'CH' ? /^CH/.test(c) : (/^[MW]\d+$/.test(c) && +c.slice(1) < 1000) || c === 'Futures')))];
+        const val = c => +(c.match(/\d+/) || [0])[0];
+        list = cats.sort((a, b) => val(b) - val(a)).map(c => [c,
+          c === 'CH' ? 'Challenger (tier not listed)' : c === 'Futures' ? 'Futures (before 2019)' :
+          subs === 'CH' ? 'Challenger ' + val(c) : c]);
+      }
+      const inG = m => list.some(([c]) => c === m.cat);
+      if (!M.some(inG)) continue;
+      const single = list.length === 1 && list[0][1] === g;        // one category named like its group: nothing to expand
+      const open = openGroups.has(g);
+      html += line(`<button type="button" class="tg-b" data-g="${esc(g)}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} ${esc(g)} levels">${open ? '−' : '+'}</button><b>${esc(g)}</b>`,
+        ms.filter(inG), 'grp');
+
+      const gs = SURFS.filter(sf => M.some(m => inG(m) && m.surf === sf));  // the group by surface, then by level
+      gs.forEach(sf => { html += line(`<span class="ind">${sfc(sf)}</span>`, ms.filter(m => inG(m) && m.surf === sf), 'sub', open ? '' : ' hidden'); });
+      if (!single) list.filter(([c]) => M.some(m => m.cat === c)).forEach(([c, label], i) => {
+        const key = g + '|' + c, lopen = openGroups.has(key);
+        const ls = SURFS.filter(sf => M.some(m => m.cat === c && m.surf === sf));     // this level by surface
+        html += line(`<span class="ind"><button type="button" class="tg-b sm" data-g="${esc(key)}" aria-expanded="${lopen}" aria-label="${lopen ? 'Hide' : 'Show'} ${esc(label)} by surface">${lopen ? '−' : '+'}</button>${esc(label)}</span>`,
+          ms.filter(m => m.cat === c), i ? 'sub' : 'sub lfirst', open ? '' : ' hidden');
+        ls.forEach(sf => { html += line(`<span class="ind2">${sfc(sf)}</span>`, ms.filter(m => m.cat === c && m.surf === sf), 'sub2', open && lopen ? '' : ' hidden'); });
+      });
+    }
+    return html;
+  }
   let period = M.some(m => m.year === thisYear) ? 0 : 2;
   function perf() {
     $('per').innerHTML = PERIODS.map((p, i) => `<button type="button" class="${i === period ? 'on' : ''}" data-p="${i}">${p[0]}</button>`).join('');
     const ms = M.filter(PERIODS[period][1]);
     $('bysurf').innerHTML = head('Surface') + line('All', ms, 'tot') +
       SURFS.filter(s => M.some(m => m.surf === s)).map(s => line(sfc(s), ms.filter(m => m.surf === s))).join('');
-    const lv = [...LV.filter(n => M.some(m => (n === 'GS' ? m.lk === 'GS' : m.lname === n && m.lk !== 'GS'))).map(n =>
-                  [n === 'GS' ? 'Grand Slams' : n === 'GS / 1000 / Finals' ? '1000 / Finals' : n, m => n === 'GS' ? m.lk === 'GS' : m.lname === n && m.lk !== 'GS']),
-                ['Main draw', m => m.draw !== 'Q'], ['Qualifying', m => m.draw === 'Q']].filter(([, f]) => M.some(f));
-    $('bylvl').innerHTML = head('Level') + lv.map(([n, f]) => line(esc(n), ms.filter(f))).join('');
+    $('bylvl').innerHTML = head('Level') + levelRows(ms) +
+      [['Main draw', m => m.draw !== 'Q'], ['Qualifying', m => m.draw === 'Q']].filter(([, f]) => M.some(f)).map(([n, f], i) => line(n, ms.filter(f), i ? '' : 'sep')).join('');
   }
+  $('bylvl').addEventListener('click', e => {
+    const b = e.target.closest('.tg-b');
+    if (!b) return;
+    openGroups.has(b.dataset.g) ? openGroups.delete(b.dataset.g) : openGroups.add(b.dataset.g);
+    perf();
+  });
   $('per').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { period = +b.dataset.p; perf(); } });
   perf();
   $('s-perf').hidden = false;
