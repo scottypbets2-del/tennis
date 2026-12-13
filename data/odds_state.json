@@ -1,16 +1,10 @@
 {
- "last_fixtures": "2026-12-12T23:08:28.223177+00:00",
+ "last_fixtures": "2026-12-13T02:19:20.200291+00:00",
  "last_link": {
-  "finished_unlinked": 17,
-  "fixtures": 556,
-  "linked": 513,
+  "finished_unlinked": 11,
+  "fixtures": 379,
+  "linked": 345,
   "unlinked_sample": [
-   "ATP Challenger Nonthaburi 3, Thailand Men Singles: Bouzige, Moerani v Milic, Ognjen",
-   "ATP Challenger Trnava 2, Slovakia Men Singles: Barsukov, Nikolai v Recek, Dominik",
-   "Next Gen ATP Finals Men Singles: Kouame, Moise v Basile, Pierluigi",
-   "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Kumstat, Jan",
-   "Next Gen ATP Finals Men Singles: Cina, Federico v Blanch, Darwin",
-   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Schwaerzler, Joel",
    "Next Gen ATP Finals Men Singles: Sakamoto, Rei v Basile, Pierluigi",
    "Next Gen ATP Finals Men Singles: Kouame, Moise v Kumstat, Jan",
    "Next Gen ATP Finals Men Singles: Cina, Federico v Schwaerzler, Joel",
@@ -19,7 +13,9 @@
    "Next Gen ATP Finals Men Singles: Kumstat, Jan v Basile, Pierluigi",
    "Next Gen ATP Finals Men Singles: Kouame, Moise v Sakamoto, Rei",
    "Next Gen ATP Finals Men Singles: Landaluce, Martin v Cina, Federico",
-   "Next Gen ATP Finals Men Singles: Blanch, Darwin v Schwaerzler, Joel"
+   "Next Gen ATP Finals Men Singles: Blanch, Darwin v Schwaerzler, Joel",
+   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Sakamoto, Rei",
+   "Next Gen ATP Finals Men Singles: Kumstat, Jan v Blanch, Darwin"
   ]
  },
  "quota": {}
