@@ -62,7 +62,8 @@ def compact(rows):
     return {"cols": cols, "rows": [[r.get(k) for k in cols] for r in flat], "tourns": tourns, "tcols": list(TOUR_FIELDS)}
 
 
-RESULTS_SHOWN = 150          # recent results listed on a player page (splits and head-to-heads use every match)
+RESULTS_SHOWN = None         # every finished match is listed (the page builds its tables from them)
+PAGE_STATS = ("spw", "rpw", "dr")   # per-match statistics the page shows
 
 
 def norm(name):
@@ -415,7 +416,7 @@ def export(con, out=OUT):
                     "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
                     "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
-                    "live": m["live_id"]}
+                    }
             if (m["match_id"], pid) in nxt:                # counted even if the draw hasn't caught up yet
                 for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
                             "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
@@ -447,7 +448,7 @@ def export(con, out=OUT):
             st = one.row("") if one.st_m else None
             results.append({**base, "res": "W" if won else "L",
                             "score": ((m["score"] if won else flip_score(m["score"])) or "") + (" RET" if m["result_note"] == "RET" else " W/O" if m["result_note"] in ("WO", "W/O") and not m["score"] else ""),
-                            "st": {k: st[k] for k in ("ace", "df", "first_in", "first_won", "second_won", "spw", "rpw", "dr", "bp_saved")} if st else None,
+                            "st": {k: st[k] for k in PAGE_STATS} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
                             "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1),
                             "tot": total_side(odds.get(m["match_id"]), m["score"], m["result_note"])})
@@ -476,16 +477,16 @@ def export(con, out=OUT):
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
             "results": compact(results[:RESULTS_SHOWN]),
             "results_total": len(results), "upcoming": upcoming,
-            "splits": table([splits[k].row(k) for k in order if k in splits]),
-            "bpf": bp_section(pid, bpf.get(pid, []), hold.get(pid), players),
-            "sbf": saved_section(sbf.get(pid, []), brk.get(pid), players),
-            "h2h": sorted(([o, players.get(o, {}).get("name"), players.get(o, {}).get("nationality"), w, l, last]
-                           for o, (w, l, last) in h2h.items()), key=lambda x: (-(x[3] + x[4]), x[1] or "")),
         }
         (out / f"{pid}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         allm = splits["All matches"] if "All matches" in splits else Acc()
         index.append([pid, p["name"], p["nationality"], allm.m, allm.w, ranking["rank"] if ranking else None, tour])
     index.sort(key=lambda x: (x[5] is None, x[5] or 0, -x[3], x[1]))
+    try:                                            # pages of players joined under one id (combine.merge_players) send visitors on
+        for old, new in con.execute("SELECT old, new FROM temp.merge_map"):
+            (out / f"{old}.json").write_text(json.dumps({"moved": new}), encoding="utf-8")
+    except sqlite3.OperationalError:
+        pass
     # ATP / WTA player id -> our player page, so the rankings pages can link to us
     for tour in ("atp", "wta"):
         rk = lookups[tour][0]

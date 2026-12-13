@@ -61,4 +61,40 @@ def build(live=ROOT / "data" / "tennis.db"):
         dst.commit()
         dst.execute("DETACH DATABASE h")
     print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
+    merge_players(dst)
     return dst
+
+
+SYNTH = ((700_000_000_000, 710_000_000_000, "M-"), (710_000_000_000, 720_000_000_000, "W-"))   # Tennis API men / women
+REFS = (("matches", ("p1_id", "p2_id", "winner_id")), ("match_stats", ("player_id",)),
+        ("games", ("server_id", "returner_id")), ("bp_followups", ("player_id", "opponent_id")),
+        ("bp_saved_followups", ("player_id", "opponent_id")))
+
+
+def merge_players(con):
+    """A player who appears under a Tennis API id (ATP / WTA / Challenger) and under an ITF id (ITF events)
+    becomes one player: the API id is replaced by the ITF id wherever it is used. Matched on name and
+    country, only when exactly one ITF player of the same sex has that name and country."""
+    from .players import norm
+    itf = {}
+    for lo, hi, pre in SYNTH:
+        for pid, name, nat in con.execute(
+                f"""SELECT player_id, name, nationality FROM players WHERE player_id < 700000000000 AND player_id IN
+                    (SELECT p1_id FROM matches WHERE tournament_key LIKE '{pre}%' UNION
+                     SELECT p2_id FROM matches WHERE tournament_key LIKE '{pre}%')"""):
+            itf.setdefault((pre, norm(name), (nat or "").upper()), []).append(pid)
+    pairs = []
+    for lo, hi, pre in SYNTH:
+        for pid, name, nat in con.execute("SELECT player_id, name, nationality FROM players WHERE player_id >= ? AND player_id < ?", (lo, hi)):
+            hit = itf.get((pre, norm(name), (nat or "").upper()), [])
+            if len(hit) == 1:
+                pairs.append((hit[0], pid))
+    con.execute("CREATE TEMP TABLE merge_map (old INTEGER PRIMARY KEY, new INTEGER)")
+    con.executemany("INSERT INTO merge_map (new, old) VALUES (?, ?)", pairs)
+    for table, columns in REFS:
+        for c in columns:
+            con.execute(f"UPDATE OR IGNORE {table} SET {c} = (SELECT new FROM merge_map WHERE old = {c}) "
+                        f"WHERE {c} IN (SELECT old FROM merge_map)")
+    con.execute("DELETE FROM players WHERE player_id IN (SELECT old FROM merge_map)")
+    con.commit()
+    print(f"combined: {len(pairs)} players joined across their ITF and Tennis API ids", flush=True)
