@@ -65,6 +65,22 @@ tour: players
 .ou{display:inline-block;min-width:18px;text-align:center;border-radius:4px;font-weight:700;font-size:11px;padding:1px 4px;color:#fff}.ou-O{background:#1f8a4c}.ou-U{background:#b3261e}.ou-P{background:#6b7585}
 .flt{font:400 14px Barlow,sans-serif;color:var(--mute)}.flt button{border:0;background:none;color:var(--hard);cursor:pointer;font:inherit;padding:0}
 .no-odds .c-odds,.no-st .c-st{display:none}
+#ml tr.mr{cursor:pointer}#ml tr.mr:hover td{background:light-dark(#f7f9fb,#122030)}#ml tr.mr.open td{background:light-dark(#eef3f8,#16283a);border-bottom:0}
+.rk{display:inline-block;min-width:34px;padding:1px 5px;margin-right:4px;border-radius:5px;font-size:12px;font-weight:700;text-align:center;background:light-dark(#e6ebf1,#1c3045);color:light-dark(#33465a,#c9d6e3)}
+.rk.me{background:var(--navy);color:#fff}
+.rk+.rk{margin-right:9px}
+#ml tr.mx>td{text-align:left;white-space:normal;background:light-dark(#f8fafc,#0f1d2a);padding:10px 14px 16px 44px}
+.mxb{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start}
+#ml .stt{border-collapse:collapse;font-size:14px;width:auto;min-width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px}
+#ml .stt th{font:700 13px Barlow,sans-serif;padding:7px 14px;color:var(--ink);text-align:center;background:none}
+#ml .stt td{padding:4px 14px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:none}
+#ml .stt tr:last-child td{border-bottom:0}
+#ml .stt td:nth-child(2){color:var(--mute);font-size:13px}
+#ml .stt td.hi{font-weight:700;color:var(--hard)}
+.mxk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mxk li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:150px}
+.mxk span{display:block;font-size:12px;color:var(--mute)}.mxk b{font:700 20px "Barlow Condensed",sans-serif}
+.mxk .mxl{border:0;background:none;padding:2px 0}
 .err{max-width:640px}
 </style>
 
@@ -307,12 +323,8 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     const ms = M.filter(m => (fy === null || m.year === fy) && (!fs || m.surf === fs));
     const tbl = $('ml');
     tbl.classList.toggle('no-odds', !ms.some(m => m.ml || m.tot));
-    tbl.classList.toggle('no-st', !ms.some(m => m.st.spw != null || m.mbc || m.sbp));
-    let html = `<tr><th>Date</th><th class="l">Rd</th><th class="l"></th><th class="l">Opponent</th><th class="l">Score</th>
-      <th data-tip="This player's ranking on the match date.">Rk</th><th data-tip="The opponent's ranking on the match date.">vRk</th>
-      <th class="c-st" data-tip="Serve points won.">SPW</th><th class="c-st" data-tip="Return points won.">RPW</th><th class="c-st" data-tip="Dominance ratio: return points won % divided by serve points lost %.">DR</th>
-      <th class="c-st" data-tip="Held the next service game after missing a break chance (held / chances followed).">MBC-H</th>
-      <th class="c-st" data-tip="Broke in the opponent's next service game after saving break point(s).">SBP-B</th>
+    let html = `<tr><th class="l" aria-label="Show statistics"></th><th class="l">Date</th><th class="l">Rd</th><th class="l"></th>
+      <th class="l" data-tip="His ranking and his opponent's ranking on the match date, then the opponent.">Rk · vRk · Opponent</th><th class="l">Score</th>
       <th class="c-odds" data-tip="Pinnacle moneyline for this player: opening → closing (American odds).">ML O→C</th>
       <th class="c-odds" data-tip="Pinnacle closing total games and whether the match went over (O) or under (U).">Total</th></tr>`;
     let last = null;
@@ -320,22 +332,89 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
       if (m.tid !== last) {
         last = m.tid;
         const tm = ms.filter(x => x.tid === m.tid), end = tm[0].date, start = tm[tm.length - 1].date;
-        html += `<tr class="tg" id="m-${esc(m.tid)}"><td colspan="14"><span class="lv lv-${m.lk}">${esc(m.cat || '')}</span><span class="tn">${tlink(m.tid, strip(m.t))}</span> ${sfc(m.surf)}
+        html += `<tr class="tg" id="m-${esc(m.tid)}"><td colspan="8"><span class="lv lv-${m.lk}">${esc(m.cat || '')}</span><span class="tn">${tlink(m.tid, strip(m.t))}</span> ${sfc(m.surf)}
           <span class="dim">${shortDay(start)}${start !== end ? ' – ' + shortDay(end) : ''}, ${m.year}</span></td></tr>`;
       }
-      const pr = p => p && p[1] ? `${p[0]}/${p[1]}` : dash;
-      const t = m.tot;
-      html += `<tr><td>${shortDay(m.date)}</td><td class="l" title="${esc(m.rd)}">${esc(m.draw === 'Q' && !/^Qualifying/.test(m.rd) ? 'Q ' : '')}${esc(shortRd(m.rd))}</td>
+      const t = m.tot, open = openMatches.has(String(m.mid));
+      html += `<tr class="mr${open ? ' open' : ''}" data-mid="${esc(m.mid)}">
+        <td class="l"><button type="button" class="tg-b sm" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} match statistics">${open ? '−' : '+'}</button></td>
+        <td class="l">${shortDay(m.date)}</td><td class="l" title="${esc(m.rd)}">${esc(m.draw === 'Q' && !/^Qualifying/.test(m.rd) ? 'Q ' : '')}${esc(shortRd(m.rd))}</td>
         <td class="l"><span class="res ${m.res}">${m.res}</span></td>
-        <td class="l">${plink(m.opp, m.opp_name)} <small>${esc(m.opp_nat)}</small></td><td class="l">${esc(m.score)}</td>
-        <td>${esc(m.rank ?? '–')}</td><td>${esc(m.opp_rank ?? '–')}</td>
-        <td class="c-st">${m.st.spw != null ? m.st.spw.toFixed(0) + '%' : dash}</td><td class="c-st">${m.st.rpw != null ? m.st.rpw.toFixed(0) + '%' : dash}</td>
-        <td class="c-st">${m.st.dr != null ? m.st.dr.toFixed(2) : dash}</td><td class="c-st">${pr(m.mbc)}</td><td class="c-st">${pr(m.sbp)}</td>
+        <td class="l"><span class="rk me" title="His ranking">${esc(m.rank ?? '–')}</span><span class="rk" title="Opponent's ranking">${esc(m.opp_rank ?? '–')}</span>${plink(m.opp, m.opp_name)} <small>${esc(m.opp_nat)}</small></td>
+        <td class="l">${esc(m.score)}</td>
         <td class="c-odds">${m.ml ? `${amer(m.ml[0])} <span class="dim">→</span> ${amer(m.ml[1])}` : dash}</td>
-        <td class="c-odds">${t ? `${esc(t[0])}${t[2] ? ` <span class="ou ou-${esc(t[2])}">${esc(t[2])}</span>` : ''}` : dash}</td></tr>`;
+        <td class="c-odds">${t ? `${esc(t[0])}${t[2] ? ` <span class="ou ou-${esc(t[2])}">${esc(t[2])}</span>` : ''}` : dash}</td></tr>
+        <tr class="mx" data-for="${esc(m.mid)}"${open ? '' : ' hidden'}><td colspan="8"><div class="mxb">${open ? panel(m) : ''}</div></td></tr>`;
     }
     tbl.innerHTML = html;
+    for (const mid of openMatches) fill(mid);
   }
+  /* match statistics: loaded from that week's draw file the first time a match is opened */
+  const openMatches = new Set(), WEEKS = {};
+  const FOLDER = {m: 'weeks', w: 'weeks-women', c: 'weeks-challenger', a: 'weeks-atp', t: 'weeks-wta'};
+  const byMid = new Map(M.map(m => [String(m.mid), m]));
+  const week = m => {
+    const u = `${window.SITE}${FOLDER[(m.tid || 'm')[0]] || 'weeks'}/${m.wk}.json`;
+    return WEEKS[u] = WEEKS[u] || fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); });
+  };
+  function panel(m) { return '<p class="dim" style="margin:6px 0">Loading statistics…</p>'; }
+  function statTable(S, mine, opp, nameA, nameB) {
+    const g = (k, i) => S[k] ? S[k][i] : null;
+    const pc = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+    const firstIn = i => g('Serve Points Played', i) != null && g('First Serve Percentage', i) != null ? Math.round(g('Serve Points Played', i) * g('First Serve Percentage', i) / 100) : null;
+    const rows = [];
+    const add = (label, f, low) => { const v = [mine, opp].map(f); if (v.some(x => x && x.t != null)) rows.push([label, v, low]); };
+    const num = k => i => g(k, i) == null ? null : {t: String(Math.round(g(k, i))), n: g(k, i)};
+    add('Aces', num('Aces'));
+    add('Double faults', num('Double Faults'), true);
+    add('1st serve in', i => g('First Serve Percentage', i) == null ? null : {t: Math.round(g('First Serve Percentage', i)) + '%', n: g('First Serve Percentage', i)});
+    add('1st serve points won', i => { const w = g('First Serve Points Won', i), n = firstIn(i); return w == null || !n ? null : {t: `${w}/${n} (${pc(w, n)})`, n: w / n}; });
+    add('2nd serve points won', i => { const w = g('Second Serve Points Won', i), sp = g('Serve Points Played', i), n = firstIn(i); return w == null || sp == null || n == null || sp - n <= 0 ? null : {t: `${w}/${sp - n} (${pc(w, sp - n)})`, n: w / (sp - n)}; });
+    add('Serve points won', i => { const a = g('First Serve Points Won', i), b = g('Second Serve Points Won', i), n = g('Serve Points Played', i); return a == null || b == null || !n ? null : {t: `${a + b}/${n} (${pc(a + b, n)})`, n: (a + b) / n}; });
+    add('Return points won', i => { const a = g('First Serve Return Points Won', i), b = g('Second Serve Return Points Won', i), n = g('Return Points Played', i); return a == null || b == null || !n ? null : {t: `${a + b}/${n} (${pc(a + b, n)})`, n: (a + b) / n}; });
+    add('Break points won', i => { const w = g('Break Points Conversions', i), n = g('Break Point Opportunities', i); return w == null || n == null ? null : {t: `${w}/${n}`, n: n ? w / n : 0}; });
+    add('Service games won', i => { const w = g('Serve Games Won', i), n = g('Serve Games Played', i); return w == null || !n ? null : {t: `${w}/${n} (${pc(w, n)})`, n: w / n}; });
+    add('Return games won', i => { const w = g('Return Games Won', i), n = g('Return Games Played', i); return w == null || !n ? null : {t: `${w}/${n} (${pc(w, n)})`, n: w / n}; });
+    add('Winners', num('total Winners'));
+    add('Total points won', num('Points Won'));
+    if (!rows.length) return '';
+    return `<table class="stt"><thead><tr><th>${esc(nameA)}</th><th></th><th>${esc(nameB)}</th></tr></thead><tbody>` + rows.map(([label, [a, b], low]) => {
+      const hi = a && b && a.n !== b.n ? ((low ? a.n < b.n : a.n > b.n) ? 0 : 1) : -1;
+      return `<tr><td class="${hi === 0 ? 'hi' : ''}">${esc(a ? a.t : '–')}</td><td>${esc(label)}</td><td class="${hi === 1 ? 'hi' : ''}">${esc(b ? b.t : '–')}</td></tr>`;
+    }).join('') + '</tbody></table>';
+  }
+  function fill(mid) {
+    const m = byMid.get(String(mid)), box = document.querySelector(`#ml tr[data-for="${CSS.escape(String(mid))}"] .mxb`);
+    if (!m || !box) return;
+    const pr = p => p && p[1] ? `${p[0]}/${p[1]} <small>(${Math.round(100 * p[0] / p[1])}%)</small>` : dash;
+    const extra = `<ul class="mxk">
+      <li><span data-tip="Held his next service game after missing a break chance.">MBC-H</span><b>${pr(m.mbc)}</b></li>
+      <li><span data-tip="Broke in the opponent's next service game after saving break point(s).">SBP-B</span><b>${pr(m.sbp)}</b></li>
+      <li class="mxl"><a href="${esc(window.SITE)}${tab(m.tid)}/#${encodeURIComponent(m.tid)}">Open the draw →</a></li></ul>`;
+    const draw = '';
+    if (!m.wk) { box.innerHTML = `<p class="dim">No statistics were recorded for this match.</p>${extra}${draw}`; return; }
+    week(m).then(D => {
+      let S = null, mine = 0;
+      const a = D.stats && D.stats[m.mid];
+      if (a) {
+        S = {}; D.stat_cols.forEach((k, i) => { if (a[2 * i] != null || a[2 * i + 1] != null) S[k] = [a[2 * i], a[2 * i + 1]]; });
+        for (const t of D.tours) for (const d of Object.values(t.draws)) for (const r of d.m) if (r[13] === m.mid) mine = r[4] === P.id ? 0 : 1;
+      }
+      const tbl = S ? statTable(S, mine, 1 - mine, P.name, m.opp_name || 'Opponent') : '';
+      box.innerHTML = (tbl || `<p class="dim">No detailed statistics were recorded for this match.</p>`) + extra + draw;
+    }).catch(() => { box.innerHTML = `<p class="dim">Statistics couldn't be loaded. Try again in a moment.</p>${extra}${draw}`; });
+  }
+  $('ml').addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const r = e.target.closest('tr.mr');
+    if (!r) return;
+    const mid = r.dataset.mid, x = r.nextElementSibling, b = r.querySelector('.tg-b');
+    const open = !openMatches.has(mid);
+    open ? openMatches.add(mid) : openMatches.delete(mid);
+    r.classList.toggle('open', open); x.hidden = !open;
+    b.textContent = open ? '−' : '+'; b.setAttribute('aria-expanded', open);
+    if (open) { x.querySelector('.mxb').innerHTML = panel(); fill(mid); }
+  });
   $('yrs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fy = b.dataset.y ? +b.dataset.y : null; fs = null; list(); } });
   $('flt').addEventListener('click', e => { if (e.target.id === 'clr') { fs = null; list(); } });
   $('hist').addEventListener('click', e => {

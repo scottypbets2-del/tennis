@@ -12,7 +12,7 @@ import re
 import sqlite3
 import unicodedata
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +37,7 @@ def table(rows):
     return {"cols": cols, "rows": [[r.get(k) for k in cols] for r in rows]}
 
 
-TOUR_FIELDS = ("t", "cat", "surf")
+TOUR_FIELDS = ("t", "cat", "surf", "wk")   # "wk": the week file (docs/weeks*/<wk>.json) holding the draw and match stats
 
 
 def compact(rows):
@@ -63,7 +63,12 @@ def compact(rows):
 
 
 RESULTS_SHOWN = None         # every finished match is listed (the page builds its tables from them)
-PAGE_STATS = ("spw", "rpw", "dr")   # per-match statistics the page shows
+PAGE_STATS = ("spw", "rpw")   # per-match numbers the Performance tables use (full stats load from the week file)
+
+
+def week_of(day_iso):
+    d = date.fromisoformat(day_iso[:10])
+    return (d - timedelta(days=d.weekday())).isoformat()
 
 
 def norm(name):
@@ -416,7 +421,7 @@ def export(con, out=OUT):
                     "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
                     "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
-                    }
+                    "wk": week_of(m["start_date"]) if m["start_date"] else None, "mid": m["match_id"]}
             if (m["match_id"], pid) in nxt:                # counted even if the draw hasn't caught up yet
                 for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
                             "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
