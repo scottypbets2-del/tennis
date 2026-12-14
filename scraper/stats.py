@@ -2,7 +2,7 @@
 
 The ITF service refuses requests from cloud servers, so the stats are collected on a
 home PC by the private "tennis-stats" repository (collect.ps1, a self-hosted runner),
-which saves them to data/live_stats.json in this repository. This module reads that
+which saves them as live_stats.json in the "data" release (fetched to data/live_stats.json). This module reads that
 file and loads it into the database: match_links (our match <-> the ITF match page)
 and match_stats (whole-match figures per player).
 """

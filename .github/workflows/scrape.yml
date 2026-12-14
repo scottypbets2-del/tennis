@@ -55,7 +55,7 @@ jobs:
 
       - name: Get the database
         run: |
-          scripts/data.sh get data/tennis.db
+          scripts/data.sh get data/tennis.db data/live_stats.json
           scripts/data.sh get-history
 
       - name: Update
