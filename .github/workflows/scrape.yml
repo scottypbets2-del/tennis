@@ -54,7 +54,9 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Get the database
-        run: scripts/data.sh get data/tennis.db
+        run: |
+          scripts/data.sh get data/tennis.db
+          scripts/data.sh get-history
 
       - name: Update
         env:

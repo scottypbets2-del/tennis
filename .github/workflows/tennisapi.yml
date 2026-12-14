@@ -17,6 +17,9 @@ concurrency:
   group: tennisapi-${{ inputs.rankings != '' && 'rankings' || 'draws' }}
   cancel-in-progress: false
 
+env:
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   load:
     runs-on: ubuntu-latest
@@ -28,7 +31,9 @@ jobs:
       - name: Get the live database (to match players to their ITF ids)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/data.sh get data/tennis.db
+        run: |
+          scripts/data.sh get data/tennis.db
+          scripts/data.sh get-history
       - name: Load draws
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
@@ -42,7 +47,7 @@ jobs:
         run: |
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/api-*.db data/history/rankings-*.db data/history/pbp-*.db data/history/odds-*.db 2>/dev/null || true
+          scripts/data.sh save data/history/api-*.db data/history/rankings-*.db data/history/pbp-*.db data/history/odds-*.db
           git diff --cached --quiet && exit 0
           git commit -q -m "Tennis API draws $(date -u +%Y-%m-%d\ %H:%M) UTC"
           for i in 1 2 3 4 5; do
