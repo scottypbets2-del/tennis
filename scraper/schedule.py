@@ -42,6 +42,68 @@ def fetch(api, days):
     return out
 
 
+def _price(market, outcome):
+    p = (((market.get("outcomes") or {}).get(str(outcome)) or {}).get("players") or {}).get("0") or {}
+    return p.get("price") if p.get("active") else None
+
+
+def pinnacle_now(con, today):
+    """Pinnacle's current moneyline and main total-games line for upcoming matches (OddsPapi), keyed by our
+    match id: {"ml": [p1, p2], "tot": [line, over, under]} in the match's p1/p2 order. {} without a key."""
+    key = os.environ.get("ODDSPAPI_KEY", "").strip()
+    if not key:
+        return {}
+    from .odds import MARKETS, Api as OddsApi, link_fixtures, wanted
+    api = OddsApi(key)
+    fx = api.get("fixtures", sportId=12, **{"from": today.isoformat(), "to": (today + timedelta(days=2)).isoformat()}) or []
+    up = [f for f in fx if f.get("statusId") == 0 and wanted(f)]
+    if not up:
+        return {}
+    link_fixtures(con, up, {})                     # our match for each fixture (in this temporary database only)
+    fids = {f["fixtureId"] for f in up}
+    ours = {fid: (mid, sw) for mid, fid, sw in con.execute("SELECT match_id, fixture_id, swapped FROM match_odds WHERE fixture_id IS NOT NULL")
+            if fid in fids}
+    try:
+        mk = json.loads(MARKETS.read_text())
+    except (OSError, ValueError):
+        mk = {}
+    totals = {mid: float(i["handicap"]) for mid, i in mk.items() if i.get("marketType") == "totals-games"
+              and i.get("period") == "result" and "Participant" not in (i.get("marketName") or "") and i.get("handicap") is not None}
+    out = {}
+    tids = sorted({f["tournamentId"] for f in up if f["fixtureId"] in ours})
+    for i in range(0, len(tids), 10):
+        rows = api.get("odds-by-tournaments", gap=1.0, bookmaker="pinnacle", tournamentIds=",".join(map(str, tids[i:i + 10]))) or []
+        for f in rows if isinstance(rows, list) else []:
+            hit = ours.get(f.get("fixtureId"))
+            markets = (((f.get("bookmakerOdds") or {}).get("pinnacle") or {}).get("markets")) or {}
+            if not hit or not markets:
+                continue
+            mid, swapped = hit
+            o = {}
+            m = markets.get("121")
+            if m:
+                a, b = _price(m, 121), _price(m, 122)
+                if a and b:
+                    o["ml"] = [b, a] if swapped else [a, b]
+            best = None
+            for market_id, line in totals.items():
+                m = markets.get(market_id)
+                if not m:
+                    continue
+                outs = [str(x["outcomeId"]) for x in mk[market_id].get("outcomes", [])][:2]
+                if len(outs) < 2:
+                    continue
+                ov, un = _price(m, outs[0]), _price(m, outs[1])
+                if ov and un and (best is None or abs(ov - un) < best[0]):
+                    best = (abs(ov - un), line, ov, un)
+            if best:
+                o["tot"] = list(best[1:])
+            if o:
+                out[mid] = o
+    print(f"schedule: current Pinnacle prices for {len(out)} upcoming matches", flush=True)
+    return out
+
+
 def active(con, today):
     """Tournaments under way (or starting within two days), with how far each has got."""
     lo, hi = (today - timedelta(days=1)).isoformat(), (today + timedelta(days=2)).isoformat()   # yesterday's finals too
@@ -73,8 +135,9 @@ def active(con, today):
     return out
 
 
-def build(con, fx, today):
-    """con: the combined database (scraper.combine.build), fx: fetch()'s result."""
+def build(con, fx, today, prices=None):
+    """con: the combined database (scraper.combine.build), fx: fetch()'s result, prices: pinnacle_now()'s."""
+    prices = prices or {}
     try:
         moved = dict(con.execute("SELECT old, new FROM temp.merge_map"))
     except sqlite3.OperationalError:
@@ -149,6 +212,13 @@ def build(con, fx, today):
                    "rd": m[1] if m else None, "q": bool(m and m[2] == "Q")}
             if m:
                 row.update(mid=m[0], winner=m[5], score=m[6], status=m[7], note=m[8])
+                pr = prices.get(m[0])
+                if pr:                                 # prices are in our match's p1/p2 order; the row may be the other way
+                    turn = a["id"] != m[3]
+                    if pr.get("ml"):
+                        row["ml"] = pr["ml"][::-1] if turn else pr["ml"]
+                    if pr.get("tot"):
+                        row["tot"] = pr["tot"]
             sched.append(row)
     seen, uniq = set(), []                             # a match can be listed on two days (moved)
     for r in sorted(sched, key=lambda r: r["time"] or ""):
@@ -171,7 +241,12 @@ def write(con):
     today = datetime.now(timezone.utc).date()
     days = [(today + timedelta(days=n)).isoformat() for n in (-1, 0, 1, 2)]
     fx = fetch(Api(key), days) if key else {"fixtures": {}, "calendar": {}}
-    doc = build(con, fx, today)
+    try:
+        prices = pinnacle_now(con, today)
+    except Exception as e:                            # prices are a bonus; never lose the schedule over them
+        print(f"schedule: no current prices ({e})", flush=True)
+        prices = {}
+    doc = build(con, fx, today, prices)
     OUT.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False))
     print(f"schedule: {len(doc['tournaments'])} tournaments, {len(doc['matches'])} scheduled matches -> {OUT}", flush=True)
 
