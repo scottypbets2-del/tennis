@@ -166,6 +166,19 @@ def summarize(markets, mk, start):
     return out
 
 
+def p1_now(con, match_id):
+    """Player 1 of a match as our draw has it now (live database, then this and last season's Tennis API files)."""
+    r = con.execute("SELECT p1_id FROM matches WHERE match_id=?", (match_id,)).fetchone()
+    if r:
+        return r[0]
+    for f in recent_api_dbs():
+        with sqlite3.connect(f"file:{f}?mode=ro", uri=True) as c:
+            r = c.execute("SELECT p1_id FROM matches WHERE match_id=?", (match_id,)).fetchone()
+        if r:
+            return r[0]
+    return None
+
+
 def flip(o):
     """Turn a summary around so that 'side 1' is the other player (moneyline and handicap)."""
     o = json.loads(json.dumps(o))
@@ -238,6 +251,8 @@ def run(con, key=None):
         summary = summarize(pin, mk, start) if pin else {}
         if swapped:
             summary = flip(summary)
+        if summary:
+            summary["p1"] = p1_now(con, match_id)      # whose price is "side 1"; draws can reorder players later
         con.execute("UPDATE match_odds SET tries=tries+1, fetched_at=?, odds=? WHERE match_id=?",
                     (now.isoformat(), json.dumps(summary, separators=(",", ":")) if summary or (h is not None and not pin and _final_try(con, match_id)) else None,
                      match_id))

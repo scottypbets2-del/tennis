@@ -30,15 +30,15 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS ms_odds (
   match_id INTEGER, book TEXT, k1 REAL, k2 REAL,
   total REAL, total_unit TEXT, k_over REAL, k_under REAL,
-  hcp1 REAL, hcp_unit TEXT, k_hcp1 REAL, k_hcp2 REAL,
+  hcp1 REAL, hcp_unit TEXT, k_hcp1 REAL, k_hcp2 REAL, p1_id INTEGER,
   PRIMARY KEY (match_id, book)
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS ms_odds_loaded (match_id INTEGER PRIMARY KEY, ok INTEGER, tries INTEGER) WITHOUT ROWID;
 """
 
 
-def rows_for(match_id, reply, p1_api):
-    """Reply -> ms_odds rows in our player order. p1_api: the Tennis API id of our p1."""
+def rows_for(match_id, reply, p1_api, p1_id=None):
+    """Reply -> ms_odds rows in our player order. p1_api: the Tennis API id of our p1 (p1_id: our id for it)."""
     out = []
     for o in (reply or {}).get("odds") or [] if isinstance(reply, dict) else []:
         book = o.get("bookmaker")
@@ -48,7 +48,7 @@ def rows_for(match_id, reply, p1_api):
         k1, k2 = (o["k2"], o["k1"]) if flip else (o["k1"], o["k2"])
         f1, kf1, kf2 = (o.get("f2"), o.get("kf2"), o.get("kf1")) if flip else (o.get("f1"), o.get("kf1"), o.get("kf2"))
         out.append((match_id, book, k1, k2, o.get("total"), o.get("totalUnit"), o.get("ktb"), o.get("ktm"),
-                    f1, o.get("handicapUnit"), kf1, kf2))
+                    f1, o.get("handicapUnit"), kf1, kf2, p1_id))
     return out
 
 
@@ -58,6 +58,8 @@ def season(api, year, deadline, since=None):
         return
     con = sqlite3.connect(HIST / f"odds-{year}.db")
     con.executescript(SCHEMA)
+    if "p1_id" not in [c[1] for c in con.execute("PRAGMA table_info(ms_odds)")]:
+        con.execute("ALTER TABLE ms_odds ADD COLUMN p1_id INTEGER")   # files made before it was added
     con.execute("ATTACH DATABASE ? AS a", (str(src),))
     api_of = {}                                       # our player id -> Tennis API id
     for api_id, tour, pid in con.execute("SELECT api_id, tour, player_id FROM a.api_players"):
@@ -77,7 +79,7 @@ def season(api, year, deadline, since=None):
         mid, live, p1 = item
         _, tour, key = live.split(":", 2)
         p1_api = api_of.get((tour, p1)) or (p1 - API_PLAYER[tour] if p1 >= API_PLAYER[tour] else None)
-        return mid, p1_api, api.get(f"/tennis/v2/matches/{key}/odds")
+        return mid, p1, p1_api, api.get(f"/tennis/v2/matches/{key}/odds")
 
     done = found = 0
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -85,9 +87,9 @@ def season(api, year, deadline, since=None):
             if time.time() > deadline:
                 print(f"{year}: time is up", flush=True)
                 break
-            for mid, p1_api, reply in pool.map(fetch, todo[i:i + 600]):
-                rows = rows_for(mid, reply, p1_api)
-                con.executemany("INSERT OR REPLACE INTO ms_odds VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+            for mid, p1, p1_api, reply in pool.map(fetch, todo[i:i + 600]):
+                rows = rows_for(mid, reply, p1_api, p1)
+                con.executemany("INSERT OR REPLACE INTO ms_odds VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
                 con.execute("""INSERT INTO ms_odds_loaded VALUES (?,?,1) ON CONFLICT(match_id)
                                DO UPDATE SET ok=excluded.ok, tries=tries+1""", (mid, 1 if rows else 0))
                 found += any(r[1] == "Pinnacle" for r in rows)

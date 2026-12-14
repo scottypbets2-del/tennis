@@ -67,34 +67,65 @@ def build(live=ROOT / "data" / "tennis.db"):
 
 
 def fill_closing_odds(con, files):
-    """Matches without OddsPapi lines get the Tennis API's closing prices (scraper/msodds.py):
-    Pinnacle's moneyline and Marathonbet's total games, in the same JSON shape (no opening price)."""
+    """Closing prices from the Tennis API (scraper/msodds.py) for matches OddsPapi has nothing for: Pinnacle's
+    moneyline and Marathonbet's total games, in the same JSON shape (no opening price). Also turns every price
+    to the match's current player order: Tennis API draws can swap the two players once a match is over."""
     import json
+    from .odds import flip
     con.execute("""CREATE TABLE IF NOT EXISTS match_odds (match_id INTEGER PRIMARY KEY, fixture_id TEXT, start_time TEXT,
                    swapped INTEGER, fx_status INTEGER, odds TEXT, tries INTEGER DEFAULT 0, fetched_at TEXT)""")
-    n = 0
+    p1 = dict(con.execute("SELECT match_id, p1_id FROM matches"))
+    try:                                              # ids stored before merge_players joined them
+        moved = dict(con.execute("SELECT old, new FROM temp.merge_map"))
+    except sqlite3.OperationalError:
+        moved = {}
+    ms = {}                                           # match id -> {"ml": [k1, k2] (current order), "tot": [...]}
     for f in files:
         if not f.name.startswith("odds-"):
             continue
         con.execute("ATTACH DATABASE ? AS o", (str(f),))
-        try:
-            got = {}
-            for mid, book, k1, k2, total, unit, kov, kun in con.execute(
-                    "SELECT match_id, book, k1, k2, total, total_unit, k_over, k_under FROM o.ms_odds"):
-                d = got.setdefault(mid, {"src": "ms"})
-                if book == "Pinnacle":
-                    d["ml"] = {"o": None, "c": [k1, k2]}
-                elif book == "Marathonbet" and total is not None and (unit or "games") == "games":
-                    d["tot"] = {"o": None, "c": [total, kov, kun], "book": "Marathonbet"}
-            rows = [(mid, json.dumps(d, separators=(",", ":"))) for mid, d in got.items() if "ml" in d or "tot" in d]
-            before = con.total_changes
-            con.executemany("INSERT OR IGNORE INTO match_odds (match_id, odds) VALUES (?, ?)", rows)
-            n += con.total_changes - before
-        finally:
-            con.commit()
-            con.execute("DETACH DATABASE o")
+        cols = [c[1] for c in con.execute("PRAGMA o.table_info(ms_odds)")]
+        pcol = "p1_id" if "p1_id" in cols else "NULL"
+        for mid, book, k1, k2, total, unit, kov, kun, was in con.execute(
+                f"SELECT match_id, book, k1, k2, total, total_unit, k_over, k_under, {pcol} FROM o.ms_odds"):
+            d = ms.setdefault(mid, {})
+            if was is not None and mid in p1 and moved.get(was, was) != p1[mid]:
+                k1, k2 = k2, k1
+            if book == "Pinnacle":
+                d["ml"] = [k1, k2]
+            elif book == "Marathonbet" and total is not None and (unit or "games") == "games":
+                d["tot"] = [total, kov, kun]
+        con.commit()
+        con.execute("DETACH DATABASE o")
+    fixed = 0
+    for mid, raw in con.execute("SELECT match_id, odds FROM match_odds WHERE odds IS NOT NULL AND odds != '{}'").fetchall():
+        d = json.loads(raw)
+        cur = p1.get(mid)
+        turn = False
+        if d.get("p1") is not None and cur is not None:
+            turn = moved.get(d["p1"], d["p1"]) != cur
+        elif (d.get("ml") or {}).get("c") and (ms.get(mid) or {}).get("ml"):
+            c, k = d["ml"]["c"], ms[mid]["ml"]          # older rows without "p1": side with the later Tennis API price
+            turn = abs(c[0] - k[1]) + abs(c[1] - k[0]) < abs(c[0] - k[0]) + abs(c[1] - k[1])
+        if turn:
+            d = flip(d)
+            d["p1"] = cur
+            con.execute("UPDATE match_odds SET odds=? WHERE match_id=?", (json.dumps(d, separators=(",", ":")), mid))
+            fixed += 1
+    rows = []
+    for mid, d in ms.items():
+        o = {"src": "ms"}
+        if "ml" in d:
+            o["ml"] = {"o": None, "c": d["ml"]}
+        if "tot" in d:
+            o["tot"] = {"o": None, "c": d["tot"], "book": "Marathonbet"}
+        if len(o) > 1:
+            rows.append((mid, json.dumps(o, separators=(",", ":"))))
+    before = con.total_changes
+    con.executemany("INSERT OR IGNORE INTO match_odds (match_id, odds) VALUES (?, ?)", rows)
+    added = con.total_changes - before
     con.commit()
-    print(f"combined: {n} matches with closing odds from the Tennis API", flush=True)
+    print(f"combined: {added} matches with closing odds from the Tennis API; {fixed} OddsPapi lines turned to the current player order", flush=True)
 
 
 SYNTH = ((700_000_000_000, 710_000_000_000, "M-"), (710_000_000_000, 720_000_000_000, "W-"))   # Tennis API men / women
