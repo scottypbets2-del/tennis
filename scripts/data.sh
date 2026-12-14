@@ -36,6 +36,7 @@ for f in "$@"; do
             if grep -qx "$name" "$STATE/assets" 2>/dev/null && grep -qxF "$sum" "$STATE/md5" 2>/dev/null; then
               echo "$name unchanged"
             else gh release upload data "$f" --clobber && echo "saved $name (release)"; fi
-          else git add "$f" && echo "added $name (git)"; fi ;;
+          elif git add "$f" 2>/dev/null; then echo "added $name (git)"
+          else gh release upload data "$f" --clobber && echo "saved $name (release; not tracked in git)"; fi ;;
   esac
 done
