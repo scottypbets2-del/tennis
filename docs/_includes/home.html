@@ -1,0 +1,146 @@
+<script>window.SCHEDULE_URL = '{{ "/schedule.json" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}';</script>
+{% raw %}
+<style>
+.hw{background:var(--navy);color:#fff;padding-top:clamp(24px,3.5vw,44px);padding-bottom:clamp(26px,3.5vw,44px)}
+.hw h1{font-size:clamp(34px,5vw,52px);margin:0;line-height:1.05}
+.hw .sub{color:#b9cadb;margin:8px 0 0;font-size:16px}
+.hw-in{max-width:1240px}
+.flt-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.fchip{border:1px solid #3c6286;background:transparent;color:#d4e0ea;font:600 14px Barlow,sans-serif;padding:0 14px;min-height:36px;border-radius:999px;cursor:pointer}
+.fchip[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:var(--navy)}
+.fchip:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.grp{margin-top:22px}
+.grp h2{font:700 15px Barlow,sans-serif;color:#b9cadb;margin:0 0 10px;letter-spacing:.01em}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.tc{display:flex;flex-direction:column;gap:6px;background:#1a3c5a;border:1px solid #2b5277;border-radius:12px;padding:12px 14px;color:#fff;text-decoration:none;min-height:96px}
+.tc:hover{border-color:var(--ball)}
+.tc.done{background:#16334d;border-style:dashed}
+.tc .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tc b{font:700 19px/1.15 "Barlow Condensed",Barlow,sans-serif}
+.tc .meta{font-size:13px;color:#b9cadb}
+.tc .stage{font-size:13.5px;color:#fff;font-weight:600;margin-top:auto}
+.tc .stage.fin{color:var(--ball)}
+.lv{display:inline-block;padding:2px 6px;border-radius:5px;font-size:11.5px;font-weight:700;background:#e6ebf1;color:#33465a}
+.lv-GS{background:var(--ball);color:var(--navy)}.lv-top{background:#2b4f77;color:#fff;border:1px solid #5c86ad}.lv-mid{background:#cfe0f3;color:#173a5e}.lv-ch{background:#f1e7c8;color:#5a4710}
+.sf{display:inline-block;border-radius:4px;font-weight:700;font-size:11.5px;padding:2px 6px;background:#e6e8ec;color:#1b2330}
+.sf-hard{background:#1f63c6;color:#fff}.sf-indoor-hard{background:#a9d4f7;color:#0d3a66}.sf-clay{background:#e0661c;color:#fff}
+.sf-indoor-clay{background:#fcc896;color:#6b3208}.sf-grass{background:#9fdc8a;color:#1f4d12}.sf-carpet{background:#8c7bb5;color:#fff}
+.sch{max-width:1240px}
+.sch h2{font-size:clamp(28px,3.5vw,36px);margin:0 0 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.days{display:inline-flex;flex-wrap:wrap;background:light-dark(#e8edf2,#132231);border-radius:9px;padding:3px;gap:2px}
+.days button{border:0;background:none;padding:6px 14px;border-radius:7px;font:500 15px Barlow,sans-serif;cursor:pointer;color:var(--mute);min-height:36px}
+.days button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.days button:focus-visible{outline:2px solid var(--hard)}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.ev h3{margin:0;padding:10px 14px;font:700 17px Barlow,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:light-dark(#f2f5f8,#102030);border-bottom:1px solid var(--line)}
+.ev h3 a{color:inherit;text-decoration:none}.ev h3 a:hover{text-decoration:underline}
+.ev h3 .dim{font-weight:400;font-size:14px}
+.mrow{display:grid;grid-template-columns:78px 46px minmax(0,1fr) minmax(0,auto);gap:4px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .tm{font:700 15px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.mrow .tm small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.mrow .rd{font-size:13px;color:var(--mute)}
+.pl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl a{text-decoration:none;font-weight:600;color:var(--ink)}.pl a:hover{text-decoration:underline}
+.pl .won a,.pl .won span.nm{font-weight:800}
+.pl .lost{color:var(--mute)}.pl .lost a{color:var(--mute);font-weight:500}
+.pl small{color:var(--mute)}
+.rk{display:inline-block;min-width:30px;padding:0 4px;margin-right:6px;border-radius:4px;font-size:11.5px;font-weight:700;text-align:center;background:light-dark(#e6ebf1,#1c3045);color:light-dark(#33465a,#c9d6e3)}
+.sc{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.sc .done{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#1f8a4c;border-radius:4px;padding:1px 5px}
+.sc .lv-in{color:var(--live);font-weight:700}
+.empty2{color:var(--mute);border:2px dashed var(--line);border-radius:12px;padding:22px}
+.note{color:var(--mute);font-size:13.5px;margin:6px 0 0}
+@media(max-width:600px){.mrow{grid-template-columns:52px minmax(0,1fr);}.mrow .rd{grid-column:1;grid-row:2;font-size:12px}.mrow .pl{grid-column:2;grid-row:1/3}.mrow .sc{grid-column:2;text-align:left}}
+</style>
+
+<section class="band hw">
+  <div class="hw-in">
+    <h1>This week</h1>
+    <p class="sub" id="hw-sub">Loading tournaments…</p>
+    <div class="flt-row" id="flt" role="group" aria-label="Show tours"></div>
+    <div id="tgroups"></div>
+  </div>
+</section>
+
+<section class="band sch" id="schedule">
+  <h2>Schedule <span class="days" id="days"></span></h2>
+  <div id="sched"><p class="dim">Loading…</p></div>
+  <p class="note">Start times are in your time zone. Times come from the tournaments' schedules and can change; results update every 30 minutes.</p>
+</section>
+
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const GROUPS = ['ATP', 'ATP Challenger', 'ITF Men', 'WTA', 'ITF Women'];
+const sfc = s => s ? `<span class="sf sf-${esc(s.toLowerCase().replace(/\s+/g, '-'))}">${esc(s)}</span>` : '';
+const lvk = c => c === 'GS' ? 'GS' : /^(M1000|WTA1000|Finals)$/.test(c) ? 'top' : /^(ATP|WTA)(500|250)$/.test(c) ? 'mid' : /^CH|^WTA125$/.test(c) ? 'ch' : 'itf';
+const strip = t => (t || '').replace(/^CH\d+\s/, '');
+const day = d => new Date(d + 'T12:00:00');
+const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name)}</a>` : `<span class="nm">${esc(name || 'TBD')}</span>`;
+const local = iso => new Date(iso);
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+let shown = new Set(GROUPS);
+try { const s = JSON.parse(localStorage.getItem('home-tours') || 'null'); if (Array.isArray(s) && s.length) shown = new Set(s.filter(g => GROUPS.includes(g))); } catch (e) {}
+
+fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
+  const T = Object.fromEntries(D.tournaments.map(t => [t.key, t]));
+  const today = dkey(new Date());
+  const DAYS = [...new Set(D.matches.map(m => dkey(local(m.time))))].sort();
+  let sel = DAYS.includes(today) ? today : DAYS.find(d => d > today) || DAYS[DAYS.length - 1];
+  const dayName = k => { const d = day(k), t = day(today), n = Math.round((d - t) / 864e5);
+    const w = d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+    return n === 0 ? `Today · ${w}` : n === 1 ? `Tomorrow · ${w}` : n === -1 ? `Yesterday · ${w}` : w; };
+
+  function render() {
+    $('flt').innerHTML = GROUPS.filter(g => D.tournaments.some(t => t.group === g)).map(g =>
+      `<button type="button" class="fchip" aria-pressed="${shown.has(g)}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+    const vis = D.tournaments.filter(t => shown.has(t.group));
+    const live = D.tournaments.filter(t => t.stage !== 'Finished').length;
+    $('hw-sub').textContent = `${live} tournament${live === 1 ? '' : 's'} under way` +
+      (D.tournaments.length > live ? ` · ${D.tournaments.length - live} finished yesterday` : '');
+    $('tgroups').innerHTML = GROUPS.filter(g => vis.some(t => t.group === g)).map(g => `<div class="grp"><h2>${esc(g)}</h2><div class="tcards">` +
+      vis.filter(t => t.group === g).sort((a, b) => (a.stage === 'Finished') - (b.stage === 'Finished') || a.t.localeCompare(b.t)).map(t => {
+        const dates = `${day(t.start).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})} – ${day(t.end).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}`;
+        const stage = t.champ ? `Champion: ${esc(t.champ.name)}` : esc(t.stage);
+        return `<a class="tc${t.champ ? ' done' : ''}" href="${esc(window.SITE)}${esc(t.tab)}/#${encodeURIComponent(t.key.toLowerCase())}">
+          <span class="top"><span class="lv lv-${lvk(t.cat)}">${esc(t.cat)}</span>${sfc(t.surf)}</span>
+          <b>${esc(strip(t.t))}</b><span class="meta">${esc(t.nat || '')} · ${dates}</span>
+          <span class="stage${t.champ ? ' fin' : ''}">${stage}</span></a>`;
+      }).join('') + '</div></div>').join('') || '<p class="sub">No tournaments for the tours picked.</p>';
+
+    $('days').innerHTML = DAYS.map(k => `<button type="button" class="${k === sel ? 'on' : ''}" data-d="${k}">${esc(dayName(k))}</button>`).join('');
+    const ms = D.matches.filter(m => dkey(local(m.time)) === sel && T[m.key] && shown.has(T[m.key].group));
+    const keys = [...new Set(ms.map(m => m.key))].sort((a, b) => GROUPS.indexOf(T[a].group) - GROUPS.indexOf(T[b].group) || T[a].t.localeCompare(T[b].t));
+    $('sched').innerHTML = keys.map(k => {
+      const t = T[k];
+      return `<div class="ev"><h3><span class="lv lv-${lvk(t.cat)}">${esc(t.cat)}</span><a href="${esc(window.SITE)}${esc(t.tab)}/#${encodeURIComponent(k.toLowerCase())}">${esc(strip(t.t))}</a> ${sfc(t.surf)}<span class="dim">${esc(t.nat || '')}</span></h3>` +
+        ms.filter(m => m.key === k).map(m => {
+          const tm = local(m.time).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+          const side = (p, other) => {
+            const cls = m.winner ? (m.winner === p.id ? 'won' : 'lost') : '';
+            return `<div class="${cls}"><span class="rk" title="Ranking">${esc(p.rank ?? '–')}</span>${p.seed ? `<small>(${esc(p.seed)})</small> ` : ''}${plink(p.id, p.name)} <small>${esc(p.nat || '')}</small></div>`;
+          };
+          const rd = m.rd ? m.rd.replace('Qualifying round ', 'Q').replace('Qualifying final', 'Q-F').replace('Round of ', 'R').replace('Quarterfinals', 'QF').replace('Semifinals', 'SF').replace('Final', 'F') : '';
+          const sc = m.score ? `${esc(m.score)}<span class="done">Final</span>` : m.status === 'IP' ? '<span class="lv-in">In play</span>' : '';
+          return `<div class="mrow"><span class="tm">${m.timed ? esc(tm) : `<small>Not before</small>${esc(tm)}`}</span><span class="rd">${esc(rd)}</span>
+            <div class="pl">${side(m.p1)}${side(m.p2)}</div><div class="sc">${sc}</div></div>`;
+        }).join('') + '</div>';
+    }).join('') || '<div class="empty2">No matches scheduled for this day in the tours picked.</div>';
+  }
+  $('flt').addEventListener('click', e => {
+    const b = e.target.closest('.fchip'); if (!b) return;
+    const g = b.dataset.g;
+    shown.has(g) ? shown.delete(g) : shown.add(g);
+    if (!shown.size) shown = new Set(GROUPS);
+    try { localStorage.setItem('home-tours', JSON.stringify([...shown])); } catch (e) {}
+    render();
+  });
+  $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = b.dataset.d; render(); } });
+  render();
+}).catch(() => { $('hw-sub').textContent = 'The schedule could not be loaded. Try again in a moment.'; $('sched').innerHTML = ''; });
+}
+</script>
+{% endraw %}

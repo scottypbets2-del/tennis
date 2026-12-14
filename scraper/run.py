@@ -288,7 +288,13 @@ def main():
                 (started, db.now(), n_t, n_d, n_m, errors, note))
     con.commit()
     from . import combine
-    export(combine.build())                     # live data plus every past season
+    full = combine.build()                      # live data plus every past season
+    export(full)
+    try:
+        from . import schedule
+        schedule.write(full)                    # home page: this week's tournaments and the schedule
+    except Exception as e:                      # never let the schedule stop the update
+        print(f"schedule step failed: {e}", flush=True)
     print(f"done: {n_t} tournaments, {n_d} draws, {n_m} matches, {errors} errors")
     if n_t == 0 and errors:
         sys.exit(1)                             # make the failed run visible on GitHub

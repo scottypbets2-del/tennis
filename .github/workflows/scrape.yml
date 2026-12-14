@@ -61,6 +61,7 @@ jobs:
       - name: Update
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
         run: python -m scraper.run || echo "::warning::scrape failed, will try again next round"
 
       - name: Save

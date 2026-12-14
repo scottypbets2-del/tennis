@@ -10,3 +10,4 @@ docs/weeks-atp/
 docs/weeks-wta/
 # lives in the "data" release (scripts/data.sh)
 data/tennis.db
+docs/schedule.json
