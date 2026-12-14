@@ -1,9 +1,12 @@
 name: Update draws
 
-# GitHub's scheduler often starts jobs late or skips slots, so instead of relying on it
-# for the 30-minute rhythm, each run stays alive for ~5.5 hours and updates every
-# 30 minutes itself. The hourly schedule just makes sure the next run is always queued
-# (the concurrency group keeps exactly one running and at most one waiting).
+# Every ~30 minutes: scrape the draws, rebuild the site's data and publish the site.
+# Each run starts the next one when it is done (about 30 minutes after it started), so the rhythm doesn't
+# depend on GitHub's scheduler, which often starts jobs late; the hourly schedule restarts the chain if it
+# ever breaks. The concurrency group keeps exactly one running and at most one waiting.
+#
+# Nothing the site is built from is saved in git: the built pages go straight to GitHub Pages, and the
+# database (data/tennis.db) lives in the "data" release, which keeps only its latest copy.
 
 on:
   schedule:
@@ -11,22 +14,33 @@ on:
   workflow_dispatch:
     inputs:
       once:
-        description: "Run a single update and stop"
+        description: "Run a single update and don't start the next one"
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: write     # small state files in git, the "data" release
+  pages: write        # publish the site
+  id-token: write
+  actions: write      # start the next run
 
 concurrency:
   group: scrape
   cancel-in-progress: false
 
 jobs:
-  scrape:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 75
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Note the start time
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -39,30 +53,42 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Update every 30 minutes
+      - name: Get the database
+        run: scripts/data.sh get data/tennis.db
+
+      - name: Update
         env:
-          ONCE: ${{ inputs.once }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python -m scraper.run || echo "::warning::scrape failed, will try again next round"
+
+      - name: Save
         run: |
+          scripts/data.sh put data/tennis.db
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          end=$(( $(date +%s) + 330*60 ))          # stop after ~5.5 hours
-          while :; do
-            start=$(date +%s)
-            echo "::group::Update at $(date -u +'%H:%M') UTC"
-            git pull -q --rebase origin main || true       # picks up new stats from the home PC
-            python -m scraper.run || echo "scrape failed, will try again next round"
-            git add -A data/tennis.db data/backfill.json data/odds_state.json data/odds_markets.json docs/weeks docs/weeks-women docs/weeks-challenger docs/weeks-atp docs/weeks-wta docs/players
-            if ! git diff --cached --quiet; then
-              git commit -q -m "Update draws $(date -u +'%Y-%m-%d %H:%M') UTC"
-              for i in 1 2 3; do
-                git pull -q --rebase -X theirs origin main && git push -q && break
-                sleep 5
-              done
-            fi
-            echo "::endgroup::"
-            [ "$ONCE" = "true" ] && break
-            next=$(( start + 30*60 ))
-            [ $next -ge $end ] && break
-            sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
+          git add data/backfill.json data/odds_state.json data/odds_markets.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Update state $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase -X theirs origin main && git push -q && break
+            sleep 5
           done
+
+      - name: Build the site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+
+      - name: Publish the site
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Start the next update
+        if: always() && inputs.once != true
+        run: |
+          wait=$(( STARTED + 30*60 - $(date +%s) ))
+          [ $wait -gt 0 ] && sleep $wait
+          gh workflow run scrape.yml --ref main
