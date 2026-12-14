@@ -237,6 +237,8 @@ function oddsBlock(O, n1, n2) {
     const f = q => q ? `<span class="mv">${fl(q[0])}</span> ${amer(q[i])}` : '–';
     return `<tr><td>${esc(name)}</td><td>${f(o)}</td><td>${f(c)}</td></tr>`;
   }).join('')).join('');
+  if (O.src === 'ms') return `<h4 class="odh">Closing lines</h4><table class="odt"><thead><tr><th></th><th>Open</th><th>Close</th></tr></thead><tbody>${body}</tbody></table>
+    <p class="sub" style="margin-top:8px">Closing prices in American odds, via Matchstat: moneyline from Pinnacle, total games from Marathonbet. No opening prices are available for this match.</p>`;
   return `<h4 class="odh">Pinnacle lines</h4><table class="odt"><thead><tr><th></th><th>Open</th><th>Close</th></tr></thead><tbody>${body}</tbody></table>
     <p class="sub" style="margin-top:8px">Pinnacle prices in American odds, via OddsPapi. Open = first price posted; close = last price before the match. Handicap and total show Pinnacle's main line (the one priced closest to even).</p>`;
 }

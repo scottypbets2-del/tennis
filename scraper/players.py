@@ -287,11 +287,12 @@ def total_side(o, score, note):
 
 
 def ml_side(o, side):
-    """[opening, closing] Pinnacle moneyline (decimal) for one side of a match, or None."""
+    """[opening, closing] Pinnacle moneyline (decimal) for one side of a match, or None. Past matches
+    (Tennis API closing prices) have no opening price: [None, closing]."""
     ml = (o or {}).get("ml")
-    if not ml or not ml.get("o"):
+    if not ml or not (ml.get("o") or ml.get("c")):
         return None
-    return [ml["o"][side], ml["c"][side] if ml.get("c") else None]
+    return [ml["o"][side] if ml.get("o") else None, ml["c"][side] if ml.get("c") else None]
 
 
 def saved_section(rows, brk, players):

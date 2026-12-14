@@ -62,7 +62,39 @@ def build(live=ROOT / "data" / "tennis.db"):
         dst.execute("DETACH DATABASE h")
     print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
     merge_players(dst)
+    fill_closing_odds(dst, files)
     return dst
+
+
+def fill_closing_odds(con, files):
+    """Matches without OddsPapi lines get the Tennis API's closing prices (scraper/msodds.py):
+    Pinnacle's moneyline and Marathonbet's total games, in the same JSON shape (no opening price)."""
+    import json
+    con.execute("""CREATE TABLE IF NOT EXISTS match_odds (match_id INTEGER PRIMARY KEY, fixture_id TEXT, start_time TEXT,
+                   swapped INTEGER, fx_status INTEGER, odds TEXT, tries INTEGER DEFAULT 0, fetched_at TEXT)""")
+    n = 0
+    for f in files:
+        if not f.name.startswith("odds-"):
+            continue
+        con.execute("ATTACH DATABASE ? AS o", (str(f),))
+        try:
+            got = {}
+            for mid, book, k1, k2, total, unit, kov, kun in con.execute(
+                    "SELECT match_id, book, k1, k2, total, total_unit, k_over, k_under FROM o.ms_odds"):
+                d = got.setdefault(mid, {"src": "ms"})
+                if book == "Pinnacle":
+                    d["ml"] = {"o": None, "c": [k1, k2]}
+                elif book == "Marathonbet" and total is not None and (unit or "games") == "games":
+                    d["tot"] = {"o": None, "c": [total, kov, kun], "book": "Marathonbet"}
+            rows = [(mid, json.dumps(d, separators=(",", ":"))) for mid, d in got.items() if "ml" in d or "tot" in d]
+            before = con.total_changes
+            con.executemany("INSERT OR IGNORE INTO match_odds (match_id, odds) VALUES (?, ?)", rows)
+            n += con.total_changes - before
+        finally:
+            con.commit()
+            con.execute("DETACH DATABASE o")
+    con.commit()
+    print(f"combined: {n} matches with closing odds from the Tennis API", flush=True)
 
 
 SYNTH = ((700_000_000_000, 710_000_000_000, "M-"), (710_000_000_000, 720_000_000_000, "W-"))   # Tennis API men / women
