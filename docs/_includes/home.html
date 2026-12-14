@@ -1,21 +1,6 @@
 <script>window.SCHEDULE_URL = '{{ "/schedule.json" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}';</script>
 {% raw %}
 <style>
-.hw{background:var(--navy);color:#fff;padding-top:clamp(24px,3.5vw,44px);padding-bottom:clamp(26px,3.5vw,44px)}
-.hw h1{font-size:clamp(34px,5vw,52px);margin:0;line-height:1.05}
-.hw .sub{color:#b9cadb;margin:8px 0 0;font-size:16px}
-.hw-in{max-width:1240px}
-.grp{margin-top:22px}
-.grp h2{font:700 15px Barlow,sans-serif;color:#b9cadb;margin:0 0 10px;letter-spacing:.01em}
-.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-.tc{display:flex;flex-direction:column;gap:6px;background:#1a3c5a;border:1px solid #2b5277;border-radius:12px;padding:12px 14px;color:#fff;text-decoration:none;min-height:96px}
-.tc:hover{border-color:var(--ball)}
-.tc.done{background:#16334d;border-style:dashed}
-.tc .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tc b{font:700 19px/1.15 "Barlow Condensed",Barlow,sans-serif}
-.tc .meta{font-size:13px;color:#b9cadb}
-.tc .stage{font-size:13.5px;color:#fff;font-weight:600;margin-top:auto}
-.tc .stage.fin{color:var(--ball)}
 .lv{display:inline-block;padding:2px 6px;border-radius:5px;font-size:11.5px;font-weight:700;background:#e6ebf1;color:#33465a}
 .lv-GS{background:var(--ball);color:var(--navy)}.lv-top{background:#2b4f77;color:#fff;border:1px solid #5c86ad}.lv-mid{background:#cfe0f3;color:#173a5e}.lv-ch{background:#f1e7c8;color:#5a4710}
 .sf{display:inline-block;border-radius:4px;font-weight:700;font-size:11.5px;padding:2px 6px;background:#e6e8ec;color:#1b2330}
@@ -51,16 +36,8 @@
 @media(max-width:600px){.mrow{grid-template-columns:52px minmax(0,1fr);}.mrow .rd{grid-column:1;grid-row:2;font-size:12px}.mrow .pl{grid-column:2;grid-row:1/3}.mrow .sc{grid-column:2;text-align:left}}
 </style>
 
-<section class="band hw">
-  <div class="hw-in">
-    <h1>This week</h1>
-    <p class="sub" id="hw-sub">Loading tournaments…</p>
-    <div id="tgroups"></div>
-  </div>
-</section>
-
 <section class="band sch" id="schedule">
-  <h2>Schedule <span class="days" id="days"></span></h2>
+  <h2 style="font-size:clamp(34px,5vw,52px);margin-top:4px">Schedule <span class="days" id="days"></span></h2>
   <div id="sched"><p class="dim">Loading…</p></div>
   <p class="note">Start times are in your time zone. Times come from the tournaments' schedules and can change; results update every 30 minutes.</p>
 </section>
@@ -89,20 +66,6 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
     return n === 0 ? `Today · ${w}` : n === 1 ? `Tomorrow · ${w}` : n === -1 ? `Yesterday · ${w}` : w; };
 
   function render() {
-    const vis = D.tournaments.filter(t => shown.has(t.group));
-    const live = D.tournaments.filter(t => t.stage !== 'Finished').length;
-    $('hw-sub').textContent = `${live} tournament${live === 1 ? '' : 's'} under way` +
-      (D.tournaments.length > live ? ` · ${D.tournaments.length - live} finished yesterday` : '');
-    $('tgroups').innerHTML = GROUPS.filter(g => vis.some(t => t.group === g)).map(g => `<div class="grp"><h2>${esc(g)}</h2><div class="tcards">` +
-      vis.filter(t => t.group === g).sort((a, b) => (a.stage === 'Finished') - (b.stage === 'Finished') || a.t.localeCompare(b.t)).map(t => {
-        const dates = `${day(t.start).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})} – ${day(t.end).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}`;
-        const stage = t.champ ? `Champion: ${esc(t.champ.name)}` : esc(t.stage);
-        return `<a class="tc${t.champ ? ' done' : ''}" href="${esc(window.SITE)}${esc(t.tab)}/#${encodeURIComponent(t.key.toLowerCase())}">
-          <span class="top"><span class="lv lv-${lvk(t.cat)}">${esc(t.cat)}</span>${sfc(t.surf)}</span>
-          <b>${esc(strip(t.t))}</b><span class="meta">${esc(t.nat || '')} · ${dates}</span>
-          <span class="stage${t.champ ? ' fin' : ''}">${stage}</span></a>`;
-      }).join('') + '</div></div>').join('') || '<p class="sub">No tournaments this week.</p>';
-
     $('days').innerHTML = DAYS.map(k => `<button type="button" class="${k === sel ? 'on' : ''}" data-d="${k}">${esc(dayName(k))}</button>`).join('');
     const ms = D.matches.filter(m => dkey(local(m.time)) === sel && T[m.key] && shown.has(T[m.key].group));
     const keys = [...new Set(ms.map(m => m.key))].sort((a, b) => GROUPS.indexOf(T[a].group) - GROUPS.indexOf(T[b].group) || T[a].t.localeCompare(T[b].t));
@@ -124,7 +87,7 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
   }
   $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = b.dataset.d; render(); } });
   render();
-}).catch(() => { $('hw-sub').textContent = 'The schedule could not be loaded. Try again in a moment.'; $('sched').innerHTML = ''; });
+}).catch(() => { $('sched').innerHTML = '<div class="empty2">The schedule could not be loaded. Try again in a moment.</div>'; });
 }
 </script>
 {% endraw %}
