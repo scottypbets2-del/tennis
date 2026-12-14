@@ -1,3 +1,12 @@
 __pycache__/
 *.pyc
 _site/
+# built by the update job and published straight to GitHub Pages
+docs/players/
+docs/weeks/
+docs/weeks-women/
+docs/weeks-challenger/
+docs/weeks-atp/
+docs/weeks-wta/
+# lives in the "data" release (scripts/data.sh)
+data/tennis.db
