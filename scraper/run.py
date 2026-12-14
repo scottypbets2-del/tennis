@@ -151,7 +151,7 @@ def backfill(con, site, budget_s=360):
 AGE_RE = re.compile(r'player-hero__label">\s*Age:\s*</span>\s*<span class="player-hero__value">\s*(\d+)')
 
 
-def fetch_ages(con, site, per_run=40, refresh_days=60):
+def fetch_ages(con, site, per_run=40, refresh_days=60, budget=90):
     """Players' ages from their ITF profile pages (the ITF publishes age, not birth date).
     A few dozen per run, slowly; each is re-checked after `refresh_days` since ages tick over.
     When the site's bot protection steps in, wait and retry; after repeated blocks, stop
@@ -161,7 +161,10 @@ def fetch_ages(con, site, per_run=40, refresh_days=60):
                           WHERE profile_link IS NOT NULL AND (age_checked IS NULL OR age_checked < ?)
                           ORDER BY age_checked IS NOT NULL, age_checked LIMIT ?""", (cutoff, per_run)).fetchall()
     got = checked = blocks = 0
+    stop_at = time.monotonic() + budget             # a little each run keeps the update quick
     for pid, link in todo:
+        if time.monotonic() > stop_at:
+            break
         time.sleep(random.uniform(2.0, 4.0))          # extra pause on top of the usual one
         status, html = site.get_text(link)
         if status == 0:                                # bot-check page: back off, retry once

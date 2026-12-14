@@ -7,6 +7,8 @@ docs/players/<id>.json       one player: bio, ranking, recent results with serve
 Serve and return figures come from the ITF live-scoring stats, so they cover only
 matches the ITF scored point by point; win/loss, sets and games cover every match.
 """
+import bisect
+import functools
 import json
 import re
 import sqlite3
@@ -71,6 +73,7 @@ def week_of(day_iso):
     return (d - timedelta(days=d.weekday())).isoformat()
 
 
+@functools.lru_cache(maxsize=None)
 def norm(name):
     s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
     return " ".join(s.lower().replace("-", " ").replace("'", "").split())
@@ -221,11 +224,14 @@ def rank_on(history, key, day):
     weeks = history.get(key)
     if not weeks:
         return None
-    lists = [w for w in history.get("__weeks__", []) if day and w <= day]
-    if not lists:
+    lists = history.get("__weeks__", [])
+    i = bisect.bisect_right(lists, day) if day else 0
+    if not i:
         return weeks[0][1]
-    on = dict(weeks).get(lists[-1])
-    return on
+    on = history.setdefault("__dicts__", {}).get(key)
+    if on is None:
+        on = history["__dicts__"][key] = dict(weeks)
+    return on.get(lists[i - 1])
 
 
 def load_bios():
@@ -406,9 +412,9 @@ def export(con, out=OUT):
         tour = "wta" if pid in women else "atp"
         rk, hist = lookups[tour]
         ranking = rk.get((norm(p["name"]), (p["nationality"] or "").upper()))
-        splits = defaultdict(Acc)
-        h2h = defaultdict(lambda: [0, 0, None])
+        played = wins = 0                           # completed matches, for the players index
         results, upcoming = [], []
+        mkey = (norm(p["name"]), (p["nationality"] or "").upper())
         for m in ms:
             me_first = m["p1_id"] == pid
             opp = m["p2_id"] if me_first else m["p1_id"]
@@ -417,22 +423,11 @@ def export(con, out=OUT):
             entry = m["p1_entry"] if me_first else m["p2_entry"]
             day = m["match_date"] or m["start_date"]
             okey = (norm(o.get("name")), (o.get("nationality") or "").upper())
-            mkey = (norm(p["name"]), (p["nationality"] or "").upper())
             base = {"t": m["tname"], "tid": m["tournament_key"].lower(), "cat": m["category"], "surf": surf_label(m["surface"], m["indoor_outdoor"]),
                     "draw": m["draw"], "rd": m["round_name"], "rn": m["round"], "date": m["match_date"] or m["start_date"],
                     "opp": opp, "opp_name": o.get("name"), "opp_nat": o.get("nationality"),
                     "opp_rank": rank_on(hist, okey, day), "rank": rank_on(hist, mkey, day), "seed": seed, "entry": entry,
                     "wk": week_of(m["start_date"]) if m["start_date"] else None, "mid": m["match_id"]}
-            if (m["match_id"], pid) in nxt:                # counted even if the draw hasn't caught up yet
-                for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
-                            "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
-                    if key:
-                        splits[key].add_next(*nxt[(m["match_id"], pid)])
-            if (m["match_id"], pid) in snx:
-                for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
-                            "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
-                    if key:
-                        splits[key].add_saved(*snx[(m["match_id"], pid)])
             if m["status"] != "PC" or m["winner_id"] is None:
                 upcoming.append({**base, "status": m["status"]})
                 continue
@@ -442,13 +437,8 @@ def export(con, out=OUT):
             won = m["winner_id"] == pid
             sets = [(a, b, k) if won else (b, a, k) for a, b, k in parse_score(m["score"])]
             mine, theirs = stats.get((m["match_id"], pid)), stats.get((m["match_id"], opp))
-            for key in ("All matches", surf_label(m["surface"], m["indoor_outdoor"]),
-                        "Main draw" if m["draw"] == "M" else "Qualifying", m["category"]):
-                if key:
-                    splits[key].add(won, sets, mine, theirs)
-            h = h2h[opp]
-            h[0 if won else 1] += 1
-            h[2] = h[2] or base["date"]
+            played += 1
+            wins += won
             one = Acc()
             one.add(won, sets, mine, theirs)
             st = one.row("") if one.st_m else None
@@ -461,9 +451,6 @@ def export(con, out=OUT):
         newest = lambda r: (r["date"] or "", r["draw"] == "M", r["rn"] or 0)   # main draw comes after qualifying
         results.sort(key=newest, reverse=True)
         upcoming.sort(key=newest)
-        order = ["All matches", "Main draw", "Qualifying"] + [k for k in SURF_ORDER if k in splits] + \
-                sorted(k for k in splits if k not in SURF_ORDER and k.split()[-1] in ("Hard", "Clay", "Grass", "Carpet")) + \
-                sorted(k for k in splits if re.match(r"^(?:[MW]|CH)\d+$", k or ""))
         bio = None
         b = bios.get(ranking["player_key"]) if ranking and tour == "atp" else None
         if tour == "wta" and ranking and ranking.get("birth_date"):     # the WTA list carries birth dates
@@ -485,8 +472,7 @@ def export(con, out=OUT):
             "results_total": len(results), "upcoming": upcoming,
         }
         (out / f"{pid}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-        allm = splits["All matches"] if "All matches" in splits else Acc()
-        index.append([pid, p["name"], p["nationality"], allm.m, allm.w, ranking["rank"] if ranking else None, tour])
+        index.append([pid, p["name"], p["nationality"], played, wins, ranking["rank"] if ranking else None, tour])
     index.sort(key=lambda x: (x[5] is None, x[5] or 0, -x[3], x[1]))
     try:                                            # pages of players joined under one id (combine.merge_players) send visitors on
         for old, new in con.execute("SELECT old, new FROM temp.merge_map"):
