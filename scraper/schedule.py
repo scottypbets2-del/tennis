@@ -47,6 +47,26 @@ def _price(market, outcome):
     return p.get("price") if p.get("active") else None
 
 
+def _small_copy(con, keys):
+    """An in-memory database holding only these tournaments' matches and players, so matching OddsPapi's
+    fixtures to ours doesn't go through every match of ten seasons."""
+    from .odds import SCHEMA as ODDS_SCHEMA
+    mem = sqlite3.connect(":memory:")
+    for t in ("tournaments", "players", "matches"):
+        mem.execute(con.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()[0])
+    mem.executescript(ODDS_SCHEMA)
+    q = ",".join("?" * len(keys))
+    for t, where in (("tournaments", f"tournament_key IN ({q})"), ("matches", f"tournament_key IN ({q})"),
+                     ("players", f"player_id IN (SELECT p1_id FROM matches WHERE tournament_key IN ({q}) UNION "
+                                 f"SELECT p2_id FROM matches WHERE tournament_key IN ({q}))")):
+        args = keys * (2 if t == "players" else 1)
+        rows = con.execute(f"SELECT * FROM {t} WHERE {where}", args).fetchall()
+        if rows:
+            mem.executemany(f"INSERT OR IGNORE INTO {t} VALUES ({','.join('?' * len(rows[0]))})", rows)
+    mem.commit()
+    return mem
+
+
 def pinnacle_now(con, today):
     """Pinnacle's current moneyline and main total-games line for upcoming matches (OddsPapi), keyed by our
     match id: {"ml": [p1, p2], "tot": [line, over, under]} in the match's p1/p2 order. {} without a key."""
@@ -59,7 +79,14 @@ def pinnacle_now(con, today):
     up = [f for f in fx if f.get("statusId") == 0 and wanted(f)]
     if not up:
         return {}
-    link_fixtures(con, up, {})                     # our match for each fixture (in this temporary database only)
+    keys = [t["key"] for t in active(con, today)]
+    con = _small_copy(con, keys)                   # this week's matches only
+    from . import odds as odds_mod
+    keep, odds_mod.recent_api_dbs = odds_mod.recent_api_dbs, lambda now=None: []   # this week's matches are all in the copy
+    try:
+        link_fixtures(con, up, {})                 # our match for each fixture
+    finally:
+        odds_mod.recent_api_dbs = keep
     fids = {f["fixtureId"] for f in up}
     ours = {fid: (mid, sw) for mid, fid, sw in con.execute("SELECT match_id, fixture_id, swapped FROM match_odds WHERE fixture_id IS NOT NULL")
             if fid in fids}
