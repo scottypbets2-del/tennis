@@ -5,10 +5,6 @@
 .hw h1{font-size:clamp(34px,5vw,52px);margin:0;line-height:1.05}
 .hw .sub{color:#b9cadb;margin:8px 0 0;font-size:16px}
 .hw-in{max-width:1240px}
-.flt-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.fchip{border:1px solid #3c6286;background:transparent;color:#d4e0ea;font:600 14px Barlow,sans-serif;padding:0 14px;min-height:36px;border-radius:999px;cursor:pointer}
-.fchip[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:var(--navy)}
-.fchip:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .grp{margin-top:22px}
 .grp h2{font:700 15px Barlow,sans-serif;color:#b9cadb;margin:0 0 10px;letter-spacing:.01em}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
@@ -59,7 +55,6 @@
   <div class="hw-in">
     <h1>This week</h1>
     <p class="sub" id="hw-sub">Loading tournaments…</p>
-    <div class="flt-row" id="flt" role="group" aria-label="Show tours"></div>
     <div id="tgroups"></div>
   </div>
 </section>
@@ -82,8 +77,7 @@ const day = d => new Date(d + 'T12:00:00');
 const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encodeURIComponent(id)}">${esc(name)}</a>` : `<span class="nm">${esc(name || 'TBD')}</span>`;
 const local = iso => new Date(iso);
 const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-let shown = new Set(GROUPS);
-try { const s = JSON.parse(localStorage.getItem('home-tours') || 'null'); if (Array.isArray(s) && s.length) shown = new Set(s.filter(g => GROUPS.includes(g))); } catch (e) {}
+const shown = new Set(GROUPS);
 
 fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
   const T = Object.fromEntries(D.tournaments.map(t => [t.key, t]));
@@ -95,8 +89,6 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
     return n === 0 ? `Today · ${w}` : n === 1 ? `Tomorrow · ${w}` : n === -1 ? `Yesterday · ${w}` : w; };
 
   function render() {
-    $('flt').innerHTML = GROUPS.filter(g => D.tournaments.some(t => t.group === g)).map(g =>
-      `<button type="button" class="fchip" aria-pressed="${shown.has(g)}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
     const vis = D.tournaments.filter(t => shown.has(t.group));
     const live = D.tournaments.filter(t => t.stage !== 'Finished').length;
     $('hw-sub').textContent = `${live} tournament${live === 1 ? '' : 's'} under way` +
@@ -109,7 +101,7 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
           <span class="top"><span class="lv lv-${lvk(t.cat)}">${esc(t.cat)}</span>${sfc(t.surf)}</span>
           <b>${esc(strip(t.t))}</b><span class="meta">${esc(t.nat || '')} · ${dates}</span>
           <span class="stage${t.champ ? ' fin' : ''}">${stage}</span></a>`;
-      }).join('') + '</div></div>').join('') || '<p class="sub">No tournaments for the tours picked.</p>';
+      }).join('') + '</div></div>').join('') || '<p class="sub">No tournaments this week.</p>';
 
     $('days').innerHTML = DAYS.map(k => `<button type="button" class="${k === sel ? 'on' : ''}" data-d="${k}">${esc(dayName(k))}</button>`).join('');
     const ms = D.matches.filter(m => dkey(local(m.time)) === sel && T[m.key] && shown.has(T[m.key].group));
@@ -128,16 +120,8 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
           return `<div class="mrow"><span class="tm">${m.timed ? esc(tm) : `<small>Not before</small>${esc(tm)}`}</span><span class="rd">${esc(rd)}</span>
             <div class="pl">${side(m.p1)}${side(m.p2)}</div><div class="sc">${sc}</div></div>`;
         }).join('') + '</div>';
-    }).join('') || '<div class="empty2">No matches scheduled for this day in the tours picked.</div>';
+    }).join('') || '<div class="empty2">No matches scheduled for this day.</div>';
   }
-  $('flt').addEventListener('click', e => {
-    const b = e.target.closest('.fchip'); if (!b) return;
-    const g = b.dataset.g;
-    shown.has(g) ? shown.delete(g) : shown.add(g);
-    if (!shown.size) shown = new Set(GROUPS);
-    try { localStorage.setItem('home-tours', JSON.stringify([...shown])); } catch (e) {}
-    render();
-  });
   $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = b.dataset.d; render(); } });
   render();
 }).catch(() => { $('hw-sub').textContent = 'The schedule could not be loaded. Try again in a moment.'; $('sched').innerHTML = ''; });
