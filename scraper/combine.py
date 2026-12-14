@@ -26,7 +26,7 @@ def cols(con, schema, table):
     return [r[1] for r in con.execute(f"PRAGMA {schema}.table_info({table})")]
 
 
-def build(live=ROOT / "data" / "tennis.db"):
+def build(live=ROOT / "data" / "tennis.db", fuzzy=True):
     """Returns a connection to the merged database (a temporary file)."""
     tmp = Path(tempfile.mkdtemp()) / "export.db"
     src = sqlite3.connect(live)
@@ -61,7 +61,7 @@ def build(live=ROOT / "data" / "tennis.db"):
         dst.commit()
         dst.execute("DETACH DATABASE h")
     print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
-    merge_players(dst)
+    merge_players(dst, fuzzy)
     fill_closing_odds(dst, files)
     return dst
 
@@ -134,7 +134,7 @@ REFS = (("matches", ("p1_id", "p2_id", "winner_id")), ("match_stats", ("player_i
         ("bp_saved_followups", ("player_id", "opponent_id")))
 
 
-def merge_players(con):
+def merge_players(con, fuzzy=True):
     """A player who appears under a Tennis API id (ATP / WTA / Challenger) and under an ITF id (ITF events)
     becomes one player: the API id is replaced by the ITF id wherever it is used. Matched on name and
     country, only when exactly one ITF player of the same sex has that name and country."""
@@ -152,6 +152,14 @@ def merge_players(con):
             hit = itf.get((pre, norm(name), (nat or "").upper()), [])
             if len(hit) == 1:
                 pairs.append((hit[0], pid))
+    exact = len(pairs)
+    merges = ROOT / "data" / "player_merges.json"      # other spellings of the same player (scraper/fuzzymerge.py)
+    if fuzzy and merges.exists():
+        import json
+        have = {r[0] for r in con.execute("SELECT player_id FROM players")}
+        done = {old for _, old in pairs}
+        pairs += [(p["itf_id"], p["api_id"]) for p in json.loads(merges.read_text())["pairs"]
+                  if p["api_id"] in have and p["itf_id"] in have and p["api_id"] not in done]
     con.execute("CREATE TEMP TABLE merge_map (old INTEGER PRIMARY KEY, new INTEGER)")
     con.executemany("INSERT INTO merge_map (new, old) VALUES (?, ?)", pairs)
     for table, columns in REFS:
@@ -160,4 +168,5 @@ def merge_players(con):
                         f"WHERE {c} IN (SELECT old FROM merge_map)")
     con.execute("DELETE FROM players WHERE player_id IN (SELECT old FROM merge_map)")
     con.commit()
-    print(f"combined: {len(pairs)} players joined across their ITF and Tennis API ids", flush=True)
+    print(f"combined: {len(pairs)} players joined across their ITF and Tennis API ids "
+          f"({exact} same name and country, {len(pairs) - exact} from data/player_merges.json)", flush=True)

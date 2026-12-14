@@ -1,0 +1,2984 @@
+{
+ "note": "Players the Tennis API (Matchstat) and the ITF list under different names: each pair is one person and is joined on the site (scraper/combine.py). Made by scraper/fuzzymerge.py; remove a pair to keep two records apart.",
+ "pairs": [
+  {
+   "api_id": 700000029035,
+   "api_name": "A.j. Catanzariti",
+   "api_nat": "USA",
+   "itf_id": 800336235,
+   "itf_name": "AJ Catanzariti",
+   "itf_nat": "USA",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000075646,
+   "api_name": "Abdoulaziz Bationo",
+   "api_nat": "CIV",
+   "itf_id": 800724275,
+   "itf_name": "Abdoul Aziz Bationo",
+   "itf_nat": "CIV",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000058149,
+   "api_name": "Abigail Rencheli",
+   "api_nat": "MDA",
+   "itf_id": 800442513,
+   "itf_name": "Abigail Rencheli",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000025484,
+   "api_name": "Abir El Fahimi",
+   "api_nat": "MAR",
+   "itf_id": 800342992,
+   "itf_name": "Abir Elfahimi",
+   "itf_nat": "MAR",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000086003,
+   "api_name": "Adelina Lachinova",
+   "api_nat": "LAT",
+   "itf_id": 800592997,
+   "itf_name": "Adelina Lacinova",
+   "itf_nat": "LAT",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000090758,
+   "api_name": "Aditya Vishal Balsekar",
+   "api_nat": "IND",
+   "itf_id": 800466883,
+   "itf_name": "Aditya Balsekar",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000009503,
+   "api_name": "Ajla Tomljanovic",
+   "api_nat": "AUS",
+   "itf_id": 800282821,
+   "itf_name": "Ajla Tomljanovic",
+   "itf_nat": "CRO",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000027531,
+   "api_name": "Akira Santillan",
+   "api_nat": "AUS",
+   "itf_id": 800350473,
+   "itf_name": "Akira Santillan",
+   "itf_nat": "JPN",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000051443,
+   "api_name": "Alan Raul Sau Franco",
+   "api_nat": "MEX",
+   "itf_id": 800477507,
+   "itf_name": "Alan Sau Franco",
+   "itf_nat": "MEX",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000050911,
+   "api_name": "Alan Sanson",
+   "api_nat": "CHI",
+   "itf_id": 800479090,
+   "itf_name": "Aland Sanson",
+   "itf_nat": "CHI",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000070241,
+   "api_name": "Alberto Alvarado Berrospi",
+   "api_nat": "PER",
+   "itf_id": 800523280,
+   "itf_name": "Alberto Odiseo Alvarado Berrospi",
+   "itf_nat": "PER",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000012938,
+   "api_name": "Alejandro Gomez (COL)",
+   "api_nat": "COL",
+   "itf_id": 800291808,
+   "itf_name": "Alejandro Gomez",
+   "itf_nat": "COL",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000100743,
+   "api_name": "Alejandro Hernandez Gutierrez",
+   "api_nat": "MEX",
+   "itf_id": 800551156,
+   "itf_name": "Alejandro Hernandez",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000041913,
+   "api_name": "Alejandro Hoyos",
+   "api_nat": "COL",
+   "itf_id": 800459083,
+   "itf_name": "Alejandro Hoyos Franco",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000013946,
+   "api_name": "Aleksandr Bulitski",
+   "api_nat": "BLR",
+   "itf_id": 800292321,
+   "itf_name": "Aliaksandr Bulitski",
+   "itf_nat": "BLR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000011977,
+   "api_name": "Alena Fomina",
+   "api_nat": "RUS",
+   "itf_id": 800268960,
+   "itf_name": "Alena Fomina-Klotz",
+   "itf_nat": "RUS",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000120499,
+   "api_name": "Alessandro Rubini",
+   "api_nat": "PER",
+   "itf_id": 800671311,
+   "itf_name": "Alessandro Rubini Garcia Belaunde",
+   "itf_nat": "PER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000029813,
+   "api_name": "Alexander Cozbinov",
+   "api_nat": "MDA",
+   "itf_id": 800313226,
+   "itf_name": "Alexandr Cozbinov",
+   "itf_nat": "MDA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000100251,
+   "api_name": "Alexander Henry Visser",
+   "api_nat": "USA",
+   "itf_id": 800723537,
+   "itf_name": "Alexander Visser",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000064891,
+   "api_name": "Alexander Shevchenko",
+   "api_nat": "KAZ",
+   "itf_id": 800362896,
+   "itf_name": "Alexander Shevchenko",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000066377,
+   "api_name": "Alexander Zederbauer",
+   "api_nat": "ECU",
+   "itf_id": 800532489,
+   "itf_name": "Alexander Zederbauer Lapentti",
+   "itf_nat": "ECU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000132842,
+   "api_name": "Alexandre Bobiere",
+   "api_nat": "BOL",
+   "itf_id": 800652294,
+   "itf_name": "Alexandre Bobiere Rivero",
+   "itf_nat": "BOL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000082562,
+   "api_name": "Alisa Oktiabreva",
+   "api_nat": "CZE",
+   "itf_id": 800593679,
+   "itf_name": "Alisa Oktiabreva",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000035075,
+   "api_name": "Alonso Alejandro Delgado",
+   "api_nat": "MEX",
+   "itf_id": 800636573,
+   "itf_name": "Alonso Alejandro Delgado Candano",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000109740,
+   "api_name": "Alvaro Frutos Alonso",
+   "api_nat": "PAR",
+   "itf_id": 800654550,
+   "itf_name": "Alvaro Ariel Frutos Alonso",
+   "itf_nat": "PAR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000034794,
+   "api_name": "Anastasia Detiuc",
+   "api_nat": "CZE",
+   "itf_id": 800333867,
+   "itf_name": "Anastasia Detiuc",
+   "itf_nat": "MDA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000040156,
+   "api_name": "Anastasia Potapova",
+   "api_nat": "AUT",
+   "itf_id": 800380392,
+   "itf_name": "Anastasia Potapova",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000105161,
+   "api_name": "Anders Matta",
+   "api_nat": "USA",
+   "itf_id": 800761479,
+   "itf_name": "Anders Matta",
+   "itf_nat": "CHI",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000116110,
+   "api_name": "Andre Souza Pinto De Camargo",
+   "api_nat": "BRA",
+   "itf_id": 800547762,
+   "itf_name": "Andre Souza",
+   "itf_nat": "BRA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000026153,
+   "api_name": "Andreea Rosca",
+   "api_nat": "ROU",
+   "itf_id": 800334168,
+   "itf_name": "Andreea Amalia Rosca",
+   "itf_nat": "ROU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000021499,
+   "api_name": "Andres Artunedo Martinavarr",
+   "api_nat": "ESP",
+   "itf_id": 800157466,
+   "itf_name": "Andres Artunedo Martinavarro",
+   "itf_nat": "ESP",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000037268,
+   "api_name": "Andres Gabriel Ciurletti",
+   "api_nat": "ARG",
+   "itf_id": 800454275,
+   "itf_name": "Andres Gabriel Ciurletti",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000035587,
+   "api_name": "Anmar Faleh Alhogbani",
+   "api_nat": "KSA",
+   "itf_id": 800686699,
+   "itf_name": "Ammar Faleh Alhogbani",
+   "itf_nat": "KSA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000013265,
+   "api_name": "Anna Schmiedlova",
+   "api_nat": "SVK",
+   "itf_id": 800351480,
+   "itf_name": "Anna Karolina Schmiedlova",
+   "itf_nat": "SVK",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000059592,
+   "api_name": "Anna Sinclair Rogers",
+   "api_nat": "USA",
+   "itf_id": 800395379,
+   "itf_name": "Anna Rogers",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000065283,
+   "api_name": "Antoine Voisin",
+   "api_nat": "FRA",
+   "itf_id": 800537579,
+   "itf_name": "Antoine Voisin",
+   "itf_nat": "PYF",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000001753,
+   "api_name": "Antonio Ruiz-Rosales",
+   "api_nat": "MEX",
+   "itf_id": 800766681,
+   "itf_name": "Antonio Ruiz",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000109040,
+   "api_name": "Arnav Vijay Paparkar",
+   "api_nat": "IND",
+   "itf_id": 800573038,
+   "itf_name": "Arnav Paparkar",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000072260,
+   "api_name": "Aruzhan Sagandikova",
+   "api_nat": "KAZ",
+   "itf_id": 800492077,
+   "itf_name": "Aruzhan Sagandykova",
+   "itf_nat": "KAZ",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 710000053603,
+   "api_name": "Aunchisa Chanta",
+   "api_nat": "THA",
+   "itf_id": 800504636,
+   "itf_name": "Anchisa Chanta",
+   "itf_nat": "THA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000064870,
+   "api_name": "Axel Herberg",
+   "api_nat": "ESP",
+   "itf_id": 800500077,
+   "itf_name": "Axel Herberg Amoros",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000052335,
+   "api_name": "Bekkhan Atlangeriev",
+   "api_nat": "RUS",
+   "itf_id": 800368728,
+   "itf_name": "Bekhan Atlangeriev",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000099134,
+   "api_name": "Benjamin Herrera Delucchi",
+   "api_nat": "CHI",
+   "itf_id": 800533445,
+   "itf_name": "Benjamin Ignacio Herrera Delucchi",
+   "itf_nat": "CHI",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000085973,
+   "api_name": "Benjamin Torres",
+   "api_nat": "CHI",
+   "itf_id": 800533833,
+   "itf_name": "Benjamin Ignacio Torres Fernandez",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000077313,
+   "api_name": "Bianca Mendonca Bernardes",
+   "api_nat": "BRA",
+   "itf_id": 800592365,
+   "itf_name": "Bianca Bernardes",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000039226,
+   "api_name": "Bianca Vanessa Andreescu",
+   "api_nat": "CAN",
+   "itf_id": 800391859,
+   "itf_name": "Bianca Andreescu",
+   "itf_nat": "CAN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000054138,
+   "api_name": "Bjorn Nareyka",
+   "api_nat": "AUT",
+   "itf_id": 800430050,
+   "itf_name": "Bjorn Manfred Nareyka",
+   "itf_nat": "AUT",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000008375,
+   "api_name": "Bojana Jovanovski",
+   "api_nat": "SRB",
+   "itf_id": 800273365,
+   "itf_name": "Bojana Jovanovski Petrovic",
+   "itf_nat": "SRB",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000119067,
+   "api_name": "Bruno Malacarne",
+   "api_nat": "BRA",
+   "itf_id": 800656372,
+   "itf_name": "Bruno Vieira Alves Malacarne Bruno",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000001172,
+   "api_name": "Bruno Soares",
+   "api_nat": "BRA",
+   "itf_id": 800690632,
+   "itf_name": "Bruno Soares Montenegro Cunha",
+   "itf_nat": "BRA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000061667,
+   "api_name": "Bu Yunchaokete",
+   "api_nat": "CHN",
+   "itf_id": 800464245,
+   "itf_name": "Yunchaokete Bu",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000094336,
+   "api_name": "Carl Holder",
+   "api_nat": "FRA",
+   "itf_id": 800543170,
+   "itf_name": "Carl Holder",
+   "itf_nat": "GBR",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000048278,
+   "api_name": "Carlos Cuevas",
+   "api_nat": "CHI",
+   "itf_id": 800356999,
+   "itf_name": "Carlos Jose Cuevas",
+   "itf_nat": "CHI",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000076834,
+   "api_name": "Catarina Ibiraba Melleiro",
+   "api_nat": "BRA",
+   "itf_id": 800637122,
+   "itf_name": "Catarina Melleiro",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000027807,
+   "api_name": "Catherine Cartan Bellis",
+   "api_nat": "USA",
+   "itf_id": 800381829,
+   "itf_name": "Catherine Bellis",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000030557,
+   "api_name": "Chanchin Sookton-Eng",
+   "api_nat": "AUS",
+   "itf_id": 800325002,
+   "itf_name": "Chanchai Sookton-eng",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000091689,
+   "api_name": "Charlie Camus",
+   "api_nat": "FRA",
+   "itf_id": 800589023,
+   "itf_name": "Charlie Camus",
+   "itf_nat": "AUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000083223,
+   "api_name": "Daniel Merida Aguilar",
+   "api_nat": "ESP",
+   "itf_id": 800505935,
+   "itf_name": "Daniel Merida",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000121810,
+   "api_name": "Daniel Spasov",
+   "api_nat": "BUL",
+   "itf_id": 800558925,
+   "itf_name": "Danial Spasov",
+   "itf_nat": "BUL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000011575,
+   "api_name": "Danielle Rose Collins",
+   "api_nat": "USA",
+   "itf_id": 800157689,
+   "itf_name": "Danielle Collins",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000059264,
+   "api_name": "Danut Cuc",
+   "api_nat": "AUS",
+   "itf_id": 800421230,
+   "itf_name": "Danut Luciano Cuc",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000031218,
+   "api_name": "Danylo Veremeychuk",
+   "api_nat": "UKR",
+   "itf_id": 800337108,
+   "itf_name": "Danylo Veremeichuk",
+   "itf_nat": "UKR",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000027115,
+   "api_name": "Darren K. Polkinghorne",
+   "api_nat": "AUS",
+   "itf_id": 800295640,
+   "itf_name": "Darren Polkinghorne",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000074136,
+   "api_name": "Davi Almeida Toledo",
+   "api_nat": "BRA",
+   "itf_id": 800810193,
+   "itf_name": "Davi Almeida",
+   "itf_nat": "BRA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000021550,
+   "api_name": "David Fleming",
+   "api_nat": "CHI",
+   "itf_id": 800706854,
+   "itf_name": "David Alejandro Fleming Blemith",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000105196,
+   "api_name": "David Leon Mantilla",
+   "api_nat": "PER",
+   "itf_id": 800882738,
+   "itf_name": "David Leon",
+   "itf_nat": "PER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000002285,
+   "api_name": "David Marrero",
+   "api_nat": "ESP",
+   "itf_id": 800215328,
+   "itf_name": "David Marrero Santana",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000059599,
+   "api_name": "Denis Semenikhin",
+   "api_nat": "RUS",
+   "itf_id": 800155308,
+   "itf_name": "Denis Semenikhin",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000030099,
+   "api_name": "Denys Klok",
+   "api_nat": "RUS",
+   "itf_id": 800345594,
+   "itf_name": "Denis Klok",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000072017,
+   "api_name": "Dheeraj Kodancha",
+   "api_nat": "IND",
+   "itf_id": 800433850,
+   "itf_name": "Dheeraj Kodancha Srinivasan",
+   "itf_nat": "IND",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000037711,
+   "api_name": "Diego Alejandro Giraldo Restrepo",
+   "api_nat": "COL",
+   "itf_id": 800844085,
+   "itf_name": "Diego Giraldo",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000068405,
+   "api_name": "Diego Barreto Sanchez",
+   "api_nat": "ESP",
+   "itf_id": 800457764,
+   "itf_name": "Diego Augusto Barreto Sanchez",
+   "itf_nat": "ESP",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000104494,
+   "api_name": "Diego Dedura",
+   "api_nat": "GER",
+   "itf_id": 800569536,
+   "itf_name": "Diego Dedura-Palomero",
+   "itf_nat": "GER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000108099,
+   "api_name": "Diego Jarry Fillol",
+   "api_nat": "USA",
+   "itf_id": 800534009,
+   "itf_name": "Diego Jarry Fillol",
+   "itf_nat": "CHI",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000040054,
+   "api_name": "Digvijaypratap Singh",
+   "api_nat": "IND",
+   "itf_id": 800464999,
+   "itf_name": "Digvijay Pratap Singh",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000097237,
+   "api_name": "Diya Ramesh Ramesh",
+   "api_nat": "IND",
+   "itf_id": 800692381,
+   "itf_name": "Diya Ramesh",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000085980,
+   "api_name": "Dominique Rolland",
+   "api_nat": "FRA",
+   "itf_id": 800592856,
+   "itf_name": "Dominique Rolland",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000078053,
+   "api_name": "Dragos Nicolae Cazacu",
+   "api_nat": "ROU",
+   "itf_id": 800484357,
+   "itf_name": "Dragos Cazacu",
+   "itf_nat": "ROU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000124182,
+   "api_name": "Duarte De Lima Sanches",
+   "api_nat": "POR",
+   "itf_id": 800707125,
+   "itf_name": "Duarte Lima Sanches",
+   "itf_nat": "POR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000093633,
+   "api_name": "Duje Markovina",
+   "api_nat": "CRO",
+   "itf_id": 800548294,
+   "itf_name": "Duje Markovina",
+   "itf_nat": "AUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000045206,
+   "api_name": "Dusty H. Boyer",
+   "api_nat": "USA",
+   "itf_id": 800410710,
+   "itf_name": "Dusty H Boyer",
+   "itf_nat": "USA",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000080671,
+   "api_name": "Dylan King",
+   "api_nat": "USA",
+   "itf_id": 800513668,
+   "itf_name": "Dylan Burnett King",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000025105,
+   "api_name": "Eduardo Russi Assumpcao",
+   "api_nat": "BRA",
+   "itf_id": 800337051,
+   "itf_name": "Eduardo Russi",
+   "itf_nat": "BRA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000021553,
+   "api_name": "Eduardo Yahir Orozco Rangel",
+   "api_nat": "MEX",
+   "itf_id": 800309495,
+   "itf_name": "Eduardo Orozco",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000083985,
+   "api_name": "Ekaterina Perelygina",
+   "api_nat": "RUS",
+   "itf_id": 800526745,
+   "itf_name": "Ekaterina Perelygina",
+   "itf_nat": "AUT",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000081189,
+   "api_name": "Elmer Moller",
+   "api_nat": "DEN",
+   "itf_id": 800487086,
+   "itf_name": "Elmer Moeller",
+   "itf_nat": "DEN",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000074133,
+   "api_name": "Emiliano Aguilera",
+   "api_nat": "MEX",
+   "itf_id": 800513564,
+   "itf_name": "Emiliano Aguilera Guerrero",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000077439,
+   "api_name": "Emiliano Gonzalez Balmaceda",
+   "api_nat": "MEX",
+   "itf_id": 800536035,
+   "itf_name": "Emiliano Gonzalez",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000017511,
+   "api_name": "Emma Higuchi",
+   "api_nat": "USA",
+   "itf_id": 800381837,
+   "itf_name": "Emma Christine Higuchi",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000030451,
+   "api_name": "Ena Shibahara",
+   "api_nat": "USA",
+   "itf_id": 800381866,
+   "itf_name": "Ena Shibahara",
+   "itf_nat": "JPN",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000023079,
+   "api_name": "Enrique Bogo",
+   "api_nat": "BRA",
+   "itf_id": 800370431,
+   "itf_name": "Enrique Bogo",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000085002,
+   "api_name": "Enzo Camargo Lima",
+   "api_nat": "BRA",
+   "itf_id": 800545908,
+   "itf_name": "Enzo Lima",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000031944,
+   "api_name": "Enzo Wallart",
+   "api_nat": "FRA",
+   "itf_id": 800342604,
+   "itf_name": "Enzo Wallart",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000109929,
+   "api_name": "Eric Martins",
+   "api_nat": "BRA",
+   "itf_id": 800600981,
+   "itf_name": "Eric Von Marton Martins",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000014943,
+   "api_name": "Erin Routliffe",
+   "api_nat": "CAN",
+   "itf_id": 800316263,
+   "itf_name": "Erin Routliffe",
+   "itf_nat": "NZL",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000027111,
+   "api_name": "Ernesto Escobedo",
+   "api_nat": "USA",
+   "itf_id": 800245380,
+   "itf_name": "Ernesto Escobedo",
+   "itf_nat": "MEX",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000056826,
+   "api_name": "Esteban Gutierrez",
+   "api_nat": "PAN",
+   "itf_id": 800499899,
+   "itf_name": "Esteban Gutierrez Kahn",
+   "itf_nat": "PAN",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000014567,
+   "api_name": "Eudice Wong Chong",
+   "api_nat": "HKG",
+   "itf_id": 800315563,
+   "itf_name": "Eudice Chong",
+   "itf_nat": "HKG",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000083975,
+   "api_name": "Eva Marie Desvignes",
+   "api_nat": "FRA",
+   "itf_id": 800572558,
+   "itf_name": "Eva Marie Desvignes",
+   "itf_nat": "SGP",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000033336,
+   "api_name": "Evelyne Atticia Tiron",
+   "api_nat": "ROU",
+   "itf_id": 800347176,
+   "itf_name": "Evelyne Christelle Atticia Tiron",
+   "itf_nat": "ROU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000097360,
+   "api_name": "Fabrizio Karol Pio",
+   "api_nat": "ITA",
+   "itf_id": 800720948,
+   "itf_name": "Fabrizio Karol Pio Osti",
+   "itf_nat": "ITA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000091538,
+   "api_name": "Facundo Martinez Morel",
+   "api_nat": "PAR",
+   "itf_id": 800691612,
+   "itf_name": "Facundo Martin Martinez Morel",
+   "itf_nat": "PAR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000030232,
+   "api_name": "Fanny Stollar",
+   "api_nat": "HUN",
+   "itf_id": 800337308,
+   "itf_name": "Fanni Stollar",
+   "itf_nat": "HUN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000080217,
+   "api_name": "Federico Gonzalez Benitez",
+   "api_nat": "PAR",
+   "itf_id": 800536030,
+   "itf_name": "Federico Gaston Gonzalez Benitez",
+   "itf_nat": "PAR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000023665,
+   "api_name": "Felipe Assuncao Garla",
+   "api_nat": "BRA",
+   "itf_id": 800361897,
+   "itf_name": "Felipe Garla",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000088353,
+   "api_name": "Felipe Rivadeneira Gallegos",
+   "api_nat": "ECU",
+   "itf_id": 800574851,
+   "itf_name": "Felipe Jose Rivadeneira Gallegos",
+   "itf_nat": "ECU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000071305,
+   "api_name": "Fernanda Rain Contreras",
+   "api_nat": "CHI",
+   "itf_id": 800552717,
+   "itf_name": "Fernanda Rain",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000062740,
+   "api_name": "Fernanda Regalado Macias",
+   "api_nat": "MEX",
+   "itf_id": 800553558,
+   "itf_name": "Fernanda Guadalupe Regalado Macias",
+   "itf_nat": "MEX",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000021177,
+   "api_name": "Filip Peliwo",
+   "api_nat": "CAN",
+   "itf_id": 800314639,
+   "itf_name": "Filip Peliwo",
+   "itf_nat": "POL",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000058441,
+   "api_name": "Fitriadi M Rifqi",
+   "api_nat": "INA",
+   "itf_id": 800436491,
+   "itf_name": "M Rifqi Fitriadi",
+   "itf_nat": "INA",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000079604,
+   "api_name": "Francesca Mattioli",
+   "api_nat": "ITA",
+   "itf_id": 800583540,
+   "itf_name": "Francesca Mattioli",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000017972,
+   "api_name": "Franco Agamenone",
+   "api_nat": "ITA",
+   "itf_id": 800299069,
+   "itf_name": "Franco Agamenone",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000017316,
+   "api_name": "Franjo Raspudic",
+   "api_nat": "BIH",
+   "itf_id": 800257876,
+   "itf_name": "Franjo Raspudic",
+   "itf_nat": "CRO",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000003685,
+   "api_name": "Frederico Gil",
+   "api_nat": "POR",
+   "itf_id": 800223709,
+   "itf_name": "Fred Gil",
+   "itf_nat": "POR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000029617,
+   "api_name": "Gabriel Tumasonis",
+   "api_nat": "BRA",
+   "itf_id": 800360038,
+   "itf_name": "Gabriel Pascotto Tumasonis",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000099592,
+   "api_name": "Gabriele Thomas Brancatelli",
+   "api_nat": "USA",
+   "itf_id": 800460906,
+   "itf_name": "Gabriele Thomas Brancatelli",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000008517,
+   "api_name": "Gerard Granollers",
+   "api_nat": "ESP",
+   "itf_id": 800257262,
+   "itf_name": "Gerard Granollers-Pujol",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000070257,
+   "api_name": "Gianluca Bellezza",
+   "api_nat": "ITA",
+   "itf_id": 800393977,
+   "itf_name": "Gianluca Bellezza Quater",
+   "itf_nat": "ITA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000026356,
+   "api_name": "Greetje Minnen",
+   "api_nat": "BEL",
+   "itf_id": 800332378,
+   "itf_name": "Greet Minnen",
+   "itf_nat": "BEL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000075039,
+   "api_name": "Guelfo Baldovinetti",
+   "api_nat": "ITA",
+   "itf_id": 800495903,
+   "itf_name": "Guelfo Borghini Baldovinetti",
+   "itf_nat": "ITA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000085972,
+   "api_name": "Hanamichi Carvajal",
+   "api_nat": "CHI",
+   "itf_id": 800533016,
+   "itf_name": "Hanamichi Carvajal Suazo",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000025617,
+   "api_name": "Hao Yuan Ng",
+   "api_nat": "SIN",
+   "itf_id": 800317946,
+   "itf_name": "Hao Yuan Ng",
+   "itf_nat": "SGP",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000113556,
+   "api_name": "Hubert Jakub Plenkiewicz",
+   "api_nat": "POL",
+   "itf_id": 800604236,
+   "itf_name": "Hubert Plenkiewicz",
+   "itf_nat": "POL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000088054,
+   "api_name": "Iannis Miletich",
+   "api_nat": "ARG",
+   "itf_id": 800676565,
+   "itf_name": "Iannis Miletich",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000042123,
+   "api_name": "Ignacio Carou",
+   "api_nat": "URU",
+   "itf_id": 800459204,
+   "itf_name": "Ignacio Carou",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000029610,
+   "api_name": "Igor Ribeiro Marcondes",
+   "api_nat": "BRA",
+   "itf_id": 800409682,
+   "itf_name": "Igor Marcondes",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000060491,
+   "api_name": "Illia Stoliar",
+   "api_nat": "POR",
+   "itf_id": 800362509,
+   "itf_name": "Illia Stoliar",
+   "itf_nat": "UKR",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000007757,
+   "api_name": "Inigo Cervantes",
+   "api_nat": "ESP",
+   "itf_id": 800261394,
+   "itf_name": "Inigo Cervantes Huegun",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000006651,
+   "api_name": "Irina-Camelia Begu",
+   "api_nat": "ROU",
+   "itf_id": 800266692,
+   "itf_name": "Irina-Camelia Begu-Crivoi",
+   "itf_nat": "ROU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000052357,
+   "api_name": "Isaac Nortie Nortey",
+   "api_nat": "GHA",
+   "itf_id": 800366053,
+   "itf_name": "Isaac Nortey",
+   "itf_nat": "GHA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000014629,
+   "api_name": "Iva Primorac",
+   "api_nat": "CRO",
+   "itf_id": 800330555,
+   "itf_name": "Iva Primorac Pavicic",
+   "itf_nat": "CRO",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000023532,
+   "api_name": "Ivar Aramburu Contreras",
+   "api_nat": "MEX",
+   "itf_id": 800334163,
+   "itf_name": "Ivar Jose Aramburu Contreras",
+   "itf_nat": "MEX",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000065337,
+   "api_name": "Jacob Waretti",
+   "api_nat": "USA",
+   "itf_id": 800556605,
+   "itf_name": "Jacob Wareti",
+   "itf_nat": "USA",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000029594,
+   "api_name": "Jaime Fermosell Delgado",
+   "api_nat": "ESP",
+   "itf_id": 800336478,
+   "itf_name": "Jaime Fermosell",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000027058,
+   "api_name": "Jakup Gewert",
+   "api_nat": "POL",
+   "itf_id": 800311149,
+   "itf_name": "Jakub Gewert",
+   "itf_nat": "POL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000026421,
+   "api_name": "Jan Choinski",
+   "api_nat": "GBR",
+   "itf_id": 800330629,
+   "itf_name": "Jan Choinski",
+   "itf_nat": "GER",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000014745,
+   "api_name": "Jason Murray Kubler",
+   "api_nat": "AUS",
+   "itf_id": 800286440,
+   "itf_name": "Jason Kubler",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000031358,
+   "api_name": "Jaume Antoni Munar Clar",
+   "api_nat": "ESP",
+   "itf_id": 800331327,
+   "itf_name": "Jaume Munar",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000019877,
+   "api_name": "Jea Moon Lee",
+   "api_nat": "KOR",
+   "itf_id": 800157226,
+   "itf_name": "Jeamoon Lee",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000030900,
+   "api_name": "Jean Thirouin",
+   "api_nat": "USA",
+   "itf_id": 800381876,
+   "itf_name": "Jean Thirouin",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000116984,
+   "api_name": "Jeffrey Strydom",
+   "api_nat": "AUS",
+   "itf_id": 800707189,
+   "itf_name": "Jeffrey Strydom",
+   "itf_nat": "RSA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000017788,
+   "api_name": "Ji Sung Nam",
+   "api_nat": "KOR",
+   "itf_id": 800157382,
+   "itf_name": "Jisung Nam",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000054677,
+   "api_name": "Jimar Gerald Gonzalez",
+   "api_nat": "CHI",
+   "itf_id": 800446335,
+   "itf_name": "Jimar Geraldine Gerald Gonzalez",
+   "itf_nat": "CHI",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000088874,
+   "api_name": "Joan Nadal",
+   "api_nat": "ESP",
+   "itf_id": 800568579,
+   "itf_name": "Joan Nadal Vives",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000025744,
+   "api_name": "Joel Link",
+   "api_nat": "GER",
+   "itf_id": 800349304,
+   "itf_name": "Joel Vincent Link",
+   "itf_nat": "GER",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000061183,
+   "api_name": "Joelle Steur",
+   "api_nat": "GER",
+   "itf_id": 800464256,
+   "itf_name": "Joelle Lilly Sophie Steur",
+   "itf_nat": "GER",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000034964,
+   "api_name": "Jordan Correia Passos Do Carmo",
+   "api_nat": "BRA",
+   "itf_id": 800365742,
+   "itf_name": "Jordan Correia",
+   "itf_nat": "BRA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000029036,
+   "api_name": "Jordi Arconada",
+   "api_nat": "ARG",
+   "itf_id": 800357004,
+   "itf_name": "Jordi Arconada",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000024069,
+   "api_name": "Jorge Brian Panta Herreros",
+   "api_nat": "PER",
+   "itf_id": 800347642,
+   "itf_name": "Jorge Brian Panta",
+   "itf_nat": "PER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000059616,
+   "api_name": "Jorge Olaya",
+   "api_nat": "MEX",
+   "itf_id": 800396680,
+   "itf_name": "Jorge Alejandro Olaya",
+   "itf_nat": "MEX",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000026627,
+   "api_name": "Jose Fco. Vidal Azorin",
+   "api_nat": "ESP",
+   "itf_id": 800298537,
+   "itf_name": "Jose Fco Vidal Azorin",
+   "itf_nat": "ESP",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000046749,
+   "api_name": "Juan Carlos Manuel Aguilar",
+   "api_nat": "CAN",
+   "itf_id": 800354359,
+   "itf_name": "Juan Carlos Aguilar",
+   "itf_nat": "CAN",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000082135,
+   "api_name": "Juan Diego Rojas",
+   "api_nat": "ECU",
+   "itf_id": 800533694,
+   "itf_name": "Juan Diego Rojas Mora",
+   "itf_nat": "ECU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000117779,
+   "api_name": "Juan Escabias",
+   "api_nat": "ESP",
+   "itf_id": 800677177,
+   "itf_name": "Juan Escabias Perez De Madrid",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000055021,
+   "api_name": "Juan Ignacio Batalla",
+   "api_nat": "MEX",
+   "itf_id": 800443636,
+   "itf_name": "Juan Ignacio Batalla Diez",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000082261,
+   "api_name": "Juan Martin Fumeaux",
+   "api_nat": "URU",
+   "itf_id": 800519087,
+   "itf_name": "Juan Martin Fumeaux Buenaventura",
+   "itf_nat": "URU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000090961,
+   "api_name": "Juan Trujillo Hernandez",
+   "api_nat": "COL",
+   "itf_id": 800576130,
+   "itf_name": "Juan Esteban Trujillo Hernandez",
+   "itf_nat": "COL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000049066,
+   "api_name": "Julie Belgraver",
+   "api_nat": "NED",
+   "itf_id": 800412680,
+   "itf_name": "Julie Belgraver",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000017122,
+   "api_name": "Julieta Estable",
+   "api_nat": "ARG",
+   "itf_id": 800374644,
+   "itf_name": "Julieta Lara Estable",
+   "itf_nat": "ARG",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000088200,
+   "api_name": "Julio Cesar Porras",
+   "api_nat": "ESP",
+   "itf_id": 800678090,
+   "itf_name": "Julio Cesar Porras",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000088574,
+   "api_name": "Julius Seifert",
+   "api_nat": "GER",
+   "itf_id": 800545240,
+   "itf_name": "Julius Christian Seifert",
+   "itf_nat": "GER",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000016999,
+   "api_name": "Jung-Woong Na",
+   "api_nat": "KOR",
+   "itf_id": 800697424,
+   "itf_name": "Jungwoong Na",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000058437,
+   "api_name": "Junior Tavarez Pichardo",
+   "api_nat": "DOM",
+   "itf_id": 800650431,
+   "itf_name": "Junior Tavarez",
+   "itf_nat": "DOM",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000045072,
+   "api_name": "Kamilla Rakhimova",
+   "api_nat": "UZB",
+   "itf_id": 800402961,
+   "itf_name": "Kamilla Rakhimova",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000042995,
+   "api_name": "Kareem Allaf",
+   "api_nat": "SYR",
+   "itf_id": 800376005,
+   "itf_name": "Kareem Al Allaf",
+   "itf_nat": "SYR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000066852,
+   "api_name": "Kaya Arinc",
+   "api_nat": "USA",
+   "itf_id": 800497664,
+   "itf_name": "Kaya Arinc",
+   "itf_nat": "TUR",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000017003,
+   "api_name": "Kaza Vinayak Sharma",
+   "api_nat": "IND",
+   "itf_id": 800290029,
+   "itf_name": "Vinayak Sharma Kaza",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000069232,
+   "api_name": "Kelly Vargas Gonzalez",
+   "api_nat": "COL",
+   "itf_id": 800533194,
+   "itf_name": "Kelly Loana Vargas Gonzalez",
+   "itf_nat": "COL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000030309,
+   "api_name": "Kento Tagashira",
+   "api_nat": "JPN",
+   "itf_id": 800157486,
+   "itf_name": "Kent Tagashira",
+   "itf_nat": "JPN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000028774,
+   "api_name": "Khumoun Sultanov",
+   "api_nat": "UZB",
+   "itf_id": 800316397,
+   "itf_name": "Khumoyun Sultanov",
+   "itf_nat": "UZB",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000085425,
+   "api_name": "Kirill Kolganov",
+   "api_nat": "KAZ",
+   "itf_id": 800459016,
+   "itf_name": "Kolganov Kirill",
+   "itf_nat": "KAZ",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000051086,
+   "api_name": "Kousuke Ogura",
+   "api_nat": "JPN",
+   "itf_id": 800334692,
+   "itf_name": "Kosuke Ogura",
+   "itf_nat": "JPN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000081998,
+   "api_name": "Lakshmi Prabha Arunkumar",
+   "api_nat": "IND",
+   "itf_id": 800588557,
+   "itf_name": "Arunkumar Lakshmi Prabha",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000001930,
+   "api_name": "Lamine Ouahab",
+   "api_nat": "MAR",
+   "itf_id": 800837036,
+   "itf_name": "Lamine Ouahab",
+   "itf_nat": "ESP",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000009857,
+   "api_name": "Lesya Tsurenko",
+   "api_nat": "UKR",
+   "itf_id": 800269685,
+   "itf_name": "Lesia Tsurenko",
+   "itf_nat": "UKR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000049081,
+   "api_name": "Leylah Annie Fernandez",
+   "api_nat": "CAN",
+   "itf_id": 800400685,
+   "itf_name": "Leylah Fernandez",
+   "itf_nat": "CAN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000035803,
+   "api_name": "Liang-Yu Lin",
+   "api_nat": "TPE",
+   "itf_id": 800356480,
+   "itf_name": "Liang Yu Richard Lin",
+   "itf_nat": "TPE",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000083428,
+   "api_name": "Lohithaksha Bathrinath",
+   "api_nat": "IND",
+   "itf_id": 800532318,
+   "itf_name": "Lohith Aksha Bathrinath",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000083316,
+   "api_name": "Lorenzo Claverie",
+   "api_nat": "VEN",
+   "itf_id": 800521213,
+   "itf_name": "Lorenzo Claverie",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000093402,
+   "api_name": "Luca Lemaitre",
+   "api_nat": "MEX",
+   "itf_id": 800544864,
+   "itf_name": "Luca Lemaitre Vilchis",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000055501,
+   "api_name": "Lucas Krainer",
+   "api_nat": "AUT",
+   "itf_id": 800400834,
+   "itf_name": "Lukas Krainer",
+   "itf_nat": "AUT",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000046972,
+   "api_name": "Luciano Carraro",
+   "api_nat": "ARG",
+   "itf_id": 800459205,
+   "itf_name": "Luciano Carraro",
+   "itf_nat": "ITA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000107511,
+   "api_name": "Ludvig Fredrik Hede",
+   "api_nat": "SWE",
+   "itf_id": 800586542,
+   "itf_name": "Ludvig Hede",
+   "itf_nat": "SWE",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000092250,
+   "api_name": "Luis Ferraz Sandoval Carvalho",
+   "api_nat": "BRA",
+   "itf_id": 800562233,
+   "itf_name": "Luis Felipe Ferraz Sandoval Carvalho",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000028498,
+   "api_name": "Luis Gomez",
+   "api_nat": "PAN",
+   "itf_id": 800774179,
+   "itf_name": "Luis Carlos Gomez Navarro",
+   "itf_nat": "PAN",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000059450,
+   "api_name": "Lynelle En Tong Lim",
+   "api_nat": "SIN",
+   "itf_id": 800467386,
+   "itf_name": "Lynelle En Tong Lim",
+   "itf_nat": "SGP",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000098903,
+   "api_name": "Maan Kesarwani",
+   "api_nat": "IND",
+   "itf_id": 800696186,
+   "itf_name": "Maan Kesharwani",
+   "itf_nat": "IND",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000094055,
+   "api_name": "Manas Manoj Dhamne",
+   "api_nat": "IND",
+   "itf_id": 800564420,
+   "itf_name": "Manas Dhamne",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000056845,
+   "api_name": "Manfred Brandes Vogt",
+   "api_nat": "MEX",
+   "itf_id": 800527192,
+   "itf_name": "Manfred Brandes",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000080183,
+   "api_name": "Marat Sharipov (RUS)",
+   "api_nat": "RUS",
+   "itf_id": 800412197,
+   "itf_name": "Marat Sharipov",
+   "itf_nat": "RUS",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000065735,
+   "api_name": "Marcelo Sepulveda",
+   "api_nat": "MEX",
+   "itf_id": 800434781,
+   "itf_name": "Marcelo Sepulveda Garza",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000104779,
+   "api_name": "Maria Carbone dos Santos",
+   "api_nat": "BRA",
+   "itf_id": 800713288,
+   "itf_name": "Maria Eduarda Carbone dos Santos",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000043326,
+   "api_name": "Maria Kozyreva",
+   "api_nat": "RUS",
+   "itf_id": 800341363,
+   "itf_name": "Mariia Kozyreva",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000000438,
+   "api_name": "Maria-Jose Martinez Sanchez",
+   "api_nat": "ESP",
+   "itf_id": 800298549,
+   "itf_name": "Maria Martinez Martinez",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000053310,
+   "api_name": "Marianne Argyrokastriti",
+   "api_nat": "GRE",
+   "itf_id": 800424202,
+   "itf_name": "Marianna Argyrokastriti",
+   "itf_nat": "GRE",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000026049,
+   "api_name": "Mario Urquidi",
+   "api_nat": "USA",
+   "itf_id": 800294507,
+   "itf_name": "Mario Urquidi",
+   "itf_nat": "MEX",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000086916,
+   "api_name": "Marko Maksimovic",
+   "api_nat": "BIH",
+   "itf_id": 800535720,
+   "itf_name": "Marko Maksimovic",
+   "itf_nat": "SRB",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000084561,
+   "api_name": "Marko Topo",
+   "api_nat": "SRB",
+   "itf_id": 800441401,
+   "itf_name": "Marko Topo",
+   "itf_nat": "GER",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000088903,
+   "api_name": "Markus Malaszszak",
+   "api_nat": "GER",
+   "itf_id": 800671618,
+   "itf_name": "Markus Malaszszak",
+   "itf_nat": "THA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000080390,
+   "api_name": "Martin Vergara Del Puerto",
+   "api_nat": "PAR",
+   "itf_id": 800533078,
+   "itf_name": "Martin Antonio Vergara del Puerto",
+   "itf_nat": "PAR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000090014,
+   "api_name": "Massimo Del Carmine",
+   "api_nat": "ITA",
+   "itf_id": 800655599,
+   "itf_name": "Massimo Junior Del Carmine",
+   "itf_nat": "ITA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000057267,
+   "api_name": "Mateo Vereau",
+   "api_nat": "PER",
+   "itf_id": 800528967,
+   "itf_name": "Mateo Vereau Melendez",
+   "itf_nat": "PER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000035644,
+   "api_name": "Mathieu Perchicot",
+   "api_nat": "FRA",
+   "itf_id": 800343288,
+   "itf_name": "Matthieu Perchicot",
+   "itf_nat": "FRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000058804,
+   "api_name": "Matias Olivero",
+   "api_nat": "CHI",
+   "itf_id": 800532116,
+   "itf_name": "Matias Olivero Vidal",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000127593,
+   "api_name": "Matias Rivero",
+   "api_nat": "BOL",
+   "itf_id": 800741937,
+   "itf_name": "Matias Rivero Villena",
+   "itf_nat": "BOL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000035469,
+   "api_name": "Matthew Christopher Romios",
+   "api_nat": "AUS",
+   "itf_id": 800407317,
+   "itf_name": "Matthew Romios",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000056591,
+   "api_name": "Matthew Hulme",
+   "api_nat": "AUS",
+   "itf_id": 800704008,
+   "itf_name": "Matt Hulme",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000066218,
+   "api_name": "Mauricio Gutierrez De Rutte",
+   "api_nat": "PER",
+   "itf_id": 800530673,
+   "itf_name": "Mauricio Gutierrez",
+   "itf_nat": "PER",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000024650,
+   "api_name": "Mauricio Resendiz Dominguez",
+   "api_nat": "MEX",
+   "itf_id": 800362641,
+   "itf_name": "Mauricio Resendiz",
+   "itf_nat": "MEX",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000054207,
+   "api_name": "Maxime Cressy",
+   "api_nat": "USA",
+   "itf_id": 800333789,
+   "itf_name": "Maxime Cressy",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000088202,
+   "api_name": "Melinda Biro",
+   "api_nat": "ROU",
+   "itf_id": 800571706,
+   "itf_name": "Melinda Biro",
+   "itf_nat": "HUN",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000069231,
+   "api_name": "Melisa Ercan",
+   "api_nat": "TUR",
+   "itf_id": 800505308,
+   "itf_name": "Melisa Ercan",
+   "itf_nat": "AUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000000900,
+   "api_name": "Michael Quintero",
+   "api_nat": "COL",
+   "itf_id": 800631048,
+   "itf_name": "Michael Quintero Aguilar",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000031951,
+   "api_name": "Michail Pervolarakis",
+   "api_nat": "GRE",
+   "itf_id": 800322825,
+   "itf_name": "Michail Pervolarakis",
+   "itf_nat": "CYP",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000095340,
+   "api_name": "Miguel Angel Sarria",
+   "api_nat": "COL",
+   "itf_id": 800533250,
+   "itf_name": "Miguel Angel Sarria Mondragon",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000086540,
+   "api_name": "Miguel Mateo Larrea",
+   "api_nat": "ECU",
+   "itf_id": 800873481,
+   "itf_name": "Miguel Mateo",
+   "itf_nat": "ECU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000059139,
+   "api_name": "Milledge Cossu",
+   "api_nat": "USA",
+   "itf_id": 800504359,
+   "itf_name": "Milledge Galphin Cossu",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000020548,
+   "api_name": "Min-Kyu Song",
+   "api_nat": "KOR",
+   "itf_id": 800285051,
+   "itf_name": "Minkyu Song",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000027105,
+   "api_name": "Minhtuan Pham",
+   "api_nat": "VIE",
+   "itf_id": 800326055,
+   "itf_name": "Minh Tuan Pham",
+   "itf_nat": "VIE",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000025082,
+   "api_name": "Mousa Zayed",
+   "api_nat": "QAT",
+   "itf_id": 800291453,
+   "itf_name": "Mousa Shanan Zayed",
+   "itf_nat": "QAT",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000027783,
+   "api_name": "Mukund Sasikumar",
+   "api_nat": "IND",
+   "itf_id": 800338328,
+   "itf_name": "Sasikumar Mukund",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000091837,
+   "api_name": "Murilo Burckhardt",
+   "api_nat": "BRA",
+   "itf_id": 800546213,
+   "itf_name": "Murilo Antunes Burckhardt",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000117881,
+   "api_name": "Mustafa Ege Sik",
+   "api_nat": "TUR",
+   "itf_id": 800626993,
+   "itf_name": "Mustafa Ege Sik",
+   "itf_nat": "AUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000106297,
+   "api_name": "Mustapha El Natour",
+   "api_nat": "LIB",
+   "itf_id": 800510447,
+   "itf_name": "Mustapha El Natour",
+   "itf_nat": "LBN",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000055976,
+   "api_name": "Muthu Senthilkumar",
+   "api_nat": "IND",
+   "itf_id": 800419914,
+   "itf_name": "Muthu Aadhitiya Senthilkumar",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000043646,
+   "api_name": "Muzingaye Dickson Andile Sibanda",
+   "api_nat": "ZIM",
+   "itf_id": 800379689,
+   "itf_name": "Muzi Sibanda",
+   "itf_nat": "ZIM",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000005885,
+   "api_name": "N. Vijay Sundar Prashanth",
+   "api_nat": "IND",
+   "itf_id": 800225215,
+   "itf_name": "N Vijay Sundar Prashanth",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000010363,
+   "api_name": "N.Sriram Balaji",
+   "api_nat": "IND",
+   "itf_id": 800263434,
+   "itf_name": "N Sriram Balaji",
+   "itf_nat": "IND",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000008859,
+   "api_name": "Nadiya Kichenok",
+   "api_nat": "UKR",
+   "itf_id": 800274443,
+   "itf_name": "Nadiia Kichenok",
+   "itf_nat": "UKR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000011976,
+   "api_name": "Nadiya Kolb",
+   "api_nat": "UKR",
+   "itf_id": 800301234,
+   "itf_name": "Nadiia Kolb",
+   "itf_nat": "UKR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000010816,
+   "api_name": "Natela Dzalamidze",
+   "api_nat": "GEO",
+   "itf_id": 800287847,
+   "itf_name": "Natela Dzalamidze",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000046712,
+   "api_name": "Niccolo Inserra",
+   "api_nat": "ITA",
+   "itf_id": 800342207,
+   "itf_name": "Nicolo Inserra",
+   "itf_nat": "ITA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000031036,
+   "api_name": "Nicholas Alexander Reyes",
+   "api_nat": "USA",
+   "itf_id": 800311851,
+   "itf_name": "Nicholas Reyes",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000044301,
+   "api_name": "Nicholas S. Hu",
+   "api_nat": "USA",
+   "itf_id": 800336299,
+   "itf_name": "Nicholas S Hu",
+   "itf_nat": "USA",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000035418,
+   "api_name": "Nicolas Ancedy",
+   "api_nat": "GUD",
+   "itf_id": 800362011,
+   "itf_name": "Nicolas Ancedy",
+   "itf_nat": "GLP",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000127600,
+   "api_name": "Nicolas Ciancaglini",
+   "api_nat": "BOL",
+   "itf_id": 800644080,
+   "itf_name": "Nicolas Ciancaglini Rivera",
+   "itf_nat": "BOL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000072364,
+   "api_name": "Nicolas Herrero",
+   "api_nat": "ESP",
+   "itf_id": 800529909,
+   "itf_name": "Nicolas Herrero Cuesta",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000038836,
+   "api_name": "Nicolas Iraira",
+   "api_nat": "CHI",
+   "itf_id": 800761759,
+   "itf_name": "Nicolas Iraira Guzman",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000089843,
+   "api_name": "Nicolas Villalon",
+   "api_nat": "CHI",
+   "itf_id": 800533962,
+   "itf_name": "Nicolas Villalon Valdes",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000015504,
+   "api_name": "Nicole Fossa Huergo",
+   "api_nat": "ITA",
+   "itf_id": 800329813,
+   "itf_name": "Nicole Fossa Huergo",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000011991,
+   "api_name": "Nicole Melichar",
+   "api_nat": "USA",
+   "itf_id": 800294511,
+   "itf_name": "Nicole Melichar-Martinez",
+   "itf_nat": "USA",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000014304,
+   "api_name": "Nicoleta Dascalu",
+   "api_nat": "ROU",
+   "itf_id": 800329754,
+   "itf_name": "Nicoleta-Catalina Dascalu",
+   "itf_nat": "ROU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000011325,
+   "api_name": "Noelia Zeballos",
+   "api_nat": "BOL",
+   "itf_id": 800308003,
+   "itf_name": "Noelia Zeballos Melgar",
+   "itf_nat": "BOL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000073272,
+   "api_name": "Obrad Markovski",
+   "api_nat": "SRB",
+   "itf_id": 800370155,
+   "itf_name": "Obrad Markovski",
+   "itf_nat": "MKD",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000039596,
+   "api_name": "Oezen Usakli",
+   "api_nat": "TUR",
+   "itf_id": 800652603,
+   "itf_name": "Ozen Usakli",
+   "itf_nat": "TUR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000074340,
+   "api_name": "Olga Bienzobas Fernandez",
+   "api_nat": "ESP",
+   "itf_id": 800537809,
+   "itf_name": "Olga Bienzobas Fernandez Sancho",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000028071,
+   "api_name": "Oliver Anderson",
+   "api_nat": "AUS",
+   "itf_id": 800771048,
+   "itf_name": "Oliver Clark Anderson",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000073821,
+   "api_name": "Olivia Lincer",
+   "api_nat": "POL",
+   "itf_id": 800562670,
+   "itf_name": "Olivia Lincer",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000086466,
+   "api_name": "Omar Suarez",
+   "api_nat": "ECU",
+   "itf_id": 800713080,
+   "itf_name": "Omar Suarez Berrezueta",
+   "itf_nat": "ECU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000023981,
+   "api_name": "Osni Nery Junior",
+   "api_nat": "BRA",
+   "itf_id": 800367258,
+   "itf_name": "Osni Junior",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000117852,
+   "api_name": "Oswaldo Reyes Tirado",
+   "api_nat": "MEX",
+   "itf_id": 800675272,
+   "itf_name": "Oswaldo Alejandro Reyes Tirado",
+   "itf_nat": "MEX",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000106588,
+   "api_name": "Pablo Aunion",
+   "api_nat": "ESP",
+   "itf_id": 800650699,
+   "itf_name": "Pablo Aunion Duran",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000077306,
+   "api_name": "Pablo Masjuan Ginel",
+   "api_nat": "ESP",
+   "itf_id": 800555438,
+   "itf_name": "Pablo Masjuan",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000119236,
+   "api_name": "Pablo Robledo",
+   "api_nat": "COL",
+   "itf_id": 800630402,
+   "itf_name": "Pablo Robledo Hoyos",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 710000023228,
+   "api_name": "Paige Mary Hourigan",
+   "api_nat": "NZL",
+   "itf_id": 800337033,
+   "itf_name": "Paige Hourigan",
+   "itf_nat": "NZL",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000017696,
+   "api_name": "Patcharin Cheapchadej",
+   "api_nat": "THA",
+   "itf_id": 800346860,
+   "itf_name": "Patcharin Cheapchandej",
+   "itf_nat": "THA",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000006875,
+   "api_name": "Paterne Mamata",
+   "api_nat": "FRA",
+   "itf_id": 800739622,
+   "itf_name": "Paterne Mamata",
+   "itf_nat": "CGO",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000029883,
+   "api_name": "Paul Oosterbaan",
+   "api_nat": "USA",
+   "itf_id": 800336523,
+   "itf_name": "Paul C Oosterbaan",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000066376,
+   "api_name": "Paulo Castillo",
+   "api_nat": "ECU",
+   "itf_id": 800533750,
+   "itf_name": "Paulo Castillo Martinez",
+   "itf_nat": "ECU",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000074369,
+   "api_name": "Paulo Knippling",
+   "api_nat": "BRA",
+   "itf_id": 800521019,
+   "itf_name": "Paulo Knippling",
+   "itf_nat": "GER",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000067172,
+   "api_name": "Paulo Saraiva Dos Santos",
+   "api_nat": "BRA",
+   "itf_id": 800520989,
+   "itf_name": "Paulo Andre Saraiva Dos Santos",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000027358,
+   "api_name": "Pedro Martinez Portero",
+   "api_nat": "ESP",
+   "itf_id": 800341967,
+   "itf_name": "Pedro Martinez",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000092050,
+   "api_name": "Peter Buldorini",
+   "api_nat": "ITA",
+   "itf_id": 800479455,
+   "itf_name": "Peter Buldorini",
+   "itf_nat": "IRL",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000086596,
+   "api_name": "Petr Vojtech",
+   "api_nat": "CZE",
+   "itf_id": 800534176,
+   "itf_name": "Vojtech Petr",
+   "itf_nat": "CZE",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000012876,
+   "api_name": "Philipp Davydenko",
+   "api_nat": "RUS",
+   "itf_id": 800294087,
+   "itf_name": "Philip Davydenko",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000051578,
+   "api_name": "Piero Manola",
+   "api_nat": "ITA",
+   "itf_id": 800365886,
+   "itf_name": "Pietro Manola",
+   "itf_nat": "ITA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000013872,
+   "api_name": "Prarthana Thombare",
+   "api_nat": "IND",
+   "itf_id": 800295752,
+   "itf_name": "Prarthana G Thombare",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000024843,
+   "api_name": "Pruchya Isarow",
+   "api_nat": "THA",
+   "itf_id": 800314195,
+   "itf_name": "Pruchya Isaro",
+   "itf_nat": "THA",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000022555,
+   "api_name": "Quentin Robert (1994)",
+   "api_nat": "FRA",
+   "itf_id": 800298005,
+   "itf_name": "Quentin Robert",
+   "itf_nat": "REU",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000059486,
+   "api_name": "Raul Joel Andrin Teichmann",
+   "api_nat": "SUI",
+   "itf_id": 800407542,
+   "itf_name": "Raul Teichmann",
+   "itf_nat": "SUI",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000096283,
+   "api_name": "Ricardo Ledesma Candelo",
+   "api_nat": "ECU",
+   "itf_id": 800717131,
+   "itf_name": "Ricardo Alejandro Ledesma Candelo",
+   "itf_nat": "ECU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000115770,
+   "api_name": "Ricardo Ramos Vargas",
+   "api_nat": "PER",
+   "itf_id": 800655582,
+   "itf_name": "Ricardo sebastian ramos vargas",
+   "itf_nat": "PER",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000014884,
+   "api_name": "Ricardo Rodriguez-Pace",
+   "api_nat": "VEN",
+   "itf_id": 800292680,
+   "itf_name": "Ricardo Rodriguez",
+   "itf_nat": "VEN",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000002139,
+   "api_name": "Ricardo Villacorta-Alonso",
+   "api_nat": "ESP",
+   "itf_id": 800712780,
+   "itf_name": "Ricardo Villacorta",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000043919,
+   "api_name": "Riley H. Reist",
+   "api_nat": "USA",
+   "itf_id": 800336538,
+   "itf_name": "Riley H Reist",
+   "itf_nat": "USA",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000029293,
+   "api_name": "Roy De Valk",
+   "api_nat": "NED",
+   "itf_id": 800311569,
+   "itf_name": "Roy Sarut De Valk",
+   "itf_nat": "NED",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000022459,
+   "api_name": "Roy Hobbs",
+   "api_nat": "SIN",
+   "itf_id": 800281213,
+   "itf_name": "Roy Hobbs",
+   "itf_nat": "SGP",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000018243,
+   "api_name": "Rushri Wijesundera",
+   "api_nat": "SRI",
+   "itf_id": 800369652,
+   "itf_name": "Rushri Wijesundera",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000014201,
+   "api_name": "Sai Chamarthi",
+   "api_nat": "IND",
+   "itf_id": 800315087,
+   "itf_name": "Sai Samhitha Chamarthi",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000008753,
+   "api_name": "Saketh-Sai Myneni",
+   "api_nat": "IND",
+   "itf_id": 800263039,
+   "itf_name": "Saketh Myneni",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000034707,
+   "api_name": "Sam Longhurst",
+   "api_nat": "AUS",
+   "itf_id": 800358795,
+   "itf_name": "Sam Edward Longhurst",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000066479,
+   "api_name": "Sana Garakani",
+   "api_nat": "IRI",
+   "itf_id": 800512862,
+   "itf_name": "Sana Garakani",
+   "itf_nat": "POR",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000038876,
+   "api_name": "Santiago Rodriguez Taverna",
+   "api_nat": "ARG",
+   "itf_id": 800459192,
+   "itf_name": "Santiago Fa Rodriguez Taverna",
+   "itf_nat": "ARG",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000058719,
+   "api_name": "Sebastian Grundtvig",
+   "api_nat": "DEN",
+   "itf_id": 800374779,
+   "itf_name": "Sebastian Grundtvig Jorgensen",
+   "itf_nat": "DEN",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000098126,
+   "api_name": "Sehyuk Cho",
+   "api_nat": "KOR",
+   "itf_id": 800583662,
+   "itf_name": "Se Hyuk Cho",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000104200,
+   "api_name": "Sergio Hernandez",
+   "api_nat": "COL",
+   "itf_id": 800446492,
+   "itf_name": "Sergio Luis Hernandez Ramirez",
+   "itf_nat": "COL",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000056429,
+   "api_name": "Shaheed Alam",
+   "api_nat": "SIN",
+   "itf_id": 800425306,
+   "itf_name": "Shaheed Alam",
+   "itf_nat": "SGP",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000018457,
+   "api_name": "Shalva Dzhanashia",
+   "api_nat": "RUS",
+   "itf_id": 800297040,
+   "itf_name": "Shalva Dzhanashiya",
+   "itf_nat": "RUS",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000030395,
+   "api_name": "Shokhrukh Abdumalikov",
+   "api_nat": "UZB",
+   "itf_id": 800354700,
+   "itf_name": "Shohruh Abdumalikov",
+   "itf_nat": "UZB",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000060648,
+   "api_name": "Skander Ben Fraj",
+   "api_nat": "TUN",
+   "itf_id": 800532424,
+   "itf_name": "Skander Ben Fraj",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000073707,
+   "api_name": "Sofia Da Cruz Mendonca",
+   "api_nat": "BRA",
+   "itf_id": 800546416,
+   "itf_name": "Sofia Mendonca",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000091182,
+   "api_name": "Sofia Montesinos",
+   "api_nat": "ESP",
+   "itf_id": 800767936,
+   "itf_name": "Sofia Montesinos Vilanova",
+   "itf_nat": "ESP",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000028762,
+   "api_name": "Soon-Woo Kwon",
+   "api_nat": "KOR",
+   "itf_id": 800368362,
+   "itf_name": "Soonwoo Kwon",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000068624,
+   "api_name": "Tai Sach",
+   "api_nat": "AUS",
+   "itf_id": 800513443,
+   "itf_name": "Tai Leonard Sach",
+   "itf_nat": "AUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000084466,
+   "api_name": "Taly Licht",
+   "api_nat": "USA",
+   "itf_id": 800602883,
+   "itf_name": "Taly Licht",
+   "itf_nat": "URU",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000075658,
+   "api_name": "Taym Alazmeh",
+   "api_nat": "SYR",
+   "itf_id": 800452472,
+   "itf_name": "Taym Al Azmeh",
+   "itf_nat": "GER",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000000918,
+   "api_name": "Teimuraz Gabashvili",
+   "api_nat": "RUS",
+   "itf_id": 800222136,
+   "itf_name": "Teymuraz Gabashvili",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000022069,
+   "api_name": "Thai Kwiatkowski",
+   "api_nat": "USA",
+   "itf_id": 800324118,
+   "itf_name": "Thai-Son Kwiatkowski",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000099464,
+   "api_name": "Thomas Menzel",
+   "api_nat": "CHI",
+   "itf_id": 800592944,
+   "itf_name": "Thomas Enrique Menzel Piccioli",
+   "itf_nat": "CHI",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000032844,
+   "api_name": "Thomas Setodji",
+   "api_nat": "TOG",
+   "itf_id": 800356058,
+   "itf_name": "Thomas Setodji",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000090639,
+   "api_name": "Tian Jialin",
+   "api_nat": "CHN",
+   "itf_id": 800599013,
+   "itf_name": "Jialin Tian",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000074077,
+   "api_name": "Tiantsoa Rakotomanga Rajaonah",
+   "api_nat": "FRA",
+   "itf_id": 800507833,
+   "itf_name": "Tiantsoa Sarah Rakotomanga Rajaonah",
+   "itf_nat": "FRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000055257,
+   "api_name": "Timofey Skatov",
+   "api_nat": "KAZ",
+   "itf_id": 800392230,
+   "itf_name": "Timofey Skatov",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000073399,
+   "api_name": "Toby Alex Kodat",
+   "api_nat": "USA",
+   "itf_id": 800417375,
+   "itf_name": "Toby Kodat",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000059846,
+   "api_name": "Tomas Antonio Serrano Luis",
+   "api_nat": "POR",
+   "itf_id": 800510502,
+   "itf_name": "Tomas Luis",
+   "itf_nat": "POR",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000023075,
+   "api_name": "Tomas Lipovsek Puches",
+   "api_nat": "SLO",
+   "itf_id": 800317779,
+   "itf_name": "Tomas Lipovsek Puches",
+   "itf_nat": "ARG",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000031919,
+   "api_name": "Vaidehi Chaudhari",
+   "api_nat": "IND",
+   "itf_id": 800451412,
+   "itf_name": "Vaidehee Chaudhari",
+   "itf_nat": "IND",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000036594,
+   "api_name": "Valentin Vacherot",
+   "api_nat": "MON",
+   "itf_id": 800338435,
+   "itf_name": "Valentin Vacherot",
+   "itf_nat": "FRA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000009459,
+   "api_name": "Valeriya Solovyeva",
+   "api_nat": "RUS",
+   "itf_id": 800276353,
+   "itf_name": "Valeria Solovyeva",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000068925,
+   "api_name": "Vanessa Georgiana Popa Teiusanu",
+   "api_nat": "ROU",
+   "itf_id": 800476286,
+   "itf_name": "Vanessa Ioana Georgiana Popa Teiusanu",
+   "itf_nat": "ROU",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000065101,
+   "api_name": "Vanja Dobrnjac",
+   "api_nat": "BIH",
+   "itf_id": 800396432,
+   "itf_name": "Vanja Dobrnjac",
+   "itf_nat": "SRB",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000044510,
+   "api_name": "Varvara Gracheva",
+   "api_nat": "FRA",
+   "itf_id": 800392568,
+   "itf_name": "Varvara Gracheva",
+   "itf_nat": "RUS",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 710000029386,
+   "api_name": "Veronica Miroshnichenko",
+   "api_nat": "RUS",
+   "itf_id": 800339247,
+   "itf_name": "Veronika Miroshnichenko",
+   "itf_nat": "RUS",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000109290,
+   "api_name": "Victor Hugo Remondy Pagotto",
+   "api_nat": "BRA",
+   "itf_id": 800581794,
+   "itf_name": "Victor Pagotto",
+   "itf_nat": "BRA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000027810,
+   "api_name": "Vivian Wolff",
+   "api_nat": "GER",
+   "itf_id": 800355127,
+   "itf_name": "Vivian Wolff",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000026238,
+   "api_name": "Vlad Victor Cornea",
+   "api_nat": "ROU",
+   "itf_id": 800298106,
+   "itf_name": "Victor Vlad Cornea",
+   "itf_nat": "ROU",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000028075,
+   "api_name": "Wei Qiang Zheng",
+   "api_nat": "CHN",
+   "itf_id": 800343848,
+   "itf_name": "Weiqiang Zheng",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000037658,
+   "api_name": "Werapath Sirijatiyaporn",
+   "api_nat": "THA",
+   "itf_id": 800375534,
+   "itf_name": "Werapath Sirijariyaporn",
+   "itf_nat": "THA",
+   "why": "spelling variant"
+  },
+  {
+   "api_id": 700000030840,
+   "api_name": "William Bushamuka",
+   "api_nat": "CGO",
+   "itf_id": 800381315,
+   "itf_name": "William Bushamuka",
+   "itf_nat": "USA",
+   "why": "same name, other country"
+  },
+  {
+   "api_id": 700000104857,
+   "api_name": "William Mroz",
+   "api_nat": "USA",
+   "itf_id": 800737230,
+   "itf_name": "William Mroz Mroz",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000029837,
+   "api_name": "Worarin Kumthonkittikul",
+   "api_nat": "THA",
+   "itf_id": 800862578,
+   "itf_name": "Woravin Kumthonkittikul",
+   "itf_nat": "THA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 710000016926,
+   "api_name": "Xuliu Sun",
+   "api_nat": "CHN",
+   "itf_id": 800325319,
+   "itf_name": "Xu Liu Sun",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000054358,
+   "api_name": "Ye Cong Mo",
+   "api_nat": "CHN",
+   "itf_id": 800472836,
+   "itf_name": "Yecong Mo",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 710000009324,
+   "api_name": "Yingying Duan",
+   "api_nat": "CHN",
+   "itf_id": 800276674,
+   "itf_name": "Ying-Ying Duan",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000009652,
+   "api_name": "Yong-Kyu Lim",
+   "api_nat": "KOR",
+   "itf_id": 800267832,
+   "itf_name": "Yongkyu Lim",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000066499,
+   "api_name": "Younes Lalami Laaroussi",
+   "api_nat": "MAR",
+   "itf_id": 800375446,
+   "itf_name": "Younes Lalami",
+   "itf_nat": "MAR",
+   "why": "extra middle/second name"
+  },
+  {
+   "api_id": 700000028742,
+   "api_name": "Yunseong Chung",
+   "api_nat": "KOR",
+   "itf_id": 800375999,
+   "itf_name": "Yun Seong Chung",
+   "itf_nat": "KOR",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000011742,
+   "api_name": "Yuuya Kibi",
+   "api_nat": "JPN",
+   "itf_id": 800254387,
+   "itf_name": "Yuya Kibi",
+   "itf_nat": "JPN",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000038118,
+   "api_name": "Zachary Garner",
+   "api_nat": "USA",
+   "itf_id": 800385348,
+   "itf_name": "Zach Garner",
+   "itf_nat": "USA",
+   "why": "surname + similar first name"
+  },
+  {
+   "api_id": 700000044182,
+   "api_name": "Zheng Baoluo",
+   "api_nat": "CHN",
+   "itf_id": 800447993,
+   "itf_name": "Baoluo Zheng",
+   "itf_nat": "CHN",
+   "why": "same name"
+  },
+  {
+   "api_id": 700000072810,
+   "api_name": "Zhou Mingzhou",
+   "api_nat": "CHN",
+   "itf_id": 800451722,
+   "itf_name": "Mingzhou Zhou",
+   "itf_nat": "CHN",
+   "why": "same name"
+  }
+ ]
+}
