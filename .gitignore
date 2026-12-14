@@ -14,3 +14,4 @@ docs/schedule.json
 # this and later seasons of the Tennis API files live in the "data" release (scripts/data.sh)
 data/history/*-202[5-9].db
 data/history/*-203[0-9].db
+data/live_stats.json
