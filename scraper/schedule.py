@@ -98,8 +98,8 @@ def pinnacle_now(con, today):
               and i.get("period") == "result" and "Participant" not in (i.get("marketName") or "") and i.get("handicap") is not None}
     out = {}
     tids = sorted({f["tournamentId"] for f in up if f["fixtureId"] in ours})
-    for i in range(0, len(tids), 10):
-        rows = api.get("odds-by-tournaments", gap=1.0, bookmaker="pinnacle", tournamentIds=",".join(map(str, tids[i:i + 10]))) or []
+    for i in range(0, len(tids), 5):                 # OddsPapi takes at most 5 tournaments per request
+        rows = api.get("odds-by-tournaments", gap=1.0, bookmaker="pinnacle", tournamentIds=",".join(map(str, tids[i:i + 5]))) or []
         for f in rows if isinstance(rows, list) else []:
             hit = ours.get(f.get("fixtureId"))
             markets = (((f.get("bookmakerOdds") or {}).get("pinnacle") or {}).get("markets")) or {}
