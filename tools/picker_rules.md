@@ -10,7 +10,9 @@ Surface only: form, head-to-head and averages use matches on the match's surface
    gap justifies a big price. Compare Pinnacle with Elo's fair price.
 4. Overs: avoid when the favourite is much the better player and a blowout is likely, unless the favourite
    has been going three sets a lot lately (three-set rate in the last 10 on the surface).
-5. Skip matches with an integrity concern (players Scott flags).
+5. Integrity concerns (players Scott flags): not an automatic skip. Show the flag; the match can still be
+   a bet when the numbers point to it (the Pagotto/Kicker over was a good spot).
+6. Favourites: few moneyline favourites shorter than -300. Above that price, prefer a total or a pass.
 
 Log
 - 2026-12-14, Blumenau CH50 (Tue): agreed Estevez ML, J. Aguilar Cardozo/L.J. Rodriguez o20.
