@@ -73,7 +73,7 @@ def pinnacle_now(con, today):
     key = os.environ.get("ODDSPAPI_KEY", "").strip()
     if not key:
         return {}
-    from .odds import MARKETS, Api as OddsApi, link_fixtures, wanted
+    from .odds import BOOK, MARKETS, Api as OddsApi, link_fixtures, wanted
     api = OddsApi(key)
     fx = api.get("fixtures", sportId=12, **{"from": today.isoformat(), "to": (today + timedelta(days=2)).isoformat()}) or []
     up = [f for f in fx if f.get("statusId") == 0 and wanted(f)]
@@ -99,10 +99,11 @@ def pinnacle_now(con, today):
     out = {}
     tids = sorted({f["tournamentId"] for f in up if f["fixtureId"] in ours})
     for i in range(0, len(tids), 5):                 # OddsPapi takes at most 5 tournaments per request
-        rows = api.get("odds-by-tournaments", gap=1.0, bookmaker="pinnacle", tournamentIds=",".join(map(str, tids[i:i + 5]))) or []
+        rows = api.get("odds-by-tournaments", gap=1.0, bookmaker=BOOK, tournamentIds=",".join(map(str, tids[i:i + 5]))) or []
         for f in rows if isinstance(rows, list) else []:
             hit = ours.get(f.get("fixtureId"))
-            markets = (((f.get("bookmakerOdds") or {}).get("pinnacle") or {}).get("markets")) or {}
+            books = f.get("bookmakerOdds") or {}
+            markets = ((books.get(BOOK) or books.get("pinnacle") or {}).get("markets")) or {}
             if not hit or not markets:
                 continue
             mid, swapped = hit

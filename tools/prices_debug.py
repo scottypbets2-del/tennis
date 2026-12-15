@@ -16,7 +16,8 @@ if fx:
     print("category names:", sorted({f.get("categoryName") for f in fx if f.get("categoryName")})[:15])
     print("one fixture:", json.dumps({k: fx[0].get(k) for k in ("fixtureId", "statusId", "statusName", "categoryName", "tournamentName", "participant1Name", "startTime", "hasOdds")}))
 tids = sorted({f["tournamentId"] for f in up})[:5]
-rows = api.get("odds-by-tournaments", bookmaker="pinnacle", tournamentIds=",".join(map(str, tids))) if tids else None
+rows = api.get("odds-by-tournaments", bookmaker=O.BOOK, tournamentIds=",".join(map(str, tids))) if tids else None
 print("odds-by-tournaments rows:", len(rows) if isinstance(rows, list) else rows if rows is None else str(rows)[:300])
 if isinstance(rows, list) and rows:
     r = rows[0]; print("row keys:", sorted(r.keys()), "| books:", list((r.get("bookmakerOdds") or {}).keys())[:5])
+print("prices via schedule.pinnacle_now:", len(schedule.pinnacle_now(con, today)))

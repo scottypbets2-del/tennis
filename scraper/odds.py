@@ -23,6 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE = "https://api.oddspapi.io/v4"
+# Pinnacle under the name our OddsPapi plan has it: "pinnacle+30" (30-second delay, fine before a match).
+# The answer keeps prices under the same name; a plan with the real-time feed would use "pinnacle".
+BOOK = os.environ.get("ODDSPAPI_BOOK", "pinnacle+30")
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "odds_state.json"
 MARKETS = ROOT / "data" / "odds_markets.json"
@@ -250,8 +253,9 @@ def run(con, key=None):
                           ORDER BY start_time DESC LIMIT ?""", (TRIES, MAX_PER_RUN)).fetchall()
     done = 0
     for match_id, fid, start, swapped in todo:
-        h = api.get("historical-odds", gap=5.2, fixtureId=fid, bookmakers="pinnacle")
-        pin = (((h or {}).get("bookmakers") or {}).get("pinnacle") or {}).get("markets") or {}
+        h = api.get("historical-odds", gap=5.2, fixtureId=fid, bookmakers=BOOK)
+        books = (h or {}).get("bookmakers") or {}
+        pin = (books.get(BOOK) or books.get("pinnacle") or {}).get("markets") or {}
         summary = summarize(pin, mk, start) if pin else {}
         if swapped:
             summary = flip(summary)
