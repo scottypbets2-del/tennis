@@ -18,3 +18,4 @@ jobs:
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          APITENNIS_KEY: ${{ secrets.APITENNIS_KEY }}
