@@ -56,10 +56,11 @@ def form(pid, s):
         else: break
     l5, p5 = sum(r[1] for r in L[:5]), sum(r[1] for r in L[5:10])
     gm = [r[4] for r in yr if r[4]]
+    three = sum(1 for r in last10 if len(re.findall(r"\d+-\d+", re.sub(r"\(\d+\)|\[[^\]]*\]", "", r[8] or ""))) >= 3 or "[" in (r[8] or ""))
     seq = "".join("W" if r[1] else "L" for r in last10)
     return (f"last10 {w10}-{len(last10) - w10} [{seq}] above-Elo {over:+.1f} | 12m {sum(r[1] for r in yr)}-{len(yr) - sum(r[1] for r in yr)}"
             f" | streak {'W' if L and L[0][1] else 'L'}{streak} | last5 {l5}-{min(5, len(L)) - l5} vs prev5 {p5}-{max(0, min(5, len(L) - 5)) - p5}"
-            f" | avg games {sum(gm) / len(gm):.1f} ({len(gm)})" if gm else f"last10 {w10}-{len(last10) - w10} [{seq}] (few matches)")
+            f" | 3-setters {three}/{len(last10)} | avg games {sum(gm) / len(gm):.1f} ({len(gm)})" if gm else f"last10 {w10}-{len(last10) - w10} [{seq}] (few matches)")
 
 amer = lambda d: "–" if not d else (f"+{round((d - 1) * 100)}" if d >= 2 else f"-{round(100 / (d - 1))}")
 for m in doc["matches"]:
@@ -79,7 +80,10 @@ for m in doc["matches"]:
     if a.get("id") and b.get("id"):
         ea, eb = E.get(a["id"], {}), E.get(b["id"], {})
         if ea and eb:
-            print(f"  Elo chance {elo.match_chance(ea, eb, {'clay': 'Clay', 'hard': 'Hard', 'grass': 'Grass'}.get(s)):.0%} for {a['name']}  (overall {ea['all']:.0f} v {eb['all']:.0f}; {s} {ea.get(s, 0):.0f} v {eb.get(s, 0):.0f})")
+            pe = elo.match_chance(ea, eb, {'clay': 'Clay', 'hard': 'Hard', 'grass': 'Grass'}.get(s))
+            fair = lambda p: f"+{round(100 * (1 - p) / p)}" if p < 0.5 else f"-{round(100 * p / (1 - p))}"
+            print(f"  Elo fair price {fair(pe)} / {fair(1 - pe)}")
+            print(f"  Elo chance {pe:.0%} for {a['name']}  (overall {ea['all']:.0f} v {eb['all']:.0f}; {s} {ea.get(s, 0):.0f} v {eb.get(s, 0):.0f})")
         for p in (a, b):
             print(f"  {p['name'][:22]:22} {form(p['id'], s)}")
         h = [r for r in rows.get(a["id"], []) if r[2] == b["id"]]
