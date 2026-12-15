@@ -3,7 +3,7 @@ layout: default
 title: Player
 tour: players
 ---
-<script>window.PLAYERS_URL = '{{ "/players/" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}';</script>
+<script>window.PLAYERS_URL = '{{ "/players/" | relative_url }}'; window.SITE = '{{ "/" | relative_url }}'; window.SCHEDULE_URL = '{{ "/schedule.json" | relative_url }}';</script>
 {% raw %}
 <style>
 .ph{background:var(--navy);color:#fff}
@@ -17,6 +17,27 @@ tour: players
 .rkbox{background:#1d4566;border-radius:12px;padding:14px 18px}
 .rkbox b{display:block;font:700 42px/1.05 "Barlow Condensed",sans-serif;color:#fff}
 .rkbox span{font-size:13px;color:#b9cadb}
+.nm{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:980px}
+.nm-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 16px;background:var(--navy);color:#fff;font-size:15px}
+.nm-top a{color:#fff;font-weight:700}
+.nm-top .when{margin-left:auto;font-weight:600}
+.nm-top .live{color:#fff;background:var(--live);border-radius:4px;padding:1px 7px;font-weight:700}
+.nm-vs{display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;padding:16px}
+.nm-p .nm-n{font:700 21px/1.15 "Barlow Condensed",Barlow,sans-serif}
+.nm-p .nm-n small{font:600 13px Barlow,sans-serif;color:var(--mute);margin-left:5px}
+.nm-p.r{text-align:right}.nm-p.r .form{justify-content:flex-end}
+.nm-ml{font:700 26px/1 "Barlow Condensed",Barlow,sans-serif;margin:8px 0 2px}
+.nm-k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:10px}
+.nm-p .form{margin-top:3px}
+.nm-mid{display:grid;place-items:center;align-content:center;gap:4px;color:var(--mute);font-weight:700;text-align:center}
+.nm-mid b{font:700 15px Barlow,sans-serif;color:var(--ink)}
+.nm-tot{padding:10px 16px;border-top:1px solid var(--line);font-size:15px}
+.nm-h2h{padding:12px 16px;border-top:1px solid var(--line)}
+.nm-h2h h3{margin:0 0 6px;font-size:18px}
+.nm-h2h table{border-collapse:collapse;width:100%;font-size:14px}
+.nm-h2h td{padding:5px 8px 5px 0;border-top:1px solid var(--line)}
+.nm-none{padding:16px;color:var(--mute)}
+@media (max-width:640px){.nm-vs{grid-template-columns:1fr 44px 1fr}.nm-p .nm-n{font-size:18px}.nm-ml{font-size:22px}.nm-top .when{margin-left:0;width:100%}}
 .form{display:flex;gap:3px;flex-wrap:wrap}
 .form a{width:21px;height:21px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;text-decoration:none}
 @media(max-width:900px){.ph-in{grid-template-columns:minmax(0,1fr)}}
@@ -95,7 +116,7 @@ tour: players
 
 <section class="band sec" id="s-upcoming" hidden>
   <h2>Next match</h2>
-  <div class="scroll"><table class="tt"><thead><tr><th>Tournament</th><th class="l">Round</th><th class="l">Opponent</th><th data-tip="This player's ranking and the opponent's ranking.">Rk / vRk</th><th class="l">Status</th></tr></thead><tbody id="tup"></tbody></table></div>
+  <div class="nm" id="nm"></div>
 </section>
 
 <section class="band sec" id="s-perf" hidden>
@@ -191,13 +212,75 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     $('rkbox').innerHTML = `<span>${TOUR} rank</span><b>${R.tied ? 'T' : ''}${esc(R.rank)}</b><span>${Number(R.points).toLocaleString()} points${mv}</span>`;
   }
 
-  /* next match */
-  if ((P.upcoming || []).length) {
-    $('s-upcoming').hidden = false;
-    $('tup').innerHTML = P.upcoming.map(u => `<tr><td>${tlink(u.tid, strip(u.t))} <small>${esc(u.cat)}</small> ${sfc(u.surf)}</td><td class="l">${esc(u.draw === 'Q' ? 'Qualifying · ' : '')}${esc(u.rd)}</td>
-      <td class="l">${u.opp ? plink(u.opp, u.opp_name) + ` <small>${esc(u.opp_nat)}</small>` : '<span class="dim">to be decided</span>'}</td>
-      <td>${esc(u.rank ?? '–')} / ${esc(u.opp_rank ?? '–')}</td><td class="l">${u.status === 'IP' ? '<b style="color:var(--live)">Live</b>' : esc(u.date ? shortDay(u.date) : '')}</td></tr>`).join('');
-  }
+  /* next match: our draw (P.upcoming), today's schedule (start time, Pinnacle lines), the opponent's page (form) */
+  const decode = Q => {
+    const R1 = Q.results || {cols: [], rows: [], tourns: {}};
+    return R1.rows.map(a => {
+      const o = {};
+      R1.cols.forEach((c, i) => { if (a[i] != null && !c.startsWith('st.')) o[c] = a[i]; });
+      const t = (R1.tourns || {})[o.tid] || [];
+      (R1.tcols || ['t', 'cat', 'surf']).forEach((c, i) => { o[c] = t[i]; });
+      return o;
+    });
+  };
+  const chips = (ms, who) => ms.slice(0, 5).map(m => `<a class="${m.res}" href="${esc(window.SITE)}player/?id=${encodeURIComponent(who)}#m-${esc(m.tid)}" title="${esc(m.res === 'W' ? 'Won' : 'Lost')} vs ${esc(m.opp_name)}, ${esc(strip(m.t))}">${m.res}</a>`).join('') || dash;
+  const onSurf = (ms, surf) => {
+    const y = ms.filter(m => m.surf === surf && String(m.date).slice(0, 4) === String(new Date().getFullYear()));
+    const w = y.filter(m => m.res === 'W').length;
+    return y.length ? `${w}–${y.length - w} (${(100 * w / y.length).toFixed(0)}%)` : '0–0';
+  };
+  const timeOf = r => {
+    if (!r || !r.time) return null;
+    const d = new Date(r.time);
+    const day = d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+    return r.timed ? `${day}, ${d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}` : `${day}, not before ${d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}`;
+  };
+  const recent = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);       // skip stale entries (cancelled events)
+  const UP = (P.upcoming || []).filter(u => (u.date || '') >= recent && !/CANCELLED/i.test(u.t || ''));
+  const U = UP.find(u => u.opp) || UP[0];
+  $('s-upcoming').hidden = false;
+  if (!U) $('nm').innerHTML = '<div class="nm-none">No match scheduled.</div>';
+  const pid = +P.id;
+  fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.ok ? r.json() : {matches: []}).catch(() => ({matches: []})).then(S => {
+    const row = (S.matches || []).find(r => !r.winner && (r.p1.id === pid || r.p2.id === pid) && (!U || !U.opp || r.p1.id === U.opp || r.p2.id === U.opp));
+    if (!U && !row) return;
+    const meFirst = row ? row.p1.id === pid : true;
+    const oppS = row ? (meFirst ? row.p2 : row.p1) : null;
+    const opp = (U && U.opp) || (oppS && oppS.id) || null;
+    const oppName = (U && U.opp_name) || (oppS && oppS.name) || null;
+    const oppNat = (U && U.opp_nat) || (oppS && oppS.nat) || '';
+    const surf = U ? U.surf : null;
+    const ml = row && row.ml ? (meFirst ? row.ml : [row.ml[1], row.ml[0]]) : null;
+    const meR = U ? U.rank : (row ? (meFirst ? row.p1 : row.p2).rank : null);
+    const opR = U ? U.opp_rank : (oppS ? oppS.rank : null);
+    const H = M.filter(m => opp && m.opp === opp);
+    const hw = H.filter(m => m.res === 'W').length;
+    const when = U && U.status === 'IP' ? '<span class="live">Live</span>' : esc(timeOf(row) || (U && U.date ? shortDay(U.date) : ''));
+    const head = U ? `${tlink(U.tid, strip(U.t))} <span class="lv lv-${level(U.cat || '')[0]}">${esc(U.cat || '')}</span> ${sfc(surf)} <span>${esc(U.draw === 'Q' && !/^Qualifying/.test(U.rd) ? 'Qualifying · ' : '')}${esc(U.rd || '')}</span>`
+                   : esc(row.key);
+    const side = (r, cls, name, link, nat, price, ms, who) => `<div class="nm-p ${cls}">
+        <div class="nm-n">${link}<small>${esc(nat || '')}</small></div>
+        <div><span class="rk${cls ? '' : ' me'}" title="Ranking">${esc(r ?? '–')}</span></div>
+        <div class="nm-ml" title="Pinnacle moneyline (current)">${price != null ? amer(price) : '<span class="dim">–</span>'}</div>
+        <div class="nm-k">Last 5</div><div class="form">${ms ? chips(ms, who) : '<span class="dim">…</span>'}</div>
+        <div class="nm-k">${esc(surf || 'Surface')} this year</div><div>${ms ? onSurf(ms, surf) : '…'}</div></div>`;
+    const draw = oms => {
+      $('nm').innerHTML = `<div class="nm-top">${head}<span class="when">${when}</span></div>
+        <div class="nm-vs">
+          ${side(meR, '', P.name, `<b>${esc(P.name)}</b>`, P.nat, ml && ml[0], M, P.id)}
+          <div class="nm-mid">vs<b>${H.length ? `H2H ${hw}–${H.length - hw}` : 'First meeting'}</b></div>
+          ${opp || oppName ? side(opR, 'r', oppName, plink(opp, oppName), oppNat, ml && ml[1], oms, opp) : '<div class="nm-p r"><div class="nm-n dim">To be decided</div></div>'}
+        </div>
+        <div class="nm-tot">${row && row.tot ? `<b>Total games</b> O/U ${esc(row.tot[0])} · over ${amer(row.tot[1])} · under ${amer(row.tot[2])} <span class="dim">(Pinnacle, current)</span>` : '<span class="dim">No Pinnacle lines posted yet.</span>'}</div>
+        ${H.length ? `<div class="nm-h2h"><h3>Head-to-head</h3><table>${H.slice(0, 5).map(m => `<tr><td>${esc(shortDay(m.date))} ${esc(String(m.date).slice(0, 4))}</td>
+          <td>${tlink(m.tid, strip(m.t))} ${sfc(m.surf)}</td><td>${esc(shortRd(m.rd))}</td><td><span class="res ${m.res}">${m.res}</span></td><td>${esc(m.score || '')}</td></tr>`).join('')}</table></div>` : ''}`;
+    };
+    draw(null);
+    if (opp) fetch(`${window.PLAYERS_URL}${opp}.json`).then(r => r.ok ? r.json() : null).then(Q => {
+      if (Q && Q.moved) return fetch(`${window.PLAYERS_URL}${Q.moved}.json`).then(r => r.ok ? r.json() : null);
+      return Q;
+    }).then(Q => draw(Q ? decode(Q) : [])).catch(() => draw([]));
+  });
   if (!M.length) return;
 
   /* performance */
