@@ -282,8 +282,7 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     const ms = M.filter(PERIODS[period][1]);
     $('bysurf').innerHTML = head('Surface') + line('All', ms, 'tot') +
       SURFS.filter(s => M.some(m => m.surf === s)).map(s => line(sfc(s), ms.filter(m => m.surf === s))).join('');
-    $('bylvl').innerHTML = head('Level') + levelRows(ms) +
-      [['Main draw', m => m.draw !== 'Q'], ['Qualifying', m => m.draw === 'Q']].filter(([, f]) => M.some(f)).map(([n, f], i) => line(n, ms.filter(f), i ? '' : 'sep')).join('');
+    $('bylvl').innerHTML = head('Level') + levelRows(ms);
   }
   $('bylvl').addEventListener('click', e => {
     const b = e.target.closest('.tg-b');
