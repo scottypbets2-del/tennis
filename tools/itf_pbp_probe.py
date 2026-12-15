@@ -9,7 +9,12 @@ for year, month in ((2026, "2026-09"), (2024, "2024-05"), (2021, "2021-08")):
         cal = (api.get(f"/tennis/v2/{tour}/tournament/calendar/{year}") or {}).get("data") or []
         evs = [t for t in cal if str(t.get("date", ""))[:7] == month and (t.get("name") or "")[:1] in "MW" and not level(tour, t.get("tier"), t.get("rankId"))][:2]
         for t in evs:
-            d = (api.get(f"/tennis/v2/tournament/{tour}/{t['id']}/{year}/draws", includeAll="true", fullBracket="true") or {}).get("data") or {}
+            doc = api.get(f"/tennis/v2/tournament/{tour}/{t['id']}/{year}/draws", includeAll="true", fullBracket="true")
+            d = (doc or {}).get("data", doc) or {}
+            if not isinstance(d, dict):
+                print("   draw shape:", type(d).__name__, json.dumps(doc)[:300]); d = {}
+            print("   keys:", list(d)[:8], {k: len(v) for k, v in d.items() if isinstance(v, list)})
+            if d.get("singles"): print("   row sample:", json.dumps(d["singles"][-1])[:700])
             rows = [r for r in (d.get("singles") or []) if isinstance(r, dict) and r.get("result")]
             st = sum(1 for r in rows if (r.get("player1") or {}).get("stats"))
             pb = 0
