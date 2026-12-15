@@ -9,13 +9,18 @@ Surface only: form, head-to-head and averages use matches on the match's surface
 3. Underdogs: only when the price is wrong, not just because the favourite is cold. A big ranking / class
    gap justifies a big price. Compare Pinnacle with Elo's fair price.
 4. Overs: avoid when the favourite is much the better player and a blowout is likely, unless the favourite
-   has been going three sets a lot lately (three-set rate in the last 10 on the surface).
+   has been going three sets a lot lately against opponents like this one. Three-setters against stronger
+   opponents than today's don't count (Aboian vs Dickerson).
 5. Integrity concerns (players Scott flags): not an automatic skip. Show the flag; the match can still be
    a bet when the numbers point to it (the Pagotto/Kicker over was a good spot).
 7. Level of the results: a loss at an ATP 250/500 or a higher Challenger is not bad form, and a run of
    wins at M15/M25 counts for less than wins at the level being played (Bertola 4-6 was mostly ATP losses).
 8. (tentative) Overs in close, evenly priced matches (favourite around -200 or shorter) when both players' surface
    averages sit at or above the line (Grenier/Iannaccone o22).
+9. Class: who is the better player overall (ranking history, overall Elo) matters; a better player in a
+   funk is still the better player. Recent tournaments (the last 2 weeks) count more than the rest of
+   the last 10 (Agamenone).
+10. Home country: favour a player at home in close matches and as an underdog (Dellien in Bolivia).
 6. Favourites: few moneyline favourites shorter than -300. Above that price, prefer a total or a pass.
 
 Log
@@ -31,3 +36,4 @@ Log
   Scott: Agamenone -270, Claverie/Hollender o19, Dellien +145 (Bolivian at home/altitude), S.L. Hernandez Ramirez -154.
   Claude: Turcanu -111, Agamenone/Hernandez o21.5, Aboian/Dickerson o20; leans Hernandez +215; passed Dellien (conflict).
   Gap: Claverie/Hollender and Hernandez Ramirez's match were missing from the schedule feed.
+  On review: Scott liked Turcanu -111. Aboian over: likely blowout (his three-setters came against better opponents).
