@@ -447,6 +447,7 @@ def export(con, out=OUT):
                             "st": {k: st[k] for k in PAGE_STATS} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
                             "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1),
+                            "mlb": ((odds.get(m["match_id"]) or {}).get("ml") or {}).get("book") and "MB",
                             "tot": total_side(odds.get(m["match_id"]), m["score"], m["result_note"])})
         newest = lambda r: (r["date"] or "", r["draw"] == "M", r["rn"] or 0)   # main draw comes after qualifying
         results.sort(key=newest, reverse=True)

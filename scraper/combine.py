@@ -81,7 +81,7 @@ def fill_closing_odds(con, files):
         moved = {}
     ms = {}                                           # match id -> {"ml": [k1, k2] (current order), "tot": [...]}
     for f in files:
-        if not f.name.startswith("odds-"):
+        if not f.name.startswith(("odds-", "itfodds-")):
             continue
         con.execute("ATTACH DATABASE ? AS o", (str(f),))
         cols = [c[1] for c in con.execute("PRAGMA o.table_info(ms_odds)")]
@@ -93,8 +93,11 @@ def fill_closing_odds(con, files):
                 k1, k2 = k2, k1
             if book == "Pinnacle":
                 d["ml"] = [k1, k2]
-            elif book == "Marathonbet" and total is not None and (unit or "games") == "games":
-                d["tot"] = [total, kov, kun]
+            elif book == "Marathonbet":
+                if k1 and k2:
+                    d["mb"] = [k1, k2]                # moneyline when Pinnacle has none
+                if total is not None and (unit or "games") == "games":
+                    d["tot"] = [total, kov, kun]
         con.commit()
         con.execute("DETACH DATABASE o")
     fixed = 0
@@ -117,6 +120,8 @@ def fill_closing_odds(con, files):
         o = {"src": "ms"}
         if "ml" in d:
             o["ml"] = {"o": None, "c": d["ml"]}
+        elif "mb" in d:
+            o["ml"] = {"o": None, "c": d["mb"], "book": "Marathonbet"}
         if "tot" in d:
             o["tot"] = {"o": None, "c": d["tot"], "book": "Marathonbet"}
         if len(o) > 1:

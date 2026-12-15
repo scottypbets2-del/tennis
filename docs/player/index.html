@@ -116,7 +116,7 @@ tour: players
 <section class="band sec" id="s-matches" hidden>
   <h2>Matches played <span class="tabs" id="yrs"></span> <span class="flt" id="flt"></span></h2>
   <div class="scroll"><table class="tt" id="ml"></table></div>
-  <p class="note" id="srcnote">Rk and vRk are this player's and the opponent's singles ranks (ATP for men, WTA for women) on the match date. Odds are Pinnacle's opening and closing moneyline (OddsPapi, recent matches) or its closing moneyline alone (Matchstat, older matches). Total is the closing total-games line with whether the match went over or under: Pinnacle's where we have its opening and closing lines, otherwise Marathonbet's closing line. Levels: GS Grand Slam, 1000 / 500 / 250 tour events, CH Challenger, WTA125, and ITF events by prize money (M15, W35 …).</p>
+  <p class="note" id="srcnote">Rk and vRk are this player's and the opponent's singles ranks (ATP for men, WTA for women) on the match date. Odds are Pinnacle's opening and closing moneyline (OddsPapi, recent matches) or its closing moneyline alone (Matchstat, older matches). MB marks Marathonbet's closing moneyline, shown when Pinnacle had no line (mostly ITF matches). Total is the closing total-games line with whether the match went over or under: Pinnacle's where we have its opening and closing lines, otherwise Marathonbet's closing line. Levels: GS Grand Slam, 1000 / 500 / 250 tour events, CH Challenger, WTA125, and ITF events by prize money (M15, W35 …).</p>
 </section>
 
 <script>
@@ -342,7 +342,7 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
         <td class="l"><span class="res ${m.res}">${m.res}</span></td>
         <td class="l"><span class="rk me" title="His ranking">${esc(m.rank ?? '–')}</span><span class="rk" title="Opponent's ranking">${esc(m.opp_rank ?? '–')}</span>${plink(m.opp, m.opp_name)} <small>${esc(m.opp_nat)}</small></td>
         <td class="l">${esc(m.score)}</td>
-        <td class="c-odds">${m.ml ? (m.ml[0] != null ? `${amer(m.ml[0])} <span class="dim">→</span> ${amer(m.ml[1])}` : `<span class="dim">close</span> ${amer(m.ml[1])}`) : dash}</td>
+        <td class="c-odds">${m.ml ? (m.ml[0] != null ? `${amer(m.ml[0])} <span class="dim">→</span> ${amer(m.ml[1])}` : `<span class="dim"${m.mlb ? ' title="Marathonbet closing price: Pinnacle had no line for this match"' : ''}>${m.mlb ? 'MB' : 'close'}</span> ${amer(m.ml[1])}`) : dash}</td>
         <td class="c-odds">${t ? `${esc(t[0])}${t[2] ? ` <span class="ou ou-${esc(t[2])}">${esc(t[2])}</span>` : ''}` : dash}</td></tr>
         <tr class="mx" data-for="${esc(m.mid)}"${open ? '' : ' hidden'}><td colspan="8"><div class="mxb">${open ? panel(m) : ''}</div></td></tr>`;
     }
