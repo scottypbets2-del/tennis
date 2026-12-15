@@ -91,8 +91,22 @@ for f in sorted((ROOT / "data" / "history").glob("rankings-*.db")):
         best[key] = min(best.get(key, 9999), rk)
     r.close()
 
+import unicodedata
+def nkey(n):
+    return " ".join(unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower().replace("-", " ").split())
+by_name = {}                                      # name -> best rank, for players whose ids aren't linked
+for f in sorted((ROOT / "data" / "history").glob("rankings-*.db")):
+    r = sqlite3.connect(f)
+    for tour, aid, nm in r.execute("SELECT tour, api_id, name FROM rk_players"):
+        key = (710e9 if tour == "wta" else 700e9) + aid
+        if key in best:
+            by_name[nkey(nm)] = min(by_name.get(nkey(nm), 9999), best[key])
+    r.close()
+
 def klass(pid, rank_now):
     b = min([best.get(a, 9999) for a in api_of.get(pid, [])] or [9999])
+    if b == 9999:
+        b = by_name.get(nkey(P.get(pid, ("",))[0]), 9999)
     e = E.get(pid, {})
     peak = max([x[1] for x in H.get(pid, []) if (x[0] or "") >= since] or [0])
     return (f"rank {rank_now or '–'}, best in 2 yrs {b if b < 9999 else '–'} | Elo {e.get('all', 0):.0f} (2-yr peak {peak:.0f})")
