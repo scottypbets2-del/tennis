@@ -5,6 +5,8 @@ ITF event in its calendar we find ours (same M/W prize level, same city, same we
 link each finished match to ours by the two players' names. Then, as scraper/msodds.py does for the
 tours, we ask for each linked match's odds: Pinnacle's and Marathonbet's closing prices.
 
+The draws also carry each match's statistics (aces, serve and return points ...), kept as stats_wide.
+
 Stored per season in data/history/itfodds-<year>.db:
   itf_events   Tennis API event -> our tournament, and whether its draw is done
   itf_links    our ITF match id -> the Tennis API match key, and the API id of our p1
@@ -24,7 +26,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .msodds import SCHEMA as ODDS_SCHEMA, TRIES, WORKERS, rows_for
-from .tennisapi import Api
+from .tennisapi import EXTRA as API_EXTRA, WIDE, Api, stats_rows
 
 ROOT = Path(__file__).resolve().parent.parent
 HIST = ROOT / "data" / "history"
@@ -33,7 +35,7 @@ SCHEMA = ODDS_SCHEMA + """
 CREATE TABLE IF NOT EXISTS itf_events (tour TEXT, api_tid INTEGER, our_key TEXT, links INTEGER, complete INTEGER,
   PRIMARY KEY (tour, api_tid)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS itf_links (match_id INTEGER PRIMARY KEY, tour TEXT, mkey TEXT, p1_api TEXT) WITHOUT ROWID;
-"""
+""" + API_EXTRA.split("CREATE TABLE IF NOT EXISTS api_loaded")[0]      # stats_wide: the draws' match statistics
 RESERVE = 150_000                                  # stop backfilling below this many requests left this month
 LEVEL = re.compile(r"^([MW])(\d+)")
 SKIP = {"jr", "jnr", "de", "del", "la", "le", "di", "da", "van", "von", "der", "dos", "das"}
@@ -75,7 +77,7 @@ def our_itf(year):
             m = LEVEL.match(cat or name or "")
             ts[k] = {"key": k, "g": k[0], "lvl": m.group(2) if m else None, "city": tokens(city) | tokens(re.sub(LEVEL, "", name or "")),
                      "start": date.fromisoformat(start)}
-            ms[k] = [(mid, names.get(p1, ""), names.get(p2, ""), p1) for mid, p1, p2 in c.execute(
+            ms[k] = [(mid, names.get(p1, ""), names.get(p2, ""), p1, p2) for mid, p1, p2 in c.execute(
                 "SELECT match_id, p1_id, p2_id FROM matches WHERE tournament_key=? AND status='PC' AND p1_id IS NOT NULL AND p2_id IS NOT NULL", (k,))]
         c.close()
     return ts, ms
@@ -95,7 +97,8 @@ def find_tournament(ts, g, api_name, start):
 
 
 def link_draw(doc, ours, tid):
-    """Finished draw rows -> [(our match id, api match key, api id of our p1)]."""
+    """Finished draw rows -> [(our match id, api match key, api id of our p1)], and their statistics as
+    stats_wide rows for our players."""
     data = (doc or {}).get("data", doc) or {}
     rows = [r for r in (data.get("singles") or []) + (data.get("qualifying") or [])
             if isinstance(r, dict) and (r.get("result") or "").strip() and (r.get("player1") or {}).get("name")
@@ -103,7 +106,7 @@ def link_draw(doc, ours, tid):
     by_last = {}
     for o in ours:
         by_last.setdefault(frozenset((last(o[1]), last(o[2]))), []).append(o)
-    used, out = set(), []
+    used, out, stats = set(), [], []
     for r in rows:
         a, b = r["player1"]["name"], r["player2"]["name"]
         hits = [o for o in by_last.get(frozenset((last(a), last(b))), []) if o[0] not in used]
@@ -113,7 +116,7 @@ def link_draw(doc, ours, tid):
                     ((ta & tokens(o[1]) and tb & tokens(o[2])) or (ta & tokens(o[2]) and tb & tokens(o[1])))]
         if len(hits) != 1:
             continue
-        mid, n1, n2, _ = hits[0]
+        mid, n1, n2, p1, p2 = hits[0]
         used.add(mid)
         ta, tb, t1, t2 = tokens(a), tokens(b), tokens(n1), tokens(n2)
         keep = len(ta & t1) + len(tb & t2) + 2 * (last(a) == last(n1)) + 2 * (last(b) == last(n2))
@@ -125,7 +128,14 @@ def link_draw(doc, ours, tid):
         key = r.get("matchKey") or f"{r.get('player1Id')}-{r.get('player2Id')}-{tid}-{r.get('roundId')}"
         if p1_api is not None:
             out.append((mid, key, str(p1_api)))
-    return out
+        sa, sb = (r.get("player1") or {}).get("stats"), (r.get("player2") or {}).get("stats")
+        if sa and sb:
+            mine, theirs = (sa, sb) if same else (sb, sa)        # mine: our p1's figures
+            for pid, me, opp in ((p1, mine, theirs), (p2, theirs, mine)):
+                st = stats_rows(me, opp)
+                if st:
+                    stats.append((mid, pid, *[st.get(k) for k in WIDE]))
+    return out, stats
 
 
 def season(api, year, deadline, current=False):
@@ -136,7 +146,9 @@ def season(api, year, deadline, current=False):
     HIST.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(HIST / f"itfodds-{year}.db")
     con.executescript(SCHEMA)
-    done = {(t, i) for t, i in con.execute("SELECT tour, api_tid FROM itf_events WHERE complete=1")}
+    if "stats" not in [c[1] for c in con.execute("PRAGMA table_info(itf_events)")]:
+        con.execute("ALTER TABLE itf_events ADD COLUMN stats INTEGER")   # loaded before statistics were kept
+    done = {(t, i) for t, i in con.execute("SELECT tour, api_tid FROM itf_events WHERE complete=1 AND stats=1")}
     today = date.today()
     events = []
     for tour, g in (("atp", "M"), ("wta", "W")):
@@ -157,7 +169,7 @@ def season(api, year, deadline, current=False):
         tour, tid, key, sd = e
         return e, api.get(f"/tennis/v2/tournament/{tour}/{tid}/{year}/draws", includeAll="true", fullBracket="true")
 
-    linked = 0
+    linked = with_stats = 0
     with ThreadPoolExecutor(WORKERS) as pool:
         for i in range(0, len(events), 120):
             if time.time() > deadline:
@@ -166,13 +178,15 @@ def season(api, year, deadline, current=False):
             for (tour, tid, key, sd), doc in pool.map(draw, events[i:i + 120]):
                 if doc is None:
                     continue
-                links = link_draw(doc, ms.get(key, []), tid)
+                links, stats = link_draw(doc, ms.get(key, []), tid)
                 con.executemany("INSERT OR REPLACE INTO itf_links VALUES (?,?,?,?)", [(m, tour, k, p) for m, k, p in links])
-                con.execute("INSERT OR REPLACE INTO itf_events VALUES (?,?,?,?,?)",
-                            (tour, tid, key, len(links), 1 if sd < today - timedelta(days=9) else 0))
+                con.executemany("INSERT OR REPLACE INTO stats_wide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", stats)
+                con.execute("INSERT OR REPLACE INTO itf_events VALUES (?,?,?,?,?,?)",
+                            (tour, tid, key, len(links), 1 if sd < today - timedelta(days=9) else 0, 1))
                 linked += len(links)
+                with_stats += len(stats) // 2
             con.commit()
-            print(f"{year}: draws {min(i + 120, len(events))}/{len(events)}, {linked} matches linked, {api.used} requests", flush=True)
+            print(f"{year}: draws {min(i + 120, len(events))}/{len(events)}, {linked} matches linked, {with_stats} with statistics, {api.used} requests", flush=True)
 
     todo = con.execute("""SELECT l.match_id, l.tour, l.mkey, l.p1_api FROM itf_links l LEFT JOIN ms_odds_loaded d USING(match_id)
                           WHERE d.match_id IS NULL OR (d.ok = 0 AND d.tries < ?)""", (TRIES,)).fetchall()
