@@ -29,9 +29,9 @@ def skey(k):
     return SK.get(f"Indoor {s}" if io == "Indoor" and s in ("Hard", "Clay") else s)
 
 rows = defaultdict(list)          # player -> [(day, won, opp, surface, games, expected win chance, tname, rd, score)]
-for mid, k, day, w, p1, p2, score, note, tname, rd in con.execute(
+for mid, k, day, w, p1, p2, score, note, tname, rd, cat in con.execute(
         """SELECT m.match_id, m.tournament_key, COALESCE(l.match_date, t.start_date), m.winner_id, m.p1_id, m.p2_id, m.score, m.result_note,
-                  t.name, m.round_name
+                  t.name, m.round_name, t.category
            FROM matches m JOIN tournaments t USING(tournament_key) LEFT JOIN match_links l USING(match_id)
            WHERE m.status='PC' AND m.winner_id IS NOT NULL AND t.start_date >= '2023-01-01'"""):
     if note in ("WO", "W/O") or mid not in PRED:
@@ -39,7 +39,7 @@ for mid, k, day, w, p1, p2, score, note, tname, rd in con.execute(
     g = sum(int(a) + int(b) for a, b in re.findall(r"(\d+)-(\d+)", re.sub(r"\(\d+\)|\[[^\]]*\]", "", score or ""))) if note != "RET" else None
     for me, opp in ((p1, p2), (p2, p1)):
         pw = PRED[mid] if me == p1 else 1 - PRED[mid]
-        rows[me].append((day, w == me, opp, skey(k), g, pw, tname, rd, score))
+        rows[me].append((day, w == me, opp, skey(k), g, pw, tname, rd, score, cat))
 for v in rows.values():
     v.sort(key=lambda r: r[0] or "", reverse=True)
 names = dict(con.execute("SELECT player_id, name FROM players"))
@@ -57,7 +57,7 @@ def form(pid, s):
     l5, p5 = sum(r[1] for r in L[:5]), sum(r[1] for r in L[5:10])
     gm = [r[4] for r in yr if r[4]]
     three = sum(1 for r in last10 if len(re.findall(r"\d+-\d+", re.sub(r"\(\d+\)|\[[^\]]*\]", "", r[8] or ""))) >= 3 or "[" in (r[8] or ""))
-    seq = "".join("W" if r[1] else "L" for r in last10)
+    seq = " ".join(f"{(r[9] or '?').replace('ATP', 'A').replace('WTA', 'T')}:{'W' if r[1] else 'L'}" for r in last10)   # level of each result
     return (f"last10 {w10}-{len(last10) - w10} [{seq}] above-Elo {over:+.1f} | 12m {sum(r[1] for r in yr)}-{len(yr) - sum(r[1] for r in yr)}"
             f" | streak {'W' if L and L[0][1] else 'L'}{streak} | last5 {l5}-{min(5, len(L)) - l5} vs prev5 {p5}-{max(0, min(5, len(L) - 5)) - p5}"
             f" | 3-setters {three}/{len(last10)} | avg games {sum(gm) / len(gm):.1f} ({len(gm)})" if gm else f"last10 {w10}-{len(last10) - w10} [{seq}] (few matches)")
