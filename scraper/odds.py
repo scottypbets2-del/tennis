@@ -74,9 +74,13 @@ class Api:
                 body = e.read().decode("utf-8", "replace")[:200]
                 if e.code == 429:
                     try:
-                        ms = json.loads(body).get("error", {}).get("retryMs", 5000)
+                        err = json.loads(body).get("error", {})
                     except ValueError:
-                        ms = 5000
+                        err = {}
+                    if err.get("code") == "REQUEST_LIMIT_EXCEEDED":     # the plan's allowance is used up: say so, don't retry
+                        print(f"odds: OddsPapi request limit reached ({err.get('details', '')[:120]})", flush=True)
+                        return None
+                    ms = err.get("retryMs", 5000)
                     time.sleep(ms / 1000 + 0.5)
                     continue
                 print(f"odds: HTTP {e.code} on /{path}: {body}")
