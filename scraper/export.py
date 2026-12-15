@@ -122,7 +122,13 @@ def export(con, today=None, docs=DOCS):
     if old.exists():
         old.unlink()
     from . import players                       # player profile pages
-    players.export(con, out=docs / "players")
+    try:
+        from . import elo                       # Elo ratings: the rankings page and each player's page
+        ratings = elo.write(con, docs)
+    except Exception as e:                      # a bonus: never lose the pages over it
+        print(f"elo step failed: {e}", flush=True)
+        ratings = {}
+    players.export(con, out=docs / "players", elo=ratings)
 
 
 if __name__ == "__main__":

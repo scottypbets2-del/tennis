@@ -17,6 +17,15 @@ tour: players
 .rkbox{background:#1d4566;border-radius:12px;padding:14px 18px}
 .rkbox b{display:block;font:700 42px/1.05 "Barlow Condensed",sans-serif;color:#fff}
 .rkbox span{font-size:13px;color:#b9cadb}
+.eloc{max-width:980px}
+.elot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.elot div{background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px}
+.elot span{display:block;font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.elot b{font:700 30px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.elot em{display:block;font-style:normal;font-size:13px;opacity:.8}
+#eloh svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.nm-pr{font-size:13px;color:var(--mute)}.nm-pr b{color:var(--ink)}
+@media (max-width:640px){.elot{grid-template-columns:1fr 1fr}}
 .nm{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:980px}
 .nm-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 16px;background:var(--navy);color:#fff;font-size:15px}
 .nm-top a{color:#fff;font-weight:700}
@@ -119,6 +128,12 @@ tour: players
   <div class="nm" id="nm"></div>
 </section>
 
+<section class="band sec" id="s-elo" hidden>
+  <h2>Elo</h2>
+  <div class="eloc"><div class="elot" id="elot"></div><div id="eloh"></div>
+  <p class="note">Elo from every match in our database (ITF, Challenger, ATP, WTA). Overall uses every match; each surface rating only matches on that surface, so those run lower: compare them with each other. Rank is among active players (30+ matches, the latest within a year). <a id="elolink" href="#">Elo ratings</a></p></div>
+</section>
+
 <section class="band sec" id="s-perf" hidden>
   <h2>Performance <span class="tabs" id="per"></span></h2>
   <div class="scroll"><table class="tt" id="bysurf"></table></div>
@@ -212,6 +227,31 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     $('rkbox').innerHTML = `<span>${TOUR} rank</span><b>${R.tied ? 'T' : ''}${esc(R.rank)}</b><span>${Number(R.points).toLocaleString()} points${mv}</span>`;
   }
 
+  /* Elo */
+  const EL = P.elo;
+  if (EL && EL.all != null) {
+    $('s-elo').hidden = false;
+    $('elolink').href = `${window.SITE}elo/`;
+    const tile = (k, label, sub) => `<div><span>${label}</span><b>${EL[k] ?? '–'}</b><em>${sub}</em></div>`;
+    $('elot').innerHTML = tile('all', 'Elo', EL.rank ? `No. ${EL.rank} of ${Number(EL.of).toLocaleString()} active ${P.tour === 'wta' ? 'women' : 'men'}` : `${EL.n} matches`) +
+      tile('hard', 'Hard', `${EL.n_hard} matches`) + tile('clay', 'Clay', `${EL.n_clay} matches`) + tile('grass', 'Grass', `${EL.n_grass} matches`);
+    const pts = P.elo_h || [];
+    if (pts.length > 1) {
+      const W = 900, Hh = 190, lo = Math.min(...pts.map(p => p[1])) - 30, hi = Math.max(...pts.map(p => p[1])) + 30;
+      const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]) || t0 + 1;
+      const X = d => 40 + (Date.parse(d) - t0) / (t1 - t0 || 1) * (W - 60), Y = v => Hh - 22 - (v - lo) / (hi - lo) * (Hh - 40);
+      let grid = '';
+      for (let y = +pts[0][0].slice(0, 4) + 1; y <= +pts[pts.length - 1][0].slice(0, 4); y++) {
+        const x = X(`${y}-01-01`);
+        grid += `<line x1="${x}" x2="${x}" y1="10" y2="${Hh - 22}" stroke="var(--line)"/><text x="${x + 4}" y="${Hh - 6}" font-size="12" fill="var(--mute)">${y}</text>`;
+      }
+      const step = Math.ceil((hi - lo) / 4 / 50) * 50;
+      for (let v = Math.ceil(lo / step) * step; v < hi; v += step) grid += `<text x="4" y="${Y(v) + 4}" font-size="11" fill="var(--mute)">${v}</text>`;
+      $('eloh').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Overall Elo over time">${grid}
+        <polyline fill="none" stroke="var(--hard)" stroke-width="2" points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/></svg>`;
+    }
+  }
+
   /* next match: our draw (P.upcoming), today's schedule (start time, Pinnacle lines), the opponent's page (form) */
   const decode = Q => {
     const R1 = Q.results || {cols: [], rows: [], tourns: {}};
@@ -258,18 +298,29 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     const when = U && U.status === 'IP' ? '<span class="live">Live</span>' : esc(timeOf(row) || (U && U.date ? shortDay(U.date) : ''));
     const head = U ? `${tlink(U.tid, strip(U.t))} <span class="lv lv-${level(U.cat || '')[0]}">${esc(U.cat || '')}</span> ${sfc(surf)} <span>${esc(U.draw === 'Q' && !/^Qualifying/.test(U.rd) ? 'Qualifying · ' : '')}${esc(U.rd || '')}</span>`
                    : esc(row.key);
-    const side = (r, cls, name, link, nat, price, ms, who) => `<div class="nm-p ${cls}">
+    const SK = {'Hard': 'hard', 'Indoor Hard': 'hard', 'Carpet': 'hard', 'Clay': 'clay', 'Indoor Clay': 'clay', 'Grass': 'grass'}[surf];
+    const rate = e => e && e.all != null ? (SK && e[SK] != null ? (e.all + e[SK]) / 2 : e.all) : null;
+    const pin = ml && ml[0] && ml[1] ? Math.round(100 * (1 / ml[0]) / (1 / ml[0] + 1 / ml[1])) : null;
+    const chance = (i, oe) => {
+      const a = rate(P.elo), b = rate(oe);
+      if (a == null || b == null) return '';
+      const p = Math.round(100 / (1 + Math.pow(10, (b - a) / 400)));
+      const mine = i === 0 ? p : 100 - p;
+      return `<div class="nm-pr">${pin != null ? `Pinnacle ${i === 0 ? pin : 100 - pin}% · ` : ''}<b>Elo ${mine}%</b></div>`;
+    };
+    const side = (r, cls, name, link, nat, price, ms, who, i, oe) => `<div class="nm-p ${cls}">
         <div class="nm-n">${link}<small>${esc(nat || '')}</small></div>
         <div><span class="rk${cls ? '' : ' me'}" title="Ranking">${esc(r ?? '–')}</span></div>
         <div class="nm-ml" title="Pinnacle moneyline (current)">${price != null ? amer(price) : '<span class="dim">–</span>'}</div>
+        ${oe !== undefined ? chance(i, oe) : ''}
         <div class="nm-k">Last 5</div><div class="form">${ms ? chips(ms, who) : '<span class="dim">…</span>'}</div>
         <div class="nm-k">${esc(surf || 'Surface')} this year</div><div>${ms ? onSurf(ms, surf) : '…'}</div></div>`;
-    const draw = oms => {
+    const draw = (oms, oe) => {
       $('nm').innerHTML = `<div class="nm-top">${head}<span class="when">${when}</span></div>
         <div class="nm-vs">
-          ${side(meR, '', P.name, `<b>${esc(P.name)}</b>`, P.nat, ml && ml[0], M, P.id)}
+          ${side(meR, '', P.name, `<b>${esc(P.name)}</b>`, P.nat, ml && ml[0], M, P.id, 0, oe)}
           <div class="nm-mid">vs<b>${H.length ? `H2H ${hw}–${H.length - hw}` : 'First meeting'}</b></div>
-          ${opp || oppName ? side(opR, 'r', oppName, plink(opp, oppName), oppNat, ml && ml[1], oms, opp) : '<div class="nm-p r"><div class="nm-n dim">To be decided</div></div>'}
+          ${opp || oppName ? side(opR, 'r', oppName, plink(opp, oppName), oppNat, ml && ml[1], oms, opp, 1, oe) : '<div class="nm-p r"><div class="nm-n dim">To be decided</div></div>'}
         </div>
         <div class="nm-tot">${row && row.tot ? `<b>Total games</b> O/U ${esc(row.tot[0])} · over ${amer(row.tot[1])} · under ${amer(row.tot[2])} <span class="dim">(Pinnacle, current)</span>` : '<span class="dim">No Pinnacle lines posted yet.</span>'}</div>
         ${H.length ? `<div class="nm-h2h"><h3>Head-to-head</h3><table>${H.slice(0, 5).map(m => `<tr><td>${esc(shortDay(m.date))} ${esc(String(m.date).slice(0, 4))}</td>
@@ -279,7 +330,7 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     if (opp) fetch(`${window.PLAYERS_URL}${opp}.json`).then(r => r.ok ? r.json() : null).then(Q => {
       if (Q && Q.moved) return fetch(`${window.PLAYERS_URL}${Q.moved}.json`).then(r => r.ok ? r.json() : null);
       return Q;
-    }).then(Q => draw(Q ? decode(Q) : [])).catch(() => draw([]));
+    }).then(Q => draw(Q ? decode(Q) : [], Q ? Q.elo || null : null)).catch(() => draw([], null));
   });
   if (!M.length) return;
 

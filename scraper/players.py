@@ -321,7 +321,8 @@ def saved_section(rows, brk, players):
     }
 
 
-def export(con, out=OUT):
+def export(con, out=OUT, elo=None):
+    elo = elo or {}
     out.mkdir(parents=True, exist_ok=True)
     lookups = {t: rankings_lookup(t) for t in ("atp", "wta")}
     women = {r[0] for r in con.execute("""SELECT p1_id FROM matches WHERE tournament_key LIKE 'W-%' OR tournament_key LIKE 'T-%'
@@ -471,6 +472,7 @@ def export(con, out=OUT):
             "ranking": {k: ranking[k] for k in ("rank", "tied", "points", "age", "movement", "week", "url", "player_key")} if ranking else None,
             "results": compact(results[:RESULTS_SHOWN]),
             "results_total": len(results), "upcoming": upcoming,
+            **elo.get(pid, {}),
         }
         (out / f"{pid}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         index.append([pid, p["name"], p["nationality"], played, wins, ranking["rank"] if ranking else None, tour])

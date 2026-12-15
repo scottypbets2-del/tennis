@@ -15,3 +15,4 @@ docs/schedule.json
 data/history/*-202[5-9].db
 data/history/*-203[0-9].db
 data/live_stats.json
+docs/elo.json

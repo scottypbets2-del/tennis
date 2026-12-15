@@ -18,4 +18,5 @@ tours:
 rankings:
   - { id: atp-rankings, name: "ATP Rankings", url: "/atp-rankings/" }
   - { id: wta-rankings, name: "WTA Rankings", url: "/wta-rankings/" }
+  - { id: elo,          name: "Elo",          url: "/elo/" }
 
