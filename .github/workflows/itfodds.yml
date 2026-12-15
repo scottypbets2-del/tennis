@@ -1,0 +1,62 @@
+name: ITF closing odds backfill
+
+# Closing Pinnacle / Marathonbet odds for past ITF matches (Matchstat Tennis API, linked to our ITF draws).
+# The "Tennis API draws" run adds this week's every 4 hours. Stops early if the month's requests run low.
+on:
+  workflow_dispatch:
+    inputs:
+      years: {default: "2026,2025,2024,2023,2022,2021,2020,2019,2018,2017", description: "seasons, comma-separated"}
+      minutes: {default: "300"}
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+concurrency:            # the hourly Tennis API run skips ITF odds while this runs (both write this season's file)
+  group: itfodds
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      years: ${{ steps.y.outputs.years }}
+    steps:
+      - id: y
+        run: echo "years=$(echo '${{ inputs.years }}' | python3 -c 'import sys,json;print(json.dumps([y.strip() for y in sys.stdin.read().split(",") if y.strip()]))')" >> "$GITHUB_OUTPUT"
+  year:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        year: ${{ fromJson(needs.plan.outputs.years) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get this and last season's files from the data release
+        run: |
+          scripts/data.sh get data/tennis.db
+          scripts/data.sh get-history
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Fetch closing odds
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m scraper.itfodds --years "${{ matrix.year }}" --minutes "${{ inputs.minutes }}"
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "tennis-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/data.sh save "data/history/itfodds-${{ matrix.year }}.db"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "ITF closing odds ${{ matrix.year }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            git pull -q --rebase -X theirs origin main && git push -q && break
+            sleep $((RANDOM % 30 + 10))
+          done

@@ -56,6 +56,7 @@ class Api:
     def __init__(self, key):
         self.key = key
         self.used = 0
+        self.remaining = None                    # requests left this month (RapidAPI header), once known
 
     def get(self, path, **q):
         url = f"https://{HOST}{path}" + ("?" + urllib.parse.urlencode(q, safe=":;,") if q else "")
@@ -65,6 +66,9 @@ class Api:
                                                        "User-Agent": "tennis-site"})
             try:
                 with urllib.request.urlopen(req, timeout=120) as r:
+                    left = r.headers.get("x-ratelimit-requests-remaining")
+                    if left and left.isdigit():
+                        self.remaining = int(left)
                     time.sleep(0.15)
                     return json.load(r)
             except urllib.error.HTTPError as e:
