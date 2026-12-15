@@ -14,9 +14,7 @@ Surface only: form, head-to-head and averages use matches on the match's surface
    a bet when the numbers point to it (the Pagotto/Kicker over was a good spot).
 7. Level of the results: a loss at an ATP 250/500 or a higher Challenger is not bad form, and a run of
    wins at M15/M25 counts for less than wins at the level being played (Bertola 4-6 was mostly ATP losses).
-8. Body of work over a short swing: a strong 12-month record on the surface outweighs a 5-match dip
-   (Bonding 28-11 over Wehnelt's 4-1 run on a 7-9 year).
-9. Overs in close, evenly priced matches (favourite around -200 or shorter) when both players' surface
+8. (tentative) Overs in close, evenly priced matches (favourite around -200 or shorter) when both players' surface
    averages sit at or above the line (Grenier/Iannaccone o22).
 6. Favourites: few moneyline favourites shorter than -300. Above that price, prefer a total or a pass.
 
@@ -27,3 +25,5 @@ Log
 - 2026-12-14, Guanzate CH50 (Tue): agreed Perego +114, Milev/Debru o21.
   Scott also: Bertola -145 (Claude had Deckers +110), Bonding -141, Grenier/Iannaccone o22.
   Scott passed: Massard +174, Sanchez Quilez -253, Marrero/Gadamauri o19.5.
+  On review: Scott agreed Sanchez Quilez -253 and Marrero/Gadamauri o19.5 were good catches he missed;
+  he would now stay off Bonding (record padded by ITF wins; Wehnelt may be the right side).
