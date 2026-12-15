@@ -90,3 +90,15 @@ for m in doc["matches"]:
         hs = [r for r in h if r[3] == s]
         print(f"  H2H on {s}: {sum(r[1] for r in hs)}-{len(hs) - sum(r[1] for r in hs)}  (all surfaces {sum(r[1] for r in h)}-{len(h) - sum(r[1] for r in h)})",
               "; ".join(f"{r[0]} {r[6]} {'W' if r[1] else 'L'} {r[8]}" for r in hs[:4]))
+
+# Elo snapshot of every upcoming Challenger match (for grading Elo's price against Pinnacle's close later)
+for m in doc["matches"]:
+    if not m["key"].startswith("C-") or m.get("winner"):
+        continue
+    a, b = m["p1"], m["p2"]
+    ea, eb = E.get(a.get("id"), {}), E.get(b.get("id"), {})
+    s = skey(m["key"])
+    pe = elo.match_chance(ea, eb, {'clay': 'Clay', 'hard': 'Hard', 'grass': 'Grass'}.get(s)) if ea and eb else None
+    print("SNAP " + json.dumps({"t": tours.get(m["key"], {}).get("t"), "key": m["key"], "mid": m.get("mid"), "time": m.get("time"),
+                                "p1": a.get("name"), "p1_id": a.get("id"), "p2": b.get("name"), "p2_id": b.get("id"),
+                                "elo_p1": round(pe, 4) if pe else None, "ml_now": m.get("ml"), "tot_now": m.get("tot")}))
