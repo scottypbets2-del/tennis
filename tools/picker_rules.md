@@ -27,3 +27,7 @@ Log
   Scott passed: Massard +174, Sanchez Quilez -253, Marrero/Gadamauri o19.5.
   On review: Scott agreed Sanchez Quilez -253 and Marrero/Gadamauri o19.5 were good catches he missed;
   he would now stay off Bonding (record padded by ITF wins; Wehnelt may be the right side).
+- 2026-12-14, La Paz CH50 (Tue, altitude): no picks in common.
+  Scott: Agamenone -270, Claverie/Hollender o19, Dellien +145 (Bolivian at home/altitude), S.L. Hernandez Ramirez -154.
+  Claude: Turcanu -111, Agamenone/Hernandez o21.5, Aboian/Dickerson o20; leans Hernandez +215; passed Dellien (conflict).
+  Gap: Claverie/Hollender and Hernandez Ramirez's match were missing from the schedule feed.
