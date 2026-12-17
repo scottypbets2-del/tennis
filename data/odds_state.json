@@ -1,25 +1,25 @@
 {
- "last_fixtures": "2026-12-16T21:29:38.042883+00:00",
+ "last_fixtures": "2026-12-17T00:31:14.547253+00:00",
  "last_link": {
-  "finished_unlinked": 29,
-  "fixtures": 422,
-  "linked": 383,
+  "finished_unlinked": 22,
+  "fixtures": 476,
+  "linked": 441,
   "unlinked_sample": [
-   "WTA 125K Limoges, France Women Singles: Kucmova, Aneta v Liu, Min",
-   "WTA 125K Limoges, France Women Singles: Hodzic, Mina v Boulard, Liv",
-   "WTA 125K Limoges, France Women Singles: Laboutkova, Aneta v Kazionova, Ekaterina",
-   "WTA 125K Limoges, France Women Singles: Martynov, Diana v Smith, Tina Nadine",
-   "ATP Challenger La Paz 2, Bolivia Men Singles: Sverzut Corsini, Lorenzo v Tunas, Guillermo",
-   "ATP Challenger La Paz 2, Bolivia Men Singles: Bini, Victor v Urrea, Andres",
-   "Next Gen ATP Finals Men Singles: Landaluce, Martin v Blanch, Darwin",
-   "ATP Challenger La Paz 2, Bolivia Men Singles: Arancibia, Franco v Voelzke, Gray",
    "WTA 125K Limoges, France Women Singles: Lene, Emma v Timofeeva, Maria",
    "WTA 125K Limoges, France Women Singles: Lim, Jenny v Stefanini, Lucrezia",
    "WTA 125K Limoges, France Women Singles: Garland, Joanna v Nguyen Tan, Lucie",
    "ATP Challenger La Paz 2, Bolivia Men Singles: de Dios, Felipe v Perez, Brandon",
    "WTA 125K Limoges, France Women Singles: Bolkvadze, Mariam v Boulard, Liv",
    "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Laboutkova, Aneta",
-   "WTA 125K Limoges, France Women Singles: Cengiz, Berfu v Kucmova, Aneta"
+   "WTA 125K Limoges, France Women Singles: Cengiz, Berfu v Kucmova, Aneta",
+   "WTA 125K Limoges, France Women Singles: Ristic, Mia v Iatcenko, Polina",
+   "ATP Challenger Nonthaburi 4, Thailand Men Singles: Milic, Ognjen v Bouzige, Moerani",
+   "WTA 125K Limoges, France Women Singles: de Stefano, Samira v Gorgodze, Ekaterine",
+   "WTA 125K Limoges, France Women Singles: Tubello, Alice v Teichmann, Jil",
+   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Falkowska, Weronika",
+   "WTA 125K Limoges, France Women Singles: Friedsam, Anna-Lena v Korpatsch, Tamara",
+   "WTA 125K Limoges, France Women Singles: Minnen, Greet v Feistel, Gina",
+   "WTA 125K Limoges, France Women Singles: Smith, Tina Nadine v Valdmannova, Vendula"
   ]
  },
  "quota": {}
