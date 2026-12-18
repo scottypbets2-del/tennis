@@ -1,17 +1,10 @@
 {
- "last_fixtures": "2026-12-17T21:47:38.771071+00:00",
+ "last_fixtures": "2026-12-18T00:50:01.855191+00:00",
  "last_link": {
-  "finished_unlinked": 29,
-  "fixtures": 491,
-  "linked": 455,
+  "finished_unlinked": 22,
+  "fixtures": 502,
+  "linked": 467,
   "unlinked_sample": [
-   "WTA 125K Limoges, France Women Singles: Lene, Emma v Timofeeva, Maria",
-   "WTA 125K Limoges, France Women Singles: Lim, Jenny v Stefanini, Lucrezia",
-   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Nguyen Tan, Lucie",
-   "ATP Challenger La Paz 2, Bolivia Men Singles: de Dios, Felipe v Perez, Brandon",
-   "WTA 125K Limoges, France Women Singles: Bolkvadze, Mariam v Boulard, Liv",
-   "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Laboutkova, Aneta",
-   "WTA 125K Limoges, France Women Singles: Cengiz, Berfu v Kucmova, Aneta",
    "WTA 125K Limoges, France Women Singles: Ristic, Mia v Iatcenko, Polina",
    "ATP Challenger Nonthaburi 4, Thailand Men Singles: Milic, Ognjen v Bouzige, Moerani",
    "WTA 125K Limoges, France Women Singles: de Stefano, Samira v Gorgodze, Ekaterine",
@@ -19,7 +12,14 @@
    "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Falkowska, Weronika",
    "WTA 125K Limoges, France Women Singles: Friedsam, Anna-Lena v Korpatsch, Tamara",
    "WTA 125K Limoges, France Women Singles: Minnen, Greet v Feistel, Gina",
-   "WTA 125K Limoges, France Women Singles: Smith, Tina Nadine v Valdmannova, Vendula"
+   "WTA 125K Limoges, France Women Singles: Smith, Tina Nadine v Valdmannova, Vendula",
+   "Monastir 2: Yassine Smiej v Mohamed Nazim Makhlouf",
+   "WTA 125K Limoges, France Women Singles: Zhang, Shuai v Avdeeva, Julia",
+   "WTA 125K Limoges, France Women Singles: Sorribes Tormo, Sara v Jacquemot, Elsa",
+   "WTA 125K Limoges, France Women Singles: Monnot, Amandine v Ponchet, Jessika",
+   "ATP Challenger La Paz 2, Bolivia Men Singles: Andrade Da Silva, Lucas v Ambrogi, Luciano Emanuel",
+   "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Boulard, Liv",
+   "WTA 125K Limoges, France Women Singles: Minnen, Greet v Timofeeva, Maria"
   ]
  },
  "quota": {}
