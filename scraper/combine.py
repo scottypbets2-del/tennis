@@ -113,6 +113,17 @@ def fill_closing_odds(con, files):
         if turn:
             d = flip(d)
             d["p1"] = cur
+        # last check against the Tennis API's own prices (Pinnacle, else Marathonbet), which are in the current
+        # player order: when the two clearly disagree on who is favourite, the OddsPapi line is the wrong way round
+        k = (ms.get(mid) or {}).get("ml") or (ms.get(mid) or {}).get("mb")
+        c = (d.get("ml") or {}).get("c")
+        if k and c and c[0] and c[1] and k[0] and k[1]:
+            clear = max(c) / min(c) > 1.5 and max(k) / min(k) > 1.5
+            if clear and (c[0] < c[1]) != (k[0] < k[1]):
+                d = flip(d)
+                d["p1"] = cur
+                turn = True
+        if turn:
             con.execute("UPDATE match_odds SET odds=? WHERE match_id=?", (json.dumps(d, separators=(",", ":")), mid))
             fixed += 1
     rows = []

@@ -12,6 +12,9 @@ for path, q in (("account", {}), ("fixtures", {"sportId": 12, "from": date.today
             if isinstance(d, dict):
                 print("  keys:", list(d)[:15])
                 print("  counters:", {k: v for k, v in d.items() if isinstance(v, (int, float, bool))})
+                for k, v in d.items():
+                    if isinstance(v, dict):
+                        print("  ", k, {a: b for a, b in v.items() if isinstance(b, (int, float, bool)) or a in ("plan", "planName", "reset", "resetAt", "period")})
                 if "error" in d: print("  error:", str(d["error"])[:200])
             else:
                 print("  items:", len(d))
