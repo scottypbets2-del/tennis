@@ -38,18 +38,21 @@ jobs:
       - name: Load draws
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          APITENNIS_KEY: ${{ secrets.APITENNIS_KEY }}
+          GH_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"
         run: |
           if [ -n "${{ inputs.rankings }}" ]; then python -m scraper.rankhist --years "${{ inputs.rankings }}"
           elif [ -n "${{ inputs.years }}" ]; then python -m scraper.tennisapi --years "${{ inputs.years }}"
           else python -m scraper.tennisapi --current && python -m scraper.pbp --current --minutes 20 && python -m scraper.msodds --current --minutes 10
-            if [ $(( 10#$(date -u +%H) % 4 )) -eq 0 ] && [ -z "$(gh run list -w itfodds.yml -s in_progress --json databaseId -q '.[].databaseId')" ]; then python -m scraper.itfodds --current --minutes 10; fi; fi
+            if [ $(( 10#$(date -u +%H) % 4 )) -eq 0 ] && [ -z "$(gh run list -w itfodds.yml -s in_progress --json databaseId -q '.[].databaseId')" ]; then python -m scraper.itfodds --current --minutes 10; fi
+            if [ "$(date -u +%H)" = "07" ] && [ -z "$(gh run list -w apitennis.yml -s in_progress --json databaseId -q '.[].databaseId')" ]; then python -m scraper.apitennis --current --minutes 10 || true; fi; fi
       - name: Save
         if: always()
         run: |
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          scripts/data.sh save data/history/api-*.db data/history/rankings-*.db data/history/pbp-*.db data/history/odds-*.db data/history/itfodds-*.db
+          scripts/data.sh save data/history/api-*.db data/history/rankings-*.db data/history/pbp-*.db data/history/odds-*.db data/history/itfodds-*.db data/history/xpbp-*.db
           git diff --cached --quiet && exit 0
           git commit -q -m "Tennis API draws $(date -u +%Y-%m-%d\ %H:%M) UTC"
           for i in 1 2 3 4 5; do
