@@ -8,7 +8,12 @@ from scraper.pbp import agrees
 api = X.Api(os.environ["APITENNIS_KEY"].strip())
 raw = X.ours(2026, 2026)
 info = {r[0]: r for rows in raw.values() for r in rows}
-for ek, mid in ((12183412, 9002221810305), (12184553, 1183803911), (12185118, 9002232310306)):
+import sqlite3 as _s
+_x = _s.connect("data/history/xpbp-2026.db")
+from scraper.apitennis import covered
+_have = covered()
+_rej = [(e, m) for e, m, ok in _x.execute("select event_key, match_id, ok from xpbp_matches") if not ok and m not in _have][:6]
+for ek, mid in _rej:
     rep = api.get("get_fixtures", match_key=ek) or {}
     e = (rep.get("result") or [None])[0]
     if not e: print("no event", ek); continue
@@ -22,7 +27,7 @@ for ek, mid in ((12183412, 9002221810305), (12184553, 1183803911), (12185118, 90
         won = Counter((g[1], g[3] if g[5] else g[4]) for g in rows if g[5] is not None)
         per = {s: (won.get((s, r[1]), 0), won.get((s, r[2]), 0)) for s in sorted({g[1] for g in rows})}
         print(f"  straight={straight}: games per set (our p1, p2): {per}, unknown winner games: {sum(1 for g in rows if g[5] is None)}, agrees: {agrees(rows, r[1], r[2], r[3], r[4])}")
-    for g in e["pointbypoint"]:
+    for g in []:
         if g["set_number"] in ("Set 2", "Set 3"):
             pts = [p.get("score") for p in g.get("points") or []]
             print(f"   {g['set_number']} #{g['number_game']} srv={g['player_served'][:1]} win={str(g['serve_winner'])[:1]} lost={str(g.get('serve_lost'))[:1]} score={g['score']} pts={len(pts)} {pts[:3]}..{pts[-2:]}")
