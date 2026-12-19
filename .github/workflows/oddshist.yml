@@ -1,0 +1,38 @@
+name: OddsPapi history backfill
+# One-time: Pinnacle opening / closing lines from OddsPapi's free history (January 2026 on) for finished
+# matches. Each run works up to 5.5 hours, saves, and starts the next run until nothing is left.
+on:
+  workflow_dispatch:
+    inputs:
+      since: { description: "First day", default: "2026-01-01" }
+      minutes: { description: "Minutes of work per run", default: "330" }
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: oddshist
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Get the database and this season's files
+        run: |
+          scripts/data.sh get data/tennis.db
+          scripts/data.sh get-history
+      - name: Fetch Pinnacle history
+        id: run
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python -m scraper.oddshist --since "${{ inputs.since }}" --minutes "${{ inputs.minutes }}"
+      - name: Save
+        if: always()
+        run: scripts/data.sh save data/history/oddspapi-*.db
+      - name: Carry on
+        if: steps.run.outputs.more == '1'
+        run: gh workflow run oddshist.yml --ref main -f since="${{ inputs.since }}" -f minutes="${{ inputs.minutes }}"

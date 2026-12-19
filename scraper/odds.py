@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "odds_state.json"
 MARKETS = ROOT / "data" / "odds_markets.json"
 FIXTURE_EVERY = timedelta(hours=3)
-MAX_PER_RUN = int(os.environ.get("ODDSPAPI_HISTORY", "0"))   # 0: historical odds aren't on our pinnacle+30 plan ("No historical odds found"); closing lines come from the Tennis API
+MAX_PER_RUN = int(os.environ.get("ODDSPAPI_HISTORY", "60"))  # historical odds are free (no quota); one call per 3 seconds
 TRIES = 3
 
 SCHEMA = """
@@ -251,25 +251,29 @@ def run(con, key=None):
     todo = con.execute("""SELECT match_id, fixture_id, start_time, swapped FROM match_odds
                           WHERE odds IS NULL AND tries < ? AND fx_status = 2
                           ORDER BY start_time DESC LIMIT ?""", (TRIES, MAX_PER_RUN)).fetchall()
-    done = 0
-    for match_id, fid, start, swapped in todo:
-        h = api.get("historical-odds", gap=5.2, fixtureId=fid, bookmakers=BOOK)
-        books = (h or {}).get("bookmakers") or {}
-        pin = (books.get(BOOK) or books.get("pinnacle") or {}).get("markets") or {}
-        summary = summarize(pin, mk, start) if pin else {}
-        if swapped:
-            summary = flip(summary)
-        if summary:
-            summary["p1"] = p1_now(con, match_id)      # whose price is "side 1"; draws can reorder players later
-        con.execute("UPDATE match_odds SET tries=tries+1, fetched_at=?, odds=? WHERE match_id=?",
-                    (now.isoformat(), json.dumps(summary, separators=(",", ":")) if summary or (h is not None and not pin and _final_try(con, match_id)) else None,
-                     match_id))
-        done += 1 if summary else 0
+    done = sum(fetch_one(api, con, mk, row, now) for row in todo)
     con.commit()
     STATE.write_text(json.dumps(state, indent=1, sort_keys=True))
     n = con.execute("SELECT COUNT(*), SUM(odds IS NOT NULL AND odds != '{}') FROM match_odds").fetchone()
     print(f"odds: {n[0]} matches linked to OddsPapi, Pinnacle lines for {n[1] or 0} (+{done} this run); quota {state.get('quota')}")
     return done
+
+
+def fetch_one(api, con, mk, row, now):
+    """One finished match's Pinnacle price history -> its opening / closing summary in match_odds. 1 if found."""
+    match_id, fid, start, swapped = row
+    h = api.get("historical-odds", gap=3.2, fixtureId=fid, bookmakers=BOOK)
+    books = (h or {}).get("bookmakers") or {}
+    pin = (books.get(BOOK) or books.get("pinnacle") or {}).get("markets") or {}
+    summary = summarize(pin, mk, start) if pin else {}
+    if swapped:
+        summary = flip(summary)
+    if summary:
+        summary["p1"] = p1_now(con, match_id)      # whose price is "side 1"; draws can reorder players later
+    con.execute("UPDATE match_odds SET tries=tries+1, fetched_at=?, odds=? WHERE match_id=?",
+                (now.isoformat(), json.dumps(summary, separators=(",", ":")) if summary or (h is not None and not pin and _final_try(con, match_id)) else None,
+                 match_id))
+    return 1 if summary else 0
 
 
 def _final_try(con, match_id):

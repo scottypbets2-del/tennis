@@ -62,10 +62,37 @@ def build(live=ROOT / "data" / "tennis.db", fuzzy=True):
         dst.execute("DETACH DATABASE h")
     print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
     merge_players(dst, fuzzy)
+    oddspapi_history(dst, files)
     fill_closing_odds(dst, files)
     from . import pinsnap                      # opening / closing lines from our own Pinnacle checks
     pinsnap.fill(dst, files)
     return dst
+
+
+def oddspapi_history(con, files):
+    """OddsPapi's Pinnacle history from the one-time backfill (scraper/oddshist.py, oddspapi-<year>.db), for
+    matches the live database has no OddsPapi lines for."""
+    con.execute("""CREATE TABLE IF NOT EXISTS match_odds (match_id INTEGER PRIMARY KEY, fixture_id TEXT, start_time TEXT,
+                   swapped INTEGER, fx_status INTEGER, odds TEXT, tries INTEGER DEFAULT 0, fetched_at TEXT)""")
+    n = 0
+    for f in files:
+        if not f.name.startswith("oddspapi-"):
+            continue
+        con.commit()
+        con.execute("ATTACH DATABASE ? AS h", (str(f),))
+        try:
+            cur = con.execute("""INSERT INTO match_odds (match_id, fixture_id, start_time, swapped, fx_status, odds)
+                                 SELECT match_id, fixture_id, start_time, swapped, fx_status, odds FROM h.match_odds
+                                 WHERE odds IS NOT NULL AND odds != '{}' AND true
+                                 ON CONFLICT(match_id) DO UPDATE SET odds=excluded.odds, fixture_id=excluded.fixture_id,
+                                 start_time=excluded.start_time, swapped=excluded.swapped
+                                 WHERE match_odds.odds IS NULL OR match_odds.odds = '{}'""")
+            n += cur.rowcount
+            con.commit()
+        finally:
+            con.execute("DETACH DATABASE h")
+    if n:
+        print(f"combined: {n} matches with OddsPapi Pinnacle history from the backfill", flush=True)
 
 
 def fill_closing_odds(con, files):
