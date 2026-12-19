@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "odds_state.json"
 MARKETS = ROOT / "data" / "odds_markets.json"
 FIXTURE_EVERY = timedelta(hours=3)
-MAX_PER_RUN = 60
+MAX_PER_RUN = int(os.environ.get("ODDSPAPI_HISTORY", "0"))   # 0: historical odds aren't on our pinnacle+30 plan ("No historical odds found"); closing lines come from the Tennis API
 TRIES = 3
 
 SCHEMA = """
