@@ -229,6 +229,7 @@ def open_year(y):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", default="2024-01-01")
+    ap.add_argument("--until", default="")
     ap.add_argument("--current", action="store_true")
     ap.add_argument("--minutes", type=float, default=300)
     a = ap.parse_args()
@@ -239,7 +240,7 @@ def main():
     deadline = time.time() + a.minutes * 60
     today = datetime.now(timezone.utc).date()
     first = today - timedelta(days=5) if a.current else date.fromisoformat(a.since)
-    last = today - timedelta(days=1)
+    last = date.fromisoformat(a.until) if a.until else today - timedelta(days=1)
     raw = ours(first.year, last.year)
     have = covered()
     print(f"apitennis: {sum(len(v) for v in raw.values())} of our matches to link; {len(have)} already have games", flush=True)
