@@ -1,0 +1,26 @@
+"""One-off: why are api-tennis matches rejected? A few rejected matches, our score vs the games built."""
+import json, os, sqlite3, sys
+from collections import Counter
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scraper import apitennis as X
+from scraper.pbp import agrees
+api = X.Api(os.environ["APITENNIS_KEY"].strip())
+raw = X.ours(2026, 2026)
+info = {r[0]: r for rows in raw.values() for r in rows}
+for ek, mid in ((12183412, 9002221810305), (12184553, 1183803911), (12185118, 9002232310306)):
+    rep = api.get("get_fixtures", match_key=ek) or {}
+    e = (rep.get("result") or [None])[0]
+    if not e: print("no event", ek); continue
+    r = info.get(mid)
+    print("\nEVENT", e.get("event_first_player"), "v", e.get("event_second_player"), e.get("event_date"), e.get("tournament_name"),
+          "| api sets:", [(s["score_first"], s["score_second"]) for s in e.get("scores") or []], "| winner:", e.get("event_winner"))
+    print("OURS", r[7], "v", r[8], "| winner is p1:", r[3] == r[1], "| score:", r[4])
+    for straight in (True, False):
+        side = {"1": r[1], "2": r[2]} if straight else {"1": r[2], "2": r[1]}
+        rows = X.to_rows(mid, e, side)
+        won = Counter((g[1], g[3] if g[5] else g[4]) for g in rows if g[5] is not None)
+        per = {s: (won.get((s, r[1]), 0), won.get((s, r[2]), 0)) for s in sorted({g[1] for g in rows})}
+        print(f"  straight={straight}: games per set (our p1, p2): {per}, unknown winner games: {sum(1 for g in rows if g[5] is None)}, agrees: {agrees(rows, r[1], r[2], r[3], r[4])}")
+    g = e["pointbypoint"][0]
+    print("  game keys:", sorted(g.keys()), "| first game:", json.dumps({k: g[k] for k in g if k != "points"}))
