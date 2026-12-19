@@ -25,7 +25,7 @@ from .tennisapi import API_PLAYER, Api, norm
 ROOT = Path(__file__).resolve().parent.parent
 HIST = ROOT / "data" / "history"
 WORKERS = 12
-TRIES = 3
+TRIES = int(os.environ.get("PBP_TRIES", "3"))   # a catch-up run raises this to retry matches given up on
 EXTRA = """
 CREATE TABLE IF NOT EXISTS pbp_loaded (
   match_id INTEGER PRIMARY KEY, ok INTEGER, tries INTEGER, loaded_at TEXT

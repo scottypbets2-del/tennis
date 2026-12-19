@@ -7,6 +7,7 @@ on:
     inputs:
       years: {default: "2026,2025,2024,2023,2022,2021,2020,2019,2018,2017", description: "seasons, comma-separated"}
       minutes: {default: "300"}
+      tries: {default: "3", description: "attempts per match before giving up (raise to retry old misses)"}
 
 permissions:
   contents: write
@@ -45,7 +46,7 @@ jobs:
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           PYTHONUNBUFFERED: "1"
-        run: python -m scraper.pbp --years "${{ matrix.year }}" --minutes "${{ inputs.minutes }}"
+        run: PBP_TRIES="${{ inputs.tries }}" python -m scraper.pbp --years "${{ matrix.year }}" --minutes "${{ inputs.minutes }}"
       - name: Save
         if: always()
         run: |
