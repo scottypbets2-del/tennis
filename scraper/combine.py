@@ -63,6 +63,8 @@ def build(live=ROOT / "data" / "tennis.db", fuzzy=True):
     print(f"combined: {len(files)} past-season files, {added} matches added", flush=True)
     merge_players(dst, fuzzy)
     fill_closing_odds(dst, files)
+    from . import pinsnap                      # opening / closing lines from our own Pinnacle checks
+    pinsnap.fill(dst, files)
     return dst
 
 

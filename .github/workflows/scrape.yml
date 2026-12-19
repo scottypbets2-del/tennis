@@ -67,6 +67,7 @@ jobs:
       - name: Save
         run: |
           scripts/data.sh put data/tennis.db
+          scripts/data.sh save data/history/pinsnap-*.db || true     # opening / closing lines we captured
           git config user.name "tennis-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/backfill.json data/odds_state.json data/odds_markets.json 2>/dev/null || true

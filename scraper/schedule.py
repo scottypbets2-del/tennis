@@ -127,8 +127,14 @@ def pinnacle_now(con, today):
             if best:
                 o["tot"] = list(best[1:])
             if o:
+                o["start"] = f.get("startTime")
                 out[mid] = o
     print(f"schedule: current Pinnacle prices for {len(out)} upcoming matches", flush=True)
+    try:                                             # keep the first and latest price of each match: opening / closing lines
+        from . import pinsnap
+        pinsnap.record(con, out)
+    except Exception as e:
+        print(f"pinsnap: not recorded ({e})", flush=True)
     return out
 
 
