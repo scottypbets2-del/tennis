@@ -6,6 +6,7 @@ on:
     inputs:
       since: { description: "First day", default: "2024-01-01" }
       minutes: { description: "Minutes of work per run", default: "300" }
+      redo: { description: "Redo days already done (1 = yes)", default: "" }
 permissions:
   contents: write
   actions: write
@@ -29,6 +30,7 @@ jobs:
         id: run
         env:
           APITENNIS_KEY: ${{ secrets.APITENNIS_KEY }}
+          XPBP_REDO: ${{ inputs.redo }}
         run: python -m scraper.apitennis --since "${{ inputs.since }}" --minutes "${{ inputs.minutes }}"
       - name: Save
         if: always()
@@ -39,4 +41,4 @@ jobs:
           git diff --cached --quiet || { git commit -q -m "api-tennis point-by-point"; for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q && break; sleep 5; done; }
       - name: Carry on
         if: steps.run.outputs.more == '1'
-        run: gh workflow run apitennis.yml --ref main -f since="${{ inputs.since }}" -f minutes="${{ inputs.minutes }}"
+        run: gh workflow run apitennis.yml --ref main -f since="${{ inputs.since }}" -f minutes="${{ inputs.minutes }}" -f redo="${{ inputs.redo }}"

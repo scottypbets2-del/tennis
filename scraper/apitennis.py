@@ -143,29 +143,44 @@ def covered():
 
 
 def to_rows(match_id, ev, side):
-    """One api-tennis match -> games rows; side = {"1": our id of the first player, "2": of the second}."""
+    """One api-tennis match -> games rows; side = {"1": our id of the first player, "2": of the second}.
+
+    Each game's winner comes from the running set score ("3 - 2" after the game), which is reliable; the
+    feed's serve_winner is not (tiebreaks). An entry whose score didn't move is a repeat and is skipped.
+    A tiebreak is one entry, usually without points."""
     other = {"1": "2", "2": "1"}
-    rows, last = [], {}
-    for g in ev.get("pointbypoint") or []:
-        m = re.search(r"(\d+)", g.get("set_number") or "")
+    def num(x):
+        m = re.search(r"(\d+)", str(x or ""))
+        return int(m.group(1)) if m else None
+    gl = [g for g in ev.get("pointbypoint") or [] if num(g.get("set_number")) and num(g.get("number_game"))]
+    gl.sort(key=lambda g: (num(g["set_number"]), num(g["number_game"])))
+    rows, prev = [], {}
+    for g in gl:
+        set_no = num(g["set_number"])
+        m = re.match(r"\s*(\d+)\s*-\s*(\d+)", g.get("score") or "")
         if not m:
             continue
-        set_no = int(m.group(1))
+        cur = (int(m.group(1)), int(m.group(2)))
+        before = prev.get(set_no, (0, 0))
+        d = (cur[0] - before[0], cur[1] - before[1])
+        if d not in ((1, 0), (0, 1)):
+            continue                                       # a repeat (or a gap): not a game we can place
+        prev[set_no] = cur
+        win = "1" if d == (1, 0) else "2"
         srv = "1" if g.get("player_served") == "First Player" else "2" if g.get("player_served") == "Second Player" else None
-        win = "1" if g.get("serve_winner") == "First Player" else "2" if g.get("serve_winner") == "Second Player" else None
-        if not srv:
+        tb = 1 if before in ((6, 6), (7, 7)) or num(g["number_game"]) == 13 else 0
+        if not srv and not tb:
             continue
-        pts_scores = [p.get("score") or "" for p in g.get("points") or []]
-        sts = [x for x in (state(s.replace(" - ", ":").replace("-", ":")) for s in pts_scores) if x is not None]
-        tb = 1 if any(a > 4 or b > 4 for a, b in sts) or (str(g.get("number_game")) == "13") else 0
-        content = ",".join(s.replace(" - ", ":") for s in pts_scores)
-        _, seq = game_points(content, tb, win)
+        srv = srv or "1"
+        pts_scores = [(p.get("score") or "").strip() for p in g.get("points") or []]
+        pts_scores = [x for x in pts_scores if re.search(r"\d|A", x)]
+        sts = [x for x in (state(x.replace(" - ", ":").replace("-", ":")) for x in pts_scores) if x is not None]
+        content = ",".join(x.replace(" - ", ":") for x in pts_scores)
+        seq = game_points(content, tb, win)[1] if (sts or not tb) else []
         sts = [(0, 0)] + [x for x in sts if x != (0, 0)]
         pts = "".join("S" if c == srv else "R" for c in seq) if not tb else "".join(seq)
-        gn = int(g.get("number_game") or 0) or last.get(set_no, 0) + 1
-        last[set_no] = gn
-        rows.append((match_id, set_no, gn, side[srv], side[other[srv]],
-                     None if win is None else int(win == srv), 0 if tb else bp_count(sts, srv), tb, pts))
+        rows.append((match_id, set_no, num(g["number_game"]), side[srv], side[other[srv]],
+                     int(win == srv), 0 if tb else bp_count(sts, srv), tb, pts))
     return rows
 
 
@@ -236,7 +251,7 @@ def main():
         for etype, fam in TYPES.items():
             if fam != "ITF" and d.isoformat() < TOUR_SINCE:
                 continue
-            if not a.current and con.execute("SELECT 1 FROM xpbp_days WHERE day=? AND type=?", (d.isoformat(), etype)).fetchone():
+            if not a.current and not os.environ.get("XPBP_REDO") and con.execute("SELECT 1 FROM xpbp_days WHERE day=? AND type=?", (d.isoformat(), etype)).fetchone():
                 continue
             r = day(api, con, d.isoformat(), etype, pool.get(fam, {}), have)
             if r:
