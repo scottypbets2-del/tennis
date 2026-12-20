@@ -1,9 +1,9 @@
 {
- "last_fixtures": "2026-12-20T16:58:52.799996+00:00",
+ "last_fixtures": "2026-12-20T20:01:33.520414+00:00",
  "last_link": {
-  "finished_unlinked": 14,
-  "fixtures": 263,
-  "linked": 246,
+  "finished_unlinked": 15,
+  "fixtures": 264,
+  "linked": 247,
   "unlinked_sample": [
    "Monastir 2: Nicolas Tepmahc v Mohamed Nazim Makhlouf",
    "WTA 125K Limoges, France Women Singles: Garland, Joanna v Gorgodze, Ekaterine",
@@ -18,7 +18,8 @@
    "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Tubello, Alice",
    "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Zhang, Shuai",
    "ATP Challenger La Paz 2, Bolivia Men Singles: Alves, Mateus v Hernandez, Alex",
-   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Minnen, Greet"
+   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Minnen, Greet",
+   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Garland, Joanna"
   ]
  },
  "quota": {}
