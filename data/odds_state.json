@@ -1,25 +1,24 @@
 {
- "last_fixtures": "2026-12-19T22:28:14.365138+00:00",
+ "last_fixtures": "2026-12-20T01:30:56.144790+00:00",
  "last_link": {
-  "finished_unlinked": 22,
-  "fixtures": 402,
-  "linked": 376,
+  "finished_unlinked": 14,
+  "fixtures": 262,
+  "linked": 245,
   "unlinked_sample": [
-   "WTA 125K Limoges, France Women Singles: Smith, Tina Nadine v Valdmannova, Vendula",
-   "Monastir 2: Yassine Smiej v Mohamed Nazim Makhlouf",
-   "WTA 125K Limoges, France Women Singles: Zhang, Shuai v Avdeeva, Julia",
-   "WTA 125K Limoges, France Women Singles: Sorribes Tormo, Sara v Jacquemot, Elsa",
-   "WTA 125K Limoges, France Women Singles: Monnot, Amandine v Ponchet, Jessika",
-   "ATP Challenger La Paz 2, Bolivia Men Singles: Andrade Da Silva, Lucas v Ambrogi, Luciano Emanuel",
-   "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Boulard, Liv",
-   "WTA 125K Limoges, France Women Singles: Minnen, Greet v Timofeeva, Maria",
    "Monastir 2: Nicolas Tepmahc v Mohamed Nazim Makhlouf",
    "WTA 125K Limoges, France Women Singles: Garland, Joanna v Gorgodze, Ekaterine",
    "WTA 125K Limoges, France Women Singles: Zhang, Shuai v Valdmannova, Vendula",
    "WTA 125K Limoges, France Women Singles: Kucmova, Aneta v Lim, Jenny",
    "WTA 125K Limoges, France Women Singles: Ponchet, Jessika v Friedsam, Anna-Lena",
    "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Ristic, Mia",
-   "WTA 125K Limoges, France Women Singles: Tubello, Alice v Sorribes Tormo, Sara"
+   "WTA 125K Limoges, France Women Singles: Tubello, Alice v Sorribes Tormo, Sara",
+   "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Minnen, Greet",
+   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Ponchet, Jessika",
+   "WTA 125K Limoges, France Women Singles: Zhang, Shuai v Lim, Jenny",
+   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Tubello, Alice",
+   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Zhang, Shuai",
+   "ATP Challenger La Paz 2, Bolivia Men Singles: Alves, Mateus v Hernandez, Alex",
+   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Minnen, Greet"
   ]
  },
  "quota": {}
