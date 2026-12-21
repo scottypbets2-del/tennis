@@ -6,7 +6,7 @@ B = "https://api.oddspapi.io/v4"
 def get(path, **p):
     p["apiKey"] = KEY
     url = f"{B}/{path}?" + urllib.parse.urlencode(p)
-    for _ in range(15):
+    for _ in range(40):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "cfb-probe", "Accept-Encoding": "identity"})
             with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
@@ -18,7 +18,7 @@ def get(path, **p):
                 except Exception: ms = 3000
                 time.sleep(ms / 1000 + 3); continue
             return None
-    return None
+    print('GAVE UP', path); return None
 P = print
 sports = get("sports") or []
 fb = [s for s in sports if "football" in json.dumps(s).lower() and "soccer" not in json.dumps(s).lower()]
