@@ -41,24 +41,24 @@ P("slugs", slugs)
 for f in want[:3]:
     fid = f["fixtureId"]
     bks = {}
-    for b in ("betonline.ag", "betus", "pinnacle"):
+    for b in ("betonline.ag", "betus"):
         time.sleep(4)
         h = get("historical-odds", fixtureId=fid, bookmakers=b)
         bks.update((h or {}).get("bookmakers") or {})
     P("\n== ", f.get("participant1Name"), "vs", f.get("participant2Name"), f.get("startTime"), "books:", list(bks))
+    st, en = f.get("trueStartTime"), f.get("trueEndTime")
+    P("   kickoff", st, "end", en)
     for bk, v in bks.items():
-        rows = []
-        for mid, m in (v.get("markets") or {}).items():
-            info = mk.get(mid, {})
-            per, typ = info.get("period"), info.get("marketType")
-            if typ not in ("spreads", "totals", "handicap", "total", "asian handicap", "over/under") and "spread" not in str(typ).lower() and "total" not in str(typ).lower() and "handicap" not in str(typ).lower():
-                continue
-            ts = [s["createdAt"] for o in (m.get("outcomes") or {}).values() for arr in (o.get("players") or {}).values() for s in arr]
-            if ts: rows.append((per, typ, info.get("handicap"), len(ts), min(ts), max(ts)))
-        rows.sort(key=lambda r: (str(r[0]), str(r[1])))
-        per = collections.defaultdict(list)
-        for r in rows: per[(r[0], r[1])].append(r)
         P("  book", bk)
-        for (pp, tt), rr in per.items():
-            P(f"    {pp} {tt}: {len(rr)} lines, {sum(r[3] for r in rr)} snaps, first {min(r[4] for r in rr)} last {max(r[5] for r in rr)}")
+        for mid, m in sorted((v.get("markets") or {}).items(), key=lambda x: (str(mk.get(x[0], {}).get("period")), str(mk.get(x[0], {}).get("marketType")), str(mk.get(x[0], {}).get("handicap")))):
+            info = mk.get(mid, {})
+            if info.get("marketType") not in ("spreads", "totals") or info.get("period") not in ("p1+p2", "p3+p4", "result", "p3+p4+overtime"):
+                continue
+            outs = []
+            for oid, o in (m.get("outcomes") or {}).items():
+                arr = sorted([x for a in (o.get("players") or {}).values() for x in a], key=lambda x: x["createdAt"])
+                pre = [x for x in arr if x["createdAt"] <= st and x.get("active")]
+                ing = [x for x in arr if x["createdAt"] > st]
+                outs.append(f'o{oid}: n={len(arr)} close={pre[-1]["price"] if pre else None} ingame={[(x["createdAt"][11:16], x["price"], x.get("active")) for x in ing][:6]}')
+            P(f'    {info.get("period")} {info.get("marketType")} hcp={info.get("handicap")} | ' + " | ".join(outs))
 acct = get("account"); P("ACCOUNT", json.dumps(acct)[:300])
