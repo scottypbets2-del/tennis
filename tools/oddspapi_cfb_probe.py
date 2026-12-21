@@ -6,13 +6,17 @@ B = "https://api.oddspapi.io/v4"
 def get(path, **p):
     p["apiKey"] = KEY
     url = f"{B}/{path}?" + urllib.parse.urlencode(p)
-    for _ in range(3):
+    for _ in range(15):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "cfb-probe", "Accept-Encoding": "identity"})
             with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
         except urllib.error.HTTPError as e:
-            body = e.read().decode()[:300]; print("HTTP", e.code, path, body)
-            if e.code == 429: time.sleep(6); continue
+            body = e.read().decode()[:300]
+            if e.code != 429: print("HTTP", e.code, path, body)
+            if e.code == 429:
+                try: ms = json.loads(body)["error"].get("retryMs", 3000)
+                except Exception: ms = 3000
+                time.sleep(ms / 1000 + 3); continue
             return None
     return None
 P = print
