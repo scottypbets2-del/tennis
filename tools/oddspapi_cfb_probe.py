@@ -12,7 +12,7 @@ def get(path, **p):
             with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
         except urllib.error.HTTPError as e:
             body = e.read().decode()[:300]; print("HTTP", e.code, path, body)
-            if e.code == 429: time.sleep(5); continue
+            if e.code == 429: time.sleep(6); continue
             return None
     return None
 P = print
@@ -23,22 +23,24 @@ sid = next((s.get("sportId") for s in fb if "american" in json.dumps(s).lower())
 P("sportId", sid)
 books = get("bookmakers") or []
 bl = [b for b in books if any(k in json.dumps(b).lower() for k in ("betonline", "betus", "pinnacle", "bovada", "draftkings"))]
-P("BOOKS:", json.dumps(bl)[:1500])
+
 mk = {str(m.get("marketId")): m for m in (get("markets", sportId=sid) or [])}
 P("markets:", len(mk), "periods:", collections.Counter(m.get("period") for m in mk.values()).most_common(20))
 P("types:", collections.Counter(m.get("marketType") for m in mk.values()).most_common(20))
 fx = get("fixtures", sportId=sid, **{"from": "2026-12-19", "to": "2026-12-20"}) or []
 P("fixtures:", len(fx))
-for f in fx[:40]:
-    P("  ", f.get("fixtureId"), f.get("startTime"), f.get("tournamentName"), "|", f.get("participant1Name"), "vs", f.get("participant2Name"), f.get("statusId"))
-want = [f for f in fx if any(t in json.dumps(f) for t in ("Boise", "Texas Tech", "Iowa"))]
+for f in fx[:2]:
+    P("  ", json.dumps(f)[:400])
+want = [f for f in fx if any(t in json.dumps(f) for t in ("Boise", "Iowa"))]
 slugs = [b.get("slug") or b.get("bookmaker") for b in bl]
 P("slugs", slugs)
 for f in want[:3]:
     fid = f["fixtureId"]
-    h = get("historical-odds", fixtureId=fid, bookmakers=",".join(s for s in slugs if s)[:200])
-    time.sleep(3.5)
-    bks = (h or {}).get("bookmakers") or {}
+    bks = {}
+    for b in ("betonline.ag", "betus", "pinnacle"):
+        time.sleep(4)
+        h = get("historical-odds", fixtureId=fid, bookmakers=b)
+        bks.update((h or {}).get("bookmakers") or {})
     P("\n== ", f.get("participant1Name"), "vs", f.get("participant2Name"), f.get("startTime"), "books:", list(bks))
     for bk, v in bks.items():
         rows = []
