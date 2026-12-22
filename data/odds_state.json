@@ -1,14 +1,10 @@
 {
- "last_fixtures": "2026-12-21T23:48:02.371334+00:00",
+ "last_fixtures": "2026-12-22T02:49:26.991168+00:00",
  "last_link": {
-  "finished_unlinked": 8,
-  "fixtures": 133,
-  "linked": 124,
+  "finished_unlinked": 4,
+  "fixtures": 63,
+  "linked": 58,
   "unlinked_sample": [
-   "WTA 125K Limoges, France Women Singles: Pigato, Lisa v Minnen, Greet",
-   "WTA 125K Limoges, France Women Singles: Garland, Joanna v Ponchet, Jessika",
-   "WTA 125K Limoges, France Women Singles: Zhang, Shuai v Lim, Jenny",
-   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Tubello, Alice",
    "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Zhang, Shuai",
    "ATP Challenger La Paz 2, Bolivia Men Singles: Alves, Mateus v Hernandez, Alex",
    "WTA 125K Limoges, France Women Singles: Garland, Joanna v Minnen, Greet",
