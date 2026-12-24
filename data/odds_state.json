@@ -1,12 +1,10 @@
 {
- "last_fixtures": "2026-12-23T21:28:06.082199+00:00",
+ "last_fixtures": "2026-12-24T00:30:37.112181+00:00",
  "last_link": {
-  "finished_unlinked": 1,
-  "fixtures": 71,
-  "linked": 65,
-  "unlinked_sample": [
-   "WTA 125K Limoges, France Women Singles: Alexandrova, Ekaterina v Garland, Joanna"
-  ]
+  "finished_unlinked": 0,
+  "fixtures": 89,
+  "linked": 84,
+  "unlinked_sample": []
  },
  "quota": {}
 }
