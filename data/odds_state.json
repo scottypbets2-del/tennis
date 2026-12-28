@@ -1,12 +1,10 @@
 {
- "last_fixtures": "2026-12-27T23:50:45.900516+00:00",
+ "last_fixtures": "2026-12-28T03:20:39.168504+00:00",
  "last_link": {
-  "finished_unlinked": 1,
-  "fixtures": 71,
-  "linked": 70,
-  "unlinked_sample": [
-   "Monastir 2: Yassine Smiej v Mohamed Nazim Makhlouf"
-  ]
+  "finished_unlinked": 0,
+  "fixtures": 28,
+  "linked": 28,
+  "unlinked_sample": []
  },
  "quota": {}
 }
