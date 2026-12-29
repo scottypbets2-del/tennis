@@ -369,7 +369,7 @@ def main():
         raise SystemExit("RAPIDAPI_KEY is missing")
     api = Api(key)
     if a.current:
-        years = sorted({date.today().year, (date.today() - timedelta(days=14)).year})
+        years = sorted({date.today().year, (date.today() - timedelta(days=14)).year, (date.today() + timedelta(days=10)).year})   # next season's calendar from late December
         for y in years:
             season(api, y, only_current=True)
     else:
