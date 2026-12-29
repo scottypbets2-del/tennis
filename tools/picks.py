@@ -1,4 +1,4 @@
-"""Match report for the picker: every upcoming Challenger match (or one tournament's), with each player's
+"""Match report for the picker: every upcoming Challenger / ATP / WTA match (or one tournament's), with each player's
 form on the match's surface, the level of each result, the last two weeks, class (ranking, Elo), a home
 flag, three-setters against opponents like today's, head-to-head on the surface, Elo's fair price and
 Pinnacle's current lines.   python tools/picks.py [tournament words] ; PICKS_WANT env works too.
@@ -35,11 +35,12 @@ def skey(k):
 P = {r[0]: r[1:] for r in con.execute("SELECT player_id, name, nationality FROM players")}
 
 # ---- matches: the feed, plus this week's undecided draw matches the feed lacks -----------------------
-matches = [m for m in doc["matches"] if m["key"].startswith("C-") and not m.get("winner")]
+LEVELS = tuple(os.environ.get("PICKS_LEVELS", "C-,A-,T-").split(","))     # Challenger, ATP, WTA
+matches = [m for m in doc["matches"] if m["key"].startswith(LEVELS) and not m.get("winner")]
 have = {(m["key"], frozenset((m["p1"].get("id"), m["p2"].get("id")))) for m in matches}
 for mid, k, p1, p2, rd in con.execute(
         """SELECT m.match_id, m.tournament_key, m.p1_id, m.p2_id, m.round_name FROM matches m JOIN tournaments t USING(tournament_key)
-           WHERE m.tournament_key LIKE 'C-%' AND m.winner_id IS NULL AND COALESCE(m.status, '') NOT IN ('PC', 'WO', 'RET')
+           WHERE substr(m.tournament_key, 1, 2) IN ('C-', 'A-', 'T-') AND m.winner_id IS NULL AND COALESCE(m.status, '') NOT IN ('PC', 'WO', 'RET')
              AND m.p1_id IS NOT NULL AND m.p2_id IS NOT NULL AND t.start_date >= ? AND t.start_date <= ?""",
         ((today - timedelta(days=8)).isoformat(), today.isoformat())):
     if (k, frozenset((p1, p2))) in have:
