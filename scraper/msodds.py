@@ -116,7 +116,7 @@ def main():
     deadline = time.time() + a.minutes * 60
     if a.current:
         since = (date.today() - timedelta(days=14)).isoformat()
-        for y in sorted({date.today().year, (date.today() - timedelta(days=14)).year}):
+        for y in sorted({date.today().year, (date.today() - timedelta(days=14)).year, (date.today() + timedelta(days=10)).year}):
             season(api, y, deadline, since=since)
     else:
         for y in [int(x) for x in a.years.split(",") if x.strip()]:
