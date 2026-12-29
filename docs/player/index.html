@@ -265,7 +265,8 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
   };
   const chips = (ms, who) => ms.slice(0, 5).map(m => `<a class="${m.res}" href="${esc(window.SITE)}player/?id=${encodeURIComponent(who)}#m-${esc(m.tid)}" title="${esc(m.res === 'W' ? 'Won' : 'Lost')} vs ${esc(m.opp_name)}, ${esc(strip(m.t))}">${m.res}</a>`).join('') || dash;
   const onSurf = (ms, surf) => {
-    const y = ms.filter(m => m.surf === surf && String(m.date).slice(0, 4) === String(new Date().getFullYear()));
+    const since = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);       // the last 12 months
+    const y = ms.filter(m => m.surf === surf && String(m.date) >= since);
     const w = y.filter(m => m.res === 'W').length;
     return y.length ? `${w}–${y.length - w} (${(100 * w / y.length).toFixed(0)}%)` : '0–0';
   };
@@ -314,7 +315,7 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
         <div class="nm-ml" title="Pinnacle moneyline (current)">${price != null ? amer(price) : '<span class="dim">–</span>'}</div>
         ${oe !== undefined ? chance(i, oe) : ''}
         <div class="nm-k">Last 5</div><div class="form">${ms ? chips(ms, who) : '<span class="dim">…</span>'}</div>
-        <div class="nm-k">${esc(surf || 'Surface')} this year</div><div>${ms ? onSurf(ms, surf) : '…'}</div></div>`;
+        <div class="nm-k">${esc(surf || 'Surface')}, last 12 months</div><div>${ms ? onSurf(ms, surf) : '…'}</div></div>`;
     const draw = (oms, oe) => {
       $('nm').innerHTML = `<div class="nm-top">${head}<span class="when">${when}</span></div>
         <div class="nm-vs">
