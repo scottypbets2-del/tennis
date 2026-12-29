@@ -37,7 +37,7 @@ def fetch(api, days):
                     break
                 page += 1
             out["fixtures"][f"{tour}/{d}"] = rows
-        years = sorted({d[:4] for d in days})
+        years = sorted({d[:4] for d in days} | {str(int(d[:4]) + 1) for d in days if d[5:] >= "12-15"})   # late December: next season too
         out["calendar"][tour] = [x for y in years for x in ((api.get(f"/tennis/v2/{tour}/tournament/calendar/{y}") or {}).get("data") or [])]
     return out
 
