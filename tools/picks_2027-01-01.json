@@ -1,0 +1,9 @@
+{"day": "2027-01-01",
+ "note": "United Cup, night of Dec 31 ET. who: both / scott / claude. Prices American (Scott's where he gave one).",
+ "picks": [
+  {"t": "United Cup", "match": "Prizmic v Shevchenko", "bet": "Over 22.5 games", "price": -106, "who": "both"},
+  {"t": "United Cup", "match": "Chwalinska v Bencic", "bet": "Chwalinska ML", "price": 141, "who": "both"},
+  {"t": "United Cup", "match": "Vekic v Putintseva", "bet": "Over 22.0 games (Claude lean: Over 21.5 -111)", "price": -111, "who": "both"},
+  {"t": "United Cup", "match": "Vekic v Putintseva", "bet": "Putintseva ML", "price": -135, "who": "claude"},
+  {"t": "United Cup", "match": "Shevchenko v Prizmic", "bet": "Shevchenko ML (small lean)", "price": 141, "who": "claude", "lean": true}
+ ]}
