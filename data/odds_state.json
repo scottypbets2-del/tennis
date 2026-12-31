@@ -1,9 +1,9 @@
 {
- "last_fixtures": "2026-12-30T22:16:25.107633+00:00",
+ "last_fixtures": "2026-12-31T01:18:51.179115+00:00",
  "last_link": {
   "finished_unlinked": 0,
-  "fixtures": 89,
-  "linked": 84,
+  "fixtures": 127,
+  "linked": 120,
   "unlinked_sample": []
  },
  "quota": {}
