@@ -286,13 +286,16 @@ def wanted(f):
     cat = (f.get("categoryName") or "").lower()
     if "double" in (f.get("tournamentName") or "").lower():
         return False
+    if cat == "united cup":                         # its own category; team-score fixtures ("Croatia v Kazakhstan") just don't link
+        return True
     return cat in ("itf men", "itf women") or any(w in cat for w in ("challenger", "atp", "wta"))
 
 
 def recent_api_dbs(now=None):
-    """This season's and last season's Tennis API files (ATP, WTA and Challenger draws live there)."""
+    """This season's and last season's Tennis API files (ATP, WTA and Challenger draws live there), and next
+    season's, whose first events start in late December."""
     y = (now or datetime.now(timezone.utc)).year
-    return [f for f in (ROOT / "data" / "history" / f"api-{y}.db", ROOT / "data" / "history" / f"api-{y - 1}.db") if f.exists()]
+    return [f for f in (ROOT / "data" / "history" / f"api-{x}.db" for x in (y + 1, y, y - 1)) if f.exists()]
 
 
 def our_matches(con):
