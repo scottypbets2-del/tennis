@@ -21,6 +21,10 @@ Surface only: form, head-to-head and averages use matches on the match's surface
    funk is still the better player. Recent tournaments (the last 2 weeks) count more than the rest of
    the last 10 (Agamenone).
 10. Home country: favour a player at home in close matches and as an underdog (Dellien in Bolivia).
+11. One bet per match: pick the single best angle (moneyline or total), not both. When both look good,
+   the total often wins out (Vekic/Putintseva: liked Putintseva, took the over).
+12. A recent head-to-head (the last few months) weighs heavily: a recent loss to today's opponent is a
+    reason to stay off that player even when the level of results favours them (Shevchenko, US Open 3 months ago).
 6. Favourites: few moneyline favourites shorter than -300. Above that price, prefer a total or a pass.
 
 Log
@@ -37,3 +41,6 @@ Log
   Claude: Turcanu -111, Agamenone/Hernandez o21.5, Aboian/Dickerson o20; leans Hernandez +215; passed Dellien (conflict).
   Gap: Claverie/Hollender and Hernandez Ramirez's match were missing from the schedule feed.
   On review: Scott liked Turcanu -111. Aboian over: likely blowout (his three-setters came against better opponents).
+- 2026-12-31, United Cup (night): agreed Prizmic/Shevchenko o22.5, Chwalinska +141, Vekic/Putintseva over (22 / 21.5).
+  Claude also: Putintseva -135 (Scott liked it but preferred the over: one bet per match), Shevchenko +141 lean
+  (Scott leaned it too; stayed off over the recent US Open loss). Hurkacz: both passed.
