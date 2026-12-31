@@ -108,6 +108,8 @@ def level(tour, tier, rank_id):
             return "A", f"ATP{m.group(1)}"
         if rank_id in (2, 7) and t in ("Finals", "ATP World Tour Finals"):
             return "A", "Finals"
+        if t in ("United Cup", "ATP Cup"):           # the mixed team event (ATP Cup 2020-22); the WTA side is listed as WTA 500
+            return "A", "ATP500"
         return None
     m = re.match(r"WTA\s*(\d+)", t)
     if m:
