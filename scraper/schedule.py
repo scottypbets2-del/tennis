@@ -139,8 +139,9 @@ def pinnacle_now(con, today):
 
 
 def active(con, today):
-    """Tournaments under way (or starting within two days), with how far each has got."""
-    lo, hi = (today - timedelta(days=1)).isoformat(), (today + timedelta(days=2)).isoformat()   # yesterday's finals too
+    """Tournaments under way (or starting within a week: qualifying, and team events like the United Cup, start
+    days before the week a tournament is dated), with how far each has got."""
+    lo, hi = (today - timedelta(days=1)).isoformat(), (today + timedelta(days=7)).isoformat()   # yesterday's finals too
     out = []
     for key, name, cat, surf, io, start, end, city, nat in con.execute(
             """SELECT tournament_key, name, category, surface, indoor_outdoor, start_date, end_date, city, nation FROM tournaments
