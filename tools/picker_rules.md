@@ -72,4 +72,5 @@ Elo plays (5+ pts vs close): Begu +272 W, Oliynykova L, Sobolieva L, Kokkinis L,
 ## Goal (set 2027-01-01)
 From about 2027-01-15 Scott wants to rely on the picker's plays. Until then: compare nightly, log why he differs,
 adjust rules, and track (a) how often the picker matches his picks, (b) both records and units, (c) closing-line value.
-Hand-over check before relying on it: agreement rate, picker record vs his, CLV of picker plays.
+Scott's aim is to SAVE RESEARCH TIME, not profit. Main hand-over test = how closely the picker's plays match the ones he
+would have picked himself (same bet / same read). Records and CLV are secondary.
