@@ -1,0 +1,57 @@
+name: Restore a point-by-point season file
+# One-off repair: pbp-2026.db vanished from the data release on 2026-12-31 (a replace that failed half way).
+# Merges the last copy kept in git (before 2026-12-14) with what the release has now, then fetches the gap.
+on:
+  workflow_dispatch:
+    inputs:
+      year: {default: "2026"}
+      commit: {default: "d7b5490a66^", description: "git commit holding the old copy"}
+      minutes: {default: "120"}
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+concurrency:
+  group: tennisapi-draws
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Get the release files
+        run: scripts/data.sh get-history
+      - name: Merge the old copy with the current one
+        run: |
+          f=data/history/pbp-${{ inputs.year }}.db
+          git show "${{ inputs.commit }}:$f" > /tmp/old.db
+          python3 - "$f" /tmp/old.db <<'PY'
+          import sqlite3, sys, shutil, os
+          cur, old = sys.argv[1], sys.argv[2]
+          c = sqlite3.connect(old)
+          def n(db, t):
+              try: return db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+              except Exception: return None
+          before = {t: n(c, t) for t in ("games", "bp_followups", "bp_saved_followups", "pbp_loaded")}
+          if os.path.exists(cur):
+              c.execute("ATTACH DATABASE ? AS cur", (cur,))
+              for (t,) in c.execute("SELECT name FROM cur.sqlite_master WHERE type='table'").fetchall():
+                  c.execute(f"CREATE TABLE IF NOT EXISTS main.{t} AS SELECT * FROM cur.{t} WHERE 0")
+                  c.execute(f"INSERT OR REPLACE INTO main.{t} SELECT * FROM cur.{t}")
+              c.commit(); c.execute("DETACH DATABASE cur")
+          after = {t: n(c, t) for t in before}
+          print("old copy:", before); print("merged:  ", after)
+          c.close(); shutil.copy(old, cur)
+          PY
+      - name: Fetch the matches still missing
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python -m scraper.pbp --years "${{ inputs.year }}" --minutes "${{ inputs.minutes }}"
+      - name: Save
+        if: always()
+        run: scripts/data.sh put data/history/pbp-${{ inputs.year }}.db
