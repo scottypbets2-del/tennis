@@ -83,3 +83,8 @@ Label them "Claude's own" so they're tracked separately from "picks like Scott's
 16. (Season start, 2027-01-01) After the off-season break, recent form and last season's streaks count for less, and career
     history / class counts for more. Scott is "looser" with form at the start of the season. Apply roughly for the first 2-3 weeks of
     January (through the Australian Open qualifying), then let form weigh normally again as players get new matches.
+
+17. (Brisbane ATP Q1, 2027-01-02) DON'T LEAN TOO MUCH ON CLASS. Scott: "You are starting to lean too much on class."
+    Rules 15/16 make class a factor, not the answer. When class says one player but form/level says the match is competitive,
+    Scott bets the OVER, not the class player's moneyline (Dimitrov/Svajda o22.5, Harris/Sweeny o22.5, Bonzi/Mayo o22.5,
+    Kwon/Rocha o22 - 4 of his 5 ATP Brisbane Q bets were overs). Class ML only when class AND form/home agree (Purcell).
