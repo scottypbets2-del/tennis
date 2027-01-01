@@ -74,3 +74,5 @@ From about 2027-01-15 Scott wants to rely on the picker's plays. Until then: com
 adjust rules, and track (a) how often the picker matches his picks, (b) both records and units, (c) closing-line value.
 Scott's aim is to SAVE RESEARCH TIME, not profit. Main hand-over test = how closely the picker's plays match the ones he
 would have picked himself (same bet / same read). Records and CLV are secondary.
+Scott (2027-01-01): Claude may also add its own plays when it feels good about one (e.g. Sanchez Quilez, Turcanu-type finds).
+Label them "Claude's own" so they're tracked separately from "picks like Scott's".
