@@ -53,6 +53,9 @@ def record(con, prices, now=None):
         cur = p1.get(mid)
         row = db.execute(f"SELECT p1_id, o_k1, ot_line FROM {T} WHERE match_id=?", (mid,)).fetchone()
         ml, tot = o.get("ml"), o.get("tot")
+        st = (o.get("start") or "").replace(" ", "T")
+        if st and at[:19] > st[:19]:
+            continue                                 # in play (OddsPapi can lag on the status): not a pre-match price
         if row and row[0] is not None and cur is not None and row[0] != cur:     # players swapped since: keep the stored order
             ml = [ml[1], ml[0]] if ml else None
             tot = tot                                                           # a total has no sides to turn
@@ -95,6 +98,10 @@ def fill(con, files):
             if mid not in p1:
                 continue
             d = {"src": "pin"}
+            if start and cat and cat[:19] > start[:19]:
+                ck1 = ck2 = None                         # captured in play (before the fix of 2027-01-01)
+            if start and ctat and ctat[:19] > start[:19]:
+                ctl = None
             if ck1 and ck2:
                 d["ml"] = {"o": [ok1, ok2] if ok1 and ok2 else None, "c": [ck1, ck2], "ot": oat, "ct": cat}
             if ctl is not None:
