@@ -1,0 +1,35 @@
+name: Pinnacle price timelines (steam study)
+# One-time: every Pinnacle moneyline price change before the start, for the 2026 OddsPapi backfill matches.
+# Free history (no quota). Each run works up to 5.5 hours, saves data/oddstime.db to the release, starts the next.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: "Minutes of work per run", default: "330" }
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: oddstime
+jobs:
+  timelines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Get the backfill and earlier progress
+        run: scripts/data.sh get data/history/oddspapi-2026.db data/oddstime.db
+      - name: Read timelines
+        id: run
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python -m scraper.oddstime --minutes "${{ inputs.minutes }}"
+      - name: Save
+        if: always()
+        run: scripts/data.sh put data/oddstime.db
+      - name: Carry on
+        if: steps.run.outputs.more == '1' && inputs.minutes != '3'
+        run: gh workflow run oddstime.yml --ref main -f minutes="${{ inputs.minutes }}"
