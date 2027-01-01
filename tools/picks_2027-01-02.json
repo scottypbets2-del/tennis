@@ -59,6 +59,48 @@
    "price": 321,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Friedsam v Siskova",
+   "bet": "Siskova ML",
+   "price": -147,
+   "who": "scott"
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Burillo v Hontama",
+   "bet": "Under 19.5 games",
+   "price": -106,
+   "who": "scott"
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Mandlik v Erjavec",
+   "bet": "Mandlik ML",
+   "price": -145,
+   "who": "scott"
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Montgomery v Podoroska",
+   "bet": "Over 21.0 games",
+   "price": -106,
+   "who": "scott"
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Mikulskyte v Arango",
+   "bet": "Mikulskyte +5.5 games",
+   "price": -122,
+   "who": "scott"
+  },
+  {
+   "t": "Auckland Q1",
+   "match": "Pigato v Sorribes Tormo",
+   "bet": "Over 21.5 games",
+   "price": -105,
+   "who": "scott"
   }
  ]
 }
