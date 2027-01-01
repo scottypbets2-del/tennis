@@ -149,6 +149,34 @@
    "price": -113,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "United Cup R36",
+   "match": "Lehecka v Tsitsipas",
+   "bet": "Tsitsipas ML",
+   "price": 141,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36",
+   "match": "Shelton v Shevchenko",
+   "bet": "Over 22.0 games",
+   "price": -114,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36",
+   "match": "Cocciaretto v Tauson",
+   "bet": "Tauson ML",
+   "price": -182,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36",
+   "match": "Gauff v Putintseva",
+   "bet": "Over 19.0 games",
+   "price": -108,
+   "who": "scott"
   }
  ]
 }
