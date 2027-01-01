@@ -177,6 +177,70 @@
    "bet": "Over 19.0 games",
    "price": -108,
    "who": "scott"
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Trungelliti v Purcell",
+   "bet": "Purcell ML",
+   "price": -215,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Svajda v Dimitrov",
+   "bet": "Dimitrov ML",
+   "price": -133,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Sweeny v Harris",
+   "bet": "Harris ML",
+   "price": -194,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Mayo v Bonzi",
+   "bet": "Bonzi ML",
+   "price": -225,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Quinn v Hoole",
+   "bet": "Quinn ML",
+   "price": -265,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Fearnley v Muller",
+   "bet": "Muller ML (lean)",
+   "price": 246,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Kwon v Rocha",
+   "bet": "Kwon ML (lean)",
+   "price": -230,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane ATP Q1",
+   "match": "Mayo v Bonzi",
+   "bet": "Over 22.5 games (lean)",
+   "price": -113,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
