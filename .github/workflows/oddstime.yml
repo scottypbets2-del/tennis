@@ -6,7 +6,7 @@ on:
     inputs:
       minutes: { description: "Minutes of work per run", default: "330" }
 permissions:
-  contents: read
+  contents: write
   actions: write
 concurrency:
   group: oddstime
