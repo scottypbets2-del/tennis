@@ -333,6 +333,7 @@ def export(con, out=OUT, elo=None):
     for r in con.execute("SELECT match_id, player_id, stat, value FROM match_stats WHERE set_number=0 AND stat IN (%s)"
                          % ",".join("?" * len(NEED)), NEED):
         stats[(r[0], r[1])][r[2]] = r[3]
+    pbp_games = {}                                  # (match_id, player_id) -> {"Serve": [won, played], "Return": [won, played]}
     try:                                            # service / return games from point-by-point where the stats lack them
         for mid, pid, won, played, side in con.execute(
                 """SELECT match_id, server_id, SUM(server_won), COUNT(*), 'Serve' FROM games
@@ -340,11 +341,34 @@ def export(con, out=OUT, elo=None):
                    UNION ALL
                    SELECT match_id, returner_id, SUM(1 - server_won), COUNT(*), 'Return' FROM games
                    WHERE tiebreak=0 AND server_won IS NOT NULL GROUP BY match_id, returner_id"""):
+            pbp_games.setdefault((mid, pid), {})[side] = [won, played]
             st = stats.get((mid, pid))
             if st is not None and st.get(f"{side} Games Played") is None:
                 st[f"{side} Games Won"], st[f"{side} Games Played"] = won, played
     except sqlite3.OperationalError:
         pass
+    def hold_break(mid, pid, opp=None, sets=None):
+        """[service games held, played, return games broken, played] for one player in one match, or None.
+        From the match statistics, else point-by-point, else break points converted + the score (each player
+        serving half of the non-tiebreak games: exact over many matches, within half a game in one)."""
+        st, g = stats.get((mid, pid)) or {}, pbp_games.get((mid, pid)) or {}
+        if not st.get("Serve Games Played") and not g and sets and opp is not None:
+            mine_c, theirs_c = st.get("Break Points Conversions"), (stats.get((mid, opp)) or {}).get("Break Points Conversions")
+            if mine_c is not None and theirs_c is not None:
+                n = sum(a + b - (1 if k == "tb" else 0) for a, b, k in sets if k != "mtb")
+                if n:
+                    half = n / 2
+                    return [round(half - theirs_c, 1), half, int(mine_c), half]
+        sv = [st.get("Serve Games Won"), st.get("Serve Games Played")]
+        rt = [st.get("Return Games Won"), st.get("Return Games Played")]
+        if not sv[1]:
+            sv = g.get("Serve", [None, None])
+        if not rt[1]:
+            rt = g.get("Return", [None, None])
+        if not sv[1] or not rt[1] or sv[0] is None or rt[0] is None:
+            return None
+        return [int(sv[0]), int(sv[1]), int(rt[0]), int(rt[1])]
+
     players = {r["player_id"]: dict(r) for r in con.execute("SELECT * FROM players")}
     # missed break chances and what happened on his next service game
     bpf, hold = defaultdict(list), defaultdict(lambda: [0, 0])
@@ -447,6 +471,7 @@ def export(con, out=OUT, elo=None):
                             "score": ((m["score"] if won else flip_score(m["score"])) or "") + (" RET" if m["result_note"] == "RET" else " W/O" if m["result_note"] in ("WO", "W/O") and not m["score"] else ""),
                             "st": {k: st[k] for k in PAGE_STATS} if st else None,
                             "mbc": nxt.get((m["match_id"], pid)), "sbp": snx.get((m["match_id"], pid)),
+                            "hb": hold_break(m["match_id"], pid, opp, sets),
                             "ml": ml_side(odds.get(m["match_id"]), 0 if me_first else 1),
                             "mlb": ((odds.get(m["match_id"]) or {}).get("ml") or {}).get("book") and "MB",
                             "tot": total_side(odds.get(m["match_id"]), m["score"], m["result_note"])})

@@ -138,7 +138,7 @@ tour: players
   <h2>Performance <span class="tabs" id="per"></span></h2>
   <div class="scroll"><table class="tt" id="bysurf"></table></div>
   <div class="scroll"><table class="tt" id="bylvl"></table></div>
-  <p class="note">Games% is the share of games won. TB is tiebreaks won and lost. SPW and RPW are serve and return points won, averaged over the matches with statistics. MBC-H: held the next service game after missing a break chance. SBP-B: broke in the opponent's next service game after saving break point(s). Walkovers count in W–L only.</p>
+  <p class="note">Games% is the share of games won. TB is tiebreaks won and lost. SPW and RPW are serve and return points won, averaged over the matches with statistics. Hold% and Break% are service games held and return games won, added up over the matches with statistics or point-by-point. MBC-H: held the next service game after missing a break chance. SBP-B: broke in the opponent's next service game after saving break point(s). Walkovers count in W–L only.</p>
 </section>
 
 <section class="band sec" id="s-hist" hidden>
@@ -348,7 +348,7 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
     return [a, b, tw, tl];
   }
   function agg(ms) {
-    const o = {w: 0, l: 0, gw: 0, gl: 0, tw: 0, tl: 0, spw: [0, 0], rpw: [0, 0], mbc: [0, 0], sbp: [0, 0]};
+    const o = {w: 0, l: 0, gw: 0, gl: 0, tw: 0, tl: 0, spw: [0, 0], rpw: [0, 0], hld: [0, 0], brk: [0, 0], mbc: [0, 0], sbp: [0, 0]};
     for (const m of ms) {
       m.res === 'W' ? o.w++ : o.l++;
       const g = games(m.score); o.gw += g[0]; o.gl += g[1]; o.tw += g[2]; o.tl += g[3];
@@ -356,18 +356,20 @@ else fetch(`${window.PLAYERS_URL}${id}.json`, {cache: 'no-store'}).then(r => { i
       if (m.st.rpw != null) { o.rpw[0] += m.st.rpw; o.rpw[1]++; }
       if (m.mbc) { o.mbc[0] += m.mbc[0]; o.mbc[1] += m.mbc[1]; }
       if (m.sbp) { o.sbp[0] += m.sbp[0]; o.sbp[1] += m.sbp[1]; }
+      if (m.hb) { o.hld[0] += m.hb[0]; o.hld[1] += m.hb[1]; o.brk[0] += m.hb[2]; o.brk[1] += m.hb[3]; }
     }
     return o;
   }
   const av = p => p[1] ? (p[0] / p[1]).toFixed(1) + '%' : dash;
-  const fr = p => p[1] ? `${pct(p[0], p[1])} <small>(${p[0]}/${p[1]})</small>` : dash;
+  const fr = p => p[1] ? `${pct(p[0], p[1])} <small>(${Math.round(p[0])}/${Math.round(p[1])})</small>` : dash;
   const head = first => `<tr><th>${first}</th><th>W–L</th><th>Win%</th><th data-tip="Share of games won.">Games%</th><th data-tip="Tiebreaks won and lost.">TB</th>
     <th data-tip="Serve points won (average of matches with statistics).">SPW</th><th data-tip="Return points won (average of matches with statistics).">RPW</th>
+    <th data-tip="Service games held (matches with statistics or point-by-point).">Hold%</th><th data-tip="Return games won: broke serve (matches with statistics or point-by-point).">Break%</th>
     <th data-tip="Held the next service game after missing a break chance.">MBC-H</th><th data-tip="Broke in the opponent's next service game after saving break point(s).">SBP-B</th></tr>`;
   const line = (label, ms, cls = '', attrs = '') => {
     const o = agg(ms);
     return `<tr class="${cls}"${attrs}><td>${label}</td><td>${o.w}–${o.l}</td><td>${pct(o.w, o.w + o.l)}</td><td>${pct(o.gw, o.gw + o.gl)}</td><td>${o.tw}–${o.tl}</td>
-      <td>${av(o.spw)}</td><td>${av(o.rpw)}</td><td>${fr(o.mbc)}</td><td>${fr(o.sbp)}</td></tr>`;
+      <td>${av(o.spw)}</td><td>${av(o.rpw)}</td><td>${fr(o.hld)}</td><td>${fr(o.brk)}</td><td>${fr(o.mbc)}</td><td>${fr(o.sbp)}</td></tr>`;
   };
   const today = new Date(), thisYear = today.getFullYear();
   const PERIODS = [[String(thisYear), m => m.year === thisYear], ['Last 52 weeks', m => (today - dt(m.date)) / 864e5 <= 364], ['Career', () => true]];
