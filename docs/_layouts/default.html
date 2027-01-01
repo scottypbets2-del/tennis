@@ -52,5 +52,13 @@ button,input{font:inherit;color:inherit}
 <footer class="band foot">
   <p>{{ site.title }} · Tournament draws come from the tours' official websites and update about every 30 minutes.</p>
 </footer>
+<script>
+/* Shown inside scottypbets.com/tennis/: tell that page where we are, so its address follows along. */
+if (window.parent !== window) {
+  const send = () => parent.postMessage({tennisPath: location.pathname.replace(/^\/tennis(?=\/)/, '') + location.search + location.hash, title: document.title}, '*');
+  send(); addEventListener('hashchange', send);
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="http"]'); if (a && !a.href.startsWith(location.origin)) a.target = '_top'; });
+}
+</script>
 </body>
 </html>
