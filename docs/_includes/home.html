@@ -16,8 +16,22 @@
 .ev h3{margin:0;padding:10px 14px;font:700 17px Barlow,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:light-dark(#f2f5f8,#102030);border-bottom:1px solid var(--line)}
 .ev h3 a{color:inherit;text-decoration:none}.ev h3 a:hover{text-decoration:underline}
 .ev h3 .dim{font-weight:400;font-size:14px}
-.mrow{display:grid;grid-template-columns:78px 46px minmax(0,1fr) 64px 118px minmax(0,auto);gap:4px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
-.mrow:last-child{border-bottom:0}
+.mrow{display:grid;grid-template-columns:78px 46px minmax(0,1fr) 64px 118px minmax(0,auto) 28px;gap:4px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:hover{background:light-dark(#f7f9fb,#162738)}
+.mw:last-child .mrow,.mw:last-child .mx{border-bottom:0}
+.xt{border:0;background:none;cursor:pointer;color:var(--mute);width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0}
+.xt:hover{background:light-dark(#e8edf2,#1c3045);color:var(--ink)}
+.xt svg{transition:transform .15s}.mw.open .xt svg{transform:rotate(180deg)}
+.mx{display:none;padding:10px 14px 14px;border-bottom:1px solid var(--line);background:light-dark(#f7f9fb,#0f1d2a)}
+.mw.open .mx{display:block}
+.mx h4{margin:0 0 8px;font:700 16px Barlow,sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mx h4 .big{font:700 22px "Barlow Condensed",sans-serif}
+.mx h4 small{color:var(--mute);font-weight:500;font-size:13.5px}
+.mx table{border-collapse:collapse;width:100%;font-size:14px}
+.mx td{padding:5px 10px 5px 0;border-top:1px solid var(--line);vertical-align:top}
+.mx td.w{font-weight:700;white-space:nowrap}.mx td.d{white-space:nowrap;color:var(--mute)}.mx td.s{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx .dim{color:var(--mute)}
+.mx a{color:inherit}
 .mrow .tm{font:700 15px Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .mrow .tm small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
 .mrow .rd{font-size:13px;color:var(--mute)}
@@ -32,21 +46,21 @@
 .od div{line-height:1.55}
 .tt{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;line-height:1.35}
 .tt b{font-size:14px}.tt small{color:var(--mute)}
-.hd{display:grid;grid-template-columns:78px 46px minmax(0,1fr) 64px 118px minmax(0,auto);gap:4px 12px;padding:6px 14px 0;font:600 11.5px Barlow,sans-serif;color:var(--mute)}
+.hd{display:grid;grid-template-columns:78px 46px minmax(0,1fr) 64px 118px minmax(0,auto) 28px;gap:4px 12px;padding:6px 14px 0;font:600 11.5px Barlow,sans-serif;color:var(--mute)}
 .hd span{text-align:right}
 .sc{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
 .sc .done{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#1f8a4c;border-radius:4px;padding:1px 5px}
 .sc .lv-in{color:var(--live);font-weight:700}
 .empty2{color:var(--mute);border:2px dashed var(--line);border-radius:12px;padding:22px}
 .note{color:var(--mute);font-size:13.5px;margin:6px 0 0}
-@media(max-width:700px){.hd{display:none}.mrow{grid-template-columns:52px minmax(0,1fr) 52px;}.mrow .rd{grid-column:1;grid-row:2;font-size:12px}.mrow .pl{grid-column:2;grid-row:1/3}.mrow .od{grid-column:3;grid-row:1/3}
+@media(max-width:700px){.hd{display:none}.mrow{grid-template-columns:52px minmax(0,1fr) 52px;}.mrow .xt{grid-column:3;justify-self:end}.mx td.t{display:none}.mrow .rd{grid-column:1;grid-row:2;font-size:12px}.mrow .pl{grid-column:2;grid-row:1/3}.mrow .od{grid-column:3;grid-row:1/3}
   .mrow .tt{grid-column:2/4;text-align:left}.mrow .tt br{display:none}.mrow .tt small{margin-left:8px}.mrow .sc{grid-column:2/4;text-align:left}}
 </style>
 
 <section class="band sch" id="schedule">
   <h2 style="font-size:clamp(34px,5vw,52px);margin-top:4px">Schedule <span class="days" id="days"></span></h2>
   <div id="sched"><p class="dim">Loading…</p></div>
-  <p class="note">Start times are in your time zone. Times come from the tournaments' schedules and can change; results update every 30 minutes. Odds are Pinnacle's current moneyline and main total-games line (American odds), shown until the match starts.</p>
+  <p class="note">Tap a match to see the two players' head-to-head. Start times are in your time zone. Times come from the tournaments' schedules and can change; results update every 30 minutes. Odds are Pinnacle's current moneyline and main total-games line (American odds), shown until the match starts.</p>
 </section>
 
 <script>
@@ -62,6 +76,34 @@ const plink = (id, name) => id ? `<a href="${esc(window.SITE)}player/?id=${encod
 const local = iso => new Date(iso);
 const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const shown = new Set(GROUPS);
+
+/* head-to-head: from player A's file (every match he or she has played), the matches against player B */
+const PL = {};
+const player = id => PL[id] = PL[id] || fetch(`${window.SITE}players/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null)
+  .then(Q => Q && Q.moved ? fetch(`${window.SITE}players/${encodeURIComponent(Q.moved)}.json`).then(r => r.ok ? r.json() : null) : Q).catch(() => null);
+const decode = Q => { const R = (Q && Q.results) || {cols: [], rows: [], tourns: {}};
+  return R.rows.map(a => { const o = {}; R.cols.forEach((c, i) => { if (a[i] != null && !c.startsWith('st.')) o[c] = a[i]; });
+    const t = (R.tourns || {})[o.tid] || []; (R.tcols || ['t', 'cat', 'surf']).forEach((c, i) => { o[c] = t[i]; }); return o; }); };
+const tabOf = tid => ({w: 'itf-women', c: 'challenger', a: 'atp', t: 'wta'})[(tid || 'm')[0].toLowerCase()] || 'itf-men';
+const RDS = {'Final': 'F', 'Semifinals': 'SF', 'Quarterfinals': 'QF', 'Qualifying final': 'Q-F'};
+const srd = r => RDS[r] || (r || '').replace('Qualifying round ', 'Q').replace('Round of ', 'R');
+const when = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return x.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); };
+function h2h(w) {
+  const box = w.querySelector('.mx'), a = w.dataset.a, b = w.dataset.b, an = w.dataset.an, bn = w.dataset.bn, sf = w.dataset.sf;
+  box.innerHTML = '<span class="dim">Loading head-to-head…</span>';
+  player(a).then(Q => {
+    if (!Q) { box.innerHTML = '<span class="dim">Head-to-head not available for this match.</span>'; return; }
+    const H = decode(Q).filter(m => String(m.opp) === String(b) && (m.res === 'W' || m.res === 'L')).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+    if (!H.length) { box.innerHTML = `<h4>First meeting <small>${esc(an)} and ${esc(bn)} have not played each other.</small></h4>`; return; }
+    const aw = H.filter(m => m.res === 'W').length, bw = H.length - aw;
+    const S = H.filter(m => sf && m.surf === sf), sa = S.filter(m => m.res === 'W').length;
+    box.innerHTML = `<h4><span>Head-to-head</span><span class="big">${esc(an)} ${aw}–${bw} ${esc(bn)}</span>${sf && S.length ? `<small>on ${esc(sf)}: ${sa}–${S.length - sa}</small>` : ''}</h4>
+      <table>${H.slice(0, 10).map(m => `<tr><td class="d">${esc(when(m.date))}</td>
+        <td class="t"><a href="${esc(window.SITE)}${tabOf(m.tid)}/#${encodeURIComponent(m.tid)}">${esc(strip(m.t))}</a> ${sfc(m.surf)}</td><td>${esc(srd(m.rd))}</td>
+        <td class="w">${esc(m.res === 'W' ? an : bn)}</td><td class="s">${esc(m.score || '')}</td></tr>`).join('')}</table>
+      ${H.length > 10 ? `<p class="note">Showing the last 10 of ${H.length} meetings.</p>` : ''}`;
+  });
+}
 
 fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
   const T = Object.fromEntries(D.tournaments.map(t => [t.key, t]));
@@ -79,7 +121,7 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
     $('sched').innerHTML = keys.map(k => {
       const t = T[k];
       return `<div class="ev"><h3><span class="lv lv-${lvk(t.cat)}">${esc(t.cat)}</span><a href="${esc(window.SITE)}${esc(t.tab)}/#${encodeURIComponent(k.toLowerCase())}">${esc(strip(t.t))}</a> ${sfc(t.surf)}<span class="dim">${esc(t.nat || '')}</span></h3>` +
-        (ms.some(m => m.key === k && (m.ml || m.tot)) ? '<div class="hd"><span></span><span></span><span></span><span>ML</span><span>Total games</span><span></span></div>' : '') +
+        (ms.some(m => m.key === k && (m.ml || m.tot)) ? '<div class="hd"><span></span><span></span><span></span><span>ML</span><span>Total games</span><span></span><span></span></div>' : '') +
         ms.filter(m => m.key === k).map(m => {
           const tm = local(m.time).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
           const side = (p, other) => {
@@ -91,12 +133,24 @@ fetch(window.SCHEDULE_URL, {cache: 'no-store'}).then(r => r.json()).then(D => {
           const am = d => d == null ? '' : d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1));
           const od = m.ml ? `<div class="od" title="Pinnacle moneyline"><div>${am(m.ml[0])}</div><div>${am(m.ml[1])}</div></div>` : '<div class="od"></div>';
           const tt = m.tot ? `<div class="tt" title="Pinnacle total games"><b>O/U ${esc(m.tot[0])}</b><br><small>o ${am(m.tot[1])} · u ${am(m.tot[2])}</small></div>` : '<div class="tt"></div>';
-          return `<div class="mrow"><span class="tm">${m.timed ? esc(tm) : `<small>Not before</small>${esc(tm)}`}</span><span class="rd">${esc(rd)}</span>
-            <div class="pl">${side(m.p1)}${side(m.p2)}</div>${od}${tt}<div class="sc">${sc}</div></div>`;
+          const can = m.p1.id && m.p2.id;
+          return `<div class="mw" data-a="${esc(m.p1.id || '')}" data-b="${esc(m.p2.id || '')}" data-an="${esc(m.p1.name || '')}" data-bn="${esc(m.p2.name || '')}" data-sf="${esc(t.surf || '')}">
+            <div class="mrow"><span class="tm">${m.timed ? esc(tm) : `<small>Not before</small>${esc(tm)}`}</span><span class="rd">${esc(rd)}</span>
+            <div class="pl">${side(m.p1)}${side(m.p2)}</div>${od}${tt}<div class="sc">${sc}</div>
+            ${can ? `<button class="xt" type="button" aria-expanded="false" aria-label="Head-to-head: ${esc(m.p1.name)} vs ${esc(m.p2.name)}"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>` : '<span></span>'}</div>
+            <div class="mx"></div></div>`;
         }).join('') + '</div>';
     }).join('') || '<div class="empty2">No matches scheduled for this day.</div>';
   }
   $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = b.dataset.d; render(); } });
+  $('sched').addEventListener('click', e => {
+    if (e.target.closest('a')) return;                                   // player and tournament links still work
+    const row = e.target.closest('.mrow'); if (!row) return;
+    const w = row.parentElement, bt = row.querySelector('.xt'); if (!bt) return;
+    const open = !w.classList.contains('open');
+    w.classList.toggle('open', open); bt.setAttribute('aria-expanded', open);
+    if (open && !w.dataset.done) { w.dataset.done = 1; h2h(w); }
+  });
   render();
 }).catch(() => { $('sched').innerHTML = '<div class="empty2">The schedule could not be loaded. Try again in a moment.</div>'; });
 }
