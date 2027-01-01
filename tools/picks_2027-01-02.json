@@ -4,6 +4,13 @@
  "picks": [
   {
    "t": "Auckland Q1",
+   "match": "Friedsam v Siskova",
+   "bet": "Siskova ML",
+   "price": -154,
+   "who": "claude"
+  },
+  {
+   "t": "Auckland Q1",
    "match": "Burillo v Hontama",
    "bet": "Hontama ML",
    "price": -280,
