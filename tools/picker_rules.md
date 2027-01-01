@@ -44,3 +44,10 @@ Log
 - 2026-12-31, United Cup (night): agreed Prizmic/Shevchenko o22.5, Chwalinska +141, Vekic/Putintseva over (22 / 21.5).
   Claude also: Putintseva -135 (Scott liked it but preferred the over: one bet per match), Shevchenko +141 lean
   (Scott leaned it too; stayed off over the recent US Open loss). Hurkacz: both passed.
+
+13. (Tentative, Brisbane 2027-01-01) Surface specialist: judge class on TODAY's surface. A player who is "clearly better" overall
+    but is a clay specialist is less of a favourite on hard (and vice versa). With a home underdog, this can make the dog worth a shot.
+    Picker should show each player's best surface (career win % by surface) next to the class line.
+
+Brisbane Q1 log: Scott cancelled Day -196 after Claude's level point (Day's 7-3 mostly W50, Burrage's at W75/W100).
+Both: Kudermetova/Sramkova o22, Akugue Noha, Kawa/Teichmann o22, Timofeeva. Scott: Kokkinis +219 (clay-specialist fav). Claude: Burrage +168, Oliynykova lean.

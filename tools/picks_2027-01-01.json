@@ -1,9 +1,102 @@
-{"day": "2027-01-01",
- "note": "United Cup, night of Dec 31 ET. who: both / scott / claude. Prices American (Scott's where he gave one).",
+{
+ "day": "2027-01-01",
+ "note": "United Cup, night of Dec 31 ET. who: both / scott / claude. Prices American (Scott's where he gave one). Brisbane WTA qualifying R1 added (hard, AUS home flag).",
  "picks": [
-  {"t": "United Cup", "match": "Prizmic v Shevchenko", "bet": "Over 22.5 games", "price": -106, "who": "both"},
-  {"t": "United Cup", "match": "Chwalinska v Bencic", "bet": "Chwalinska ML", "price": 141, "who": "both"},
-  {"t": "United Cup", "match": "Vekic v Putintseva", "bet": "Over 22.0 games (Claude lean: Over 21.5 -111)", "price": -111, "who": "both"},
-  {"t": "United Cup", "match": "Vekic v Putintseva", "bet": "Putintseva ML", "price": -135, "who": "claude"},
-  {"t": "United Cup", "match": "Shevchenko v Prizmic", "bet": "Shevchenko ML (small lean)", "price": 141, "who": "claude", "lean": true}
- ]}
+  {
+   "t": "United Cup",
+   "match": "Prizmic v Shevchenko",
+   "bet": "Over 22.5 games",
+   "price": -106,
+   "who": "both"
+  },
+  {
+   "t": "United Cup",
+   "match": "Chwalinska v Bencic",
+   "bet": "Chwalinska ML",
+   "price": 141,
+   "who": "both"
+  },
+  {
+   "t": "United Cup",
+   "match": "Vekic v Putintseva",
+   "bet": "Over 22.0 games (Claude lean: Over 21.5 -111)",
+   "price": -111,
+   "who": "both"
+  },
+  {
+   "t": "United Cup",
+   "match": "Vekic v Putintseva",
+   "bet": "Putintseva ML",
+   "price": -135,
+   "who": "claude"
+  },
+  {
+   "t": "United Cup",
+   "match": "Shevchenko v Prizmic",
+   "bet": "Shevchenko ML (small lean)",
+   "price": 141,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Day v Burrage",
+   "bet": "Day ML",
+   "price": -196,
+   "who": "scott",
+   "cancelled": true,
+   "why": "Scott cancelled after Claude's level-of-competition point (Day's wins mostly W50)"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Burrage v Day",
+   "bet": "Burrage ML",
+   "price": 168,
+   "who": "claude"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Kokkinis v Bronzetti",
+   "bet": "Kokkinis ML",
+   "price": 219,
+   "who": "scott",
+   "why": "Bronzetti better overall but a clay specialist; home underdog on hard"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Kudermetova v Sramkova",
+   "bet": "Over 22.0 games",
+   "price": -104,
+   "who": "both"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Akugue Noha v Sobolieva",
+   "bet": "Akugue Noha ML",
+   "price": -233,
+   "who": "both"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Teichmann v Kawa",
+   "bet": "Over 22.0 games",
+   "price": -106,
+   "who": "both"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Timofeeva v Kostovic",
+   "bet": "Timofeeva ML",
+   "price": -280,
+   "who": "both"
+  },
+  {
+   "t": "Brisbane Q1",
+   "match": "Oliynykova v Gadecki",
+   "bet": "Oliynykova ML (small lean)",
+   "price": 208,
+   "who": "claude",
+   "lean": true
+  }
+ ]
+}

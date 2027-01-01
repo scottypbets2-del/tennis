@@ -29,29 +29,46 @@ def record(con, prices, now=None):
     HIST.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(HIST / f"pinsnap-{now.year}.db")
     db.execute(SCHEMA)
+    prev = HIST / f"pinsnap-{now.year - 1}.db"
+    if prev.exists():                                  # across New Year a match stays in the file it was first seen in
+        db.execute("ATTACH DATABASE ? AS prev", (str(prev),))
+        db.execute(SCHEMA.replace("EXISTS lines", "EXISTS prev.lines"))
+        both = [r[0] for r in db.execute("SELECT match_id FROM main.lines WHERE match_id IN (SELECT match_id FROM prev.lines)")]
+        for mid in both:                               # heal rows split at the turn of the year: keep the old opening line
+            db.execute("""UPDATE prev.lines SET
+                c_k1=COALESCE(n.c_k1, prev.lines.c_k1), c_k2=COALESCE(n.c_k2, prev.lines.c_k2), c_at=COALESCE(n.c_at, prev.lines.c_at),
+                ct_line=COALESCE(n.ct_line, prev.lines.ct_line), ct_over=COALESCE(n.ct_over, prev.lines.ct_over),
+                ct_under=COALESCE(n.ct_under, prev.lines.ct_under), ct_at=COALESCE(n.ct_at, prev.lines.ct_at),
+                start=COALESCE(n.start, prev.lines.start), seen=prev.lines.seen + n.seen
+                FROM (SELECT * FROM main.lines WHERE match_id=?) AS n WHERE prev.lines.match_id=n.match_id""", (mid,))
+            db.execute("DELETE FROM main.lines WHERE match_id=?", (mid,))
+        old = {r[0] for r in db.execute("SELECT match_id FROM prev.lines WHERE match_id IN (%s)" % ",".join("?" * len(prices)), list(prices))}
+    else:
+        old = set()
     p1 = {mid: pid for mid, pid in con.execute(
         f"SELECT match_id, p1_id FROM matches WHERE match_id IN ({','.join('?' * len(prices))})", list(prices))}
     new = upd = 0
     for mid, o in prices.items():
+        T = "prev.lines" if mid in old else "main.lines"
         cur = p1.get(mid)
-        row = db.execute("SELECT p1_id, o_k1, ot_line FROM lines WHERE match_id=?", (mid,)).fetchone()
+        row = db.execute(f"SELECT p1_id, o_k1, ot_line FROM {T} WHERE match_id=?", (mid,)).fetchone()
         ml, tot = o.get("ml"), o.get("tot")
         if row and row[0] is not None and cur is not None and row[0] != cur:     # players swapped since: keep the stored order
             ml = [ml[1], ml[0]] if ml else None
             tot = tot                                                           # a total has no sides to turn
         if not row:
-            db.execute("INSERT INTO lines (match_id, p1_id, start, seen) VALUES (?,?,?,0)", (mid, cur, o.get("start")))
+            db.execute(f"INSERT INTO {T} (match_id, p1_id, start, seen) VALUES (?,?,?,0)", (mid, cur, o.get("start")))
             new += 1
         else:
             upd += 1
         if ml:
-            db.execute("UPDATE lines SET o_k1=COALESCE(o_k1, ?), o_k2=COALESCE(o_k2, ?), o_at=COALESCE(o_at, ?), c_k1=?, c_k2=?, c_at=? WHERE match_id=?",
+            db.execute(f"UPDATE {T} SET o_k1=COALESCE(o_k1, ?), o_k2=COALESCE(o_k2, ?), o_at=COALESCE(o_at, ?), c_k1=?, c_k2=?, c_at=? WHERE match_id=?",
                        (ml[0], ml[1], at, ml[0], ml[1], at, mid))
         if tot:
-            db.execute("""UPDATE lines SET ot_line=COALESCE(ot_line, ?), ot_over=COALESCE(ot_over, ?), ot_under=COALESCE(ot_under, ?),
+            db.execute(f"""UPDATE {T} SET ot_line=COALESCE(ot_line, ?), ot_over=COALESCE(ot_over, ?), ot_under=COALESCE(ot_under, ?),
                           ot_at=COALESCE(ot_at, ?), ct_line=?, ct_over=?, ct_under=?, ct_at=? WHERE match_id=?""",
                        (tot[0], tot[1], tot[2], at, tot[0], tot[1], tot[2], at, mid))
-        db.execute("UPDATE lines SET seen=seen+1, start=COALESCE(?, start) WHERE match_id=?", (o.get("start"), mid))
+        db.execute(f"UPDATE {T} SET seen=seen+1, start=COALESCE(?, start) WHERE match_id=?", (o.get("start"), mid))
     db.commit()
     db.close()
     print(f"pinsnap: {new} new matches with an opening line, {upd} closing lines updated", flush=True)
