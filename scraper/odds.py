@@ -300,7 +300,10 @@ def recent_api_dbs(now=None):
 
 def our_matches(con):
     """(match_id, name 1, name 2, tournament name) for the live database and the recent Tennis API files."""
-    q = """SELECT m.match_id, p1.name, p2.name, t.name FROM {s}matches m
+    q = """SELECT m.match_id, p1.name, p2.name,
+                  CASE WHEN t.city IS NOT NULL AND instr(lower(t.name), lower(t.city)) = 0 THEN t.name || ' ' || t.city
+                       ELSE t.name END
+           FROM {s}matches m
            JOIN {s}players p1 ON p1.player_id=m.p1_id JOIN {s}players p2 ON p2.player_id=m.p2_id
            JOIN {s}tournaments t ON t.tournament_key=m.tournament_key"""
     yield from con.execute(q.format(s="")).fetchall()
@@ -343,6 +346,14 @@ def same_city(our_tname, fx_tname):
     return a.startswith(b) or b.startswith(a) or (len(b) >= 4 and b in city_key(our_tname))   # "Shanghai Rolex Masters"
 
 
+def first_last(n):
+    """OddsPapi sometimes gives "Surname, First" ("Stoiana, Mary"): turn it into "First Surname"."""
+    if n and n.count(",") == 1 and "/" not in n:
+        last, first = n.split(",")
+        return f"{first.strip()} {last.strip()}"
+    return n
+
+
 def link_fixtures(con, fixtures, state):
     """Match OddsPapi fixtures to our matches by the two player names.
 
@@ -363,13 +374,14 @@ def link_fixtures(con, fixtures, state):
     for f in fixtures:
         if f.get("statusName") == "Cancelled":
             continue
-        a, b = norm(f.get("participant1Name")), norm(f.get("participant2Name"))
+        n1, n2 = first_last(f.get("participant1Name")), first_last(f.get("participant2Name"))
+        a, b = norm(n1), norm(n2)
         hit = ours.get((a, b))
         if not hit:
             cand = by_sur.get((surname(a), surname(b), norm(f.get("tournamentName"))), [])
             hit = cand[0] if len(cand) == 1 else None
         if not hit:
-            ta, tb = tokens(f.get("participant1Name")), tokens(f.get("participant2Name"))
+            ta, tb = tokens(n1), tokens(n2)
             cand = []
             for mid, x, y, tname in rows:
                 if not same_city(tname, f.get("tournamentName")):
