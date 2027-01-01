@@ -68,3 +68,8 @@ Elo plays (5+ pts vs close): Begu +272 W, Oliynykova L, Sobolieva L, Kokkinis L,
     Picker: for a liked favourite shorter than about -250, suggest the game angle (under / spread) as the main pick.
 15. Career history counts in "class": a player with a strong career (e.g. Dolehide, best rank ~55) is the better player
     even if a lower-level player has similar recent form. Don't back the lower-level player just on recent results + Elo gap.
+
+## Goal (set 2027-01-01)
+From about 2027-01-15 Scott wants to rely on the picker's plays. Until then: compare nightly, log why he differs,
+adjust rules, and track (a) how often the picker matches his picks, (b) both records and units, (c) closing-line value.
+Hand-over check before relying on it: agreement rate, picker record vs his, CLV of picker plays.
