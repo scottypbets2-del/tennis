@@ -276,6 +276,54 @@
    "bet": "Over 22.5 games",
    "price": -108,
    "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Gadecki v Akugue Noha",
+   "bet": "Under 20.5 games",
+   "price": -103,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Sramkova v Bronzetti",
+   "bet": "Sramkova ML",
+   "price": -208,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Zhang v Yaneva",
+   "bet": "Zhang ML",
+   "price": -225,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Begu v Day",
+   "bet": "Begu ML (lean)",
+   "price": 184,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Timofeeva v Teichmann",
+   "bet": "Over 20.5 games (lean)",
+   "price": -104,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Sasnovich v Cabrera",
+   "bet": "Over 18.0 games (lean)",
+   "price": -115,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
