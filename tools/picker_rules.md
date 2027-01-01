@@ -51,3 +51,14 @@ Log
 
 Brisbane Q1 log: Scott cancelled Day -196 after Claude's level point (Day's 7-3 mostly W50, Burrage's at W75/W100).
 Both: Kudermetova/Sramkova o22, Akugue Noha, Kawa/Teichmann o22, Timofeeva. Scott: Kokkinis +219 (clay-specialist fav). Claude: Burrage +168, Oliynykova lean.
+
+## Report card 2027-01-01 (United Cup R36 + Brisbane Q1), graded at pick prices
+Both (7): Prizmic/Shevchenko o22.5 W (29 g), Chwalinska +141 W, Vekic/Putintseva o22 L (21 g), Kudermetova/Sramkova o22 PUSH (22 g),
+  Akugue Noha -233 W, Teichmann/Kawa o22 L (20 g), Timofeeva -280 W  -> 4-2-1, +1.14u
+Scott only: Kokkinis +219 L (Day -196 cancelled; Day won in 3, would have been +0.51)  -> 0-1, -1.00u
+Claude only: Putintseva -135 W, Burrage +168 L  -> 1-1, -0.26u ; leans Shevchenko +141 L, Oliynykova +208 L
+Closing line: beat it on Akugue (-233 vs -267 close), Putintseva (-135 vs -156), Teichmann/Kawa over (22 vs close 22.5);
+  worse than close on Timofeeva (-280 vs -258), Kokkinis (+219 vs +225).
+Notes: Cabrera +832 (home) beat Liutova; Begu (long layoff, Elo 45% vs Pinnacle ~27%) beat Zakharova;
+  Zhang steamed -174 -> -199 and won 6-3 6-3; Kawa's 8/10 three-setters didn't carry (6-4 6-4).
+Elo plays (5+ pts vs close): Begu +272 W, Oliynykova L, Sobolieva L, Kokkinis L, Hunter L, Inglis L -> 1-5, -2.28u
