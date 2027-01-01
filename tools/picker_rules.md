@@ -62,3 +62,9 @@ Closing line: beat it on Akugue (-233 vs -267 close), Putintseva (-135 vs -156),
 Notes: Cabrera +832 (home) beat Liutova; Begu (long layoff, Elo 45% vs Pinnacle ~27%) beat Zakharova;
   Zhang steamed -174 -> -199 and won 6-3 6-3; Kawa's 8/10 three-setters didn't carry (6-4 6-4).
 Elo plays (5+ pts vs close): Begu +272 W, Oliynykova L, Sobolieva L, Kokkinis L, Hunter L, Inglis L -> 1-5, -2.28u
+
+14. (Auckland 2027-01-02) Big moneyline favourite you like -> bet it through games instead (the under, or the underdog's
+    game spread when the favourite is cold/overpriced). Scott takes games most of the time on bigger moneylines.
+    Picker: for a liked favourite shorter than about -250, suggest the game angle (under / spread) as the main pick.
+15. Career history counts in "class": a player with a strong career (e.g. Dolehide, best rank ~55) is the better player
+    even if a lower-level player has similar recent form. Don't back the lower-level player just on recent results + Elo gap.
