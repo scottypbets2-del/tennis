@@ -1,13 +1,14 @@
 {
- "last_fixtures": "2027-01-01T17:18:20.303891+00:00",
+ "last_fixtures": "2027-01-01T20:20:22.886532+00:00",
  "last_link": {
-  "finished_unlinked": 4,
+  "finished_unlinked": 5,
   "fixtures": 182,
   "linked": 161,
   "unlinked_sample": [
    "Bali: Robert Strombachs v Mukund Sasikumar",
    "United Cup: Croatia v Kazakhstan",
    "United Cup: Pavic M / Vekic D v Shevchenko A / Kulambayeva Z",
+   "United Cup: Poland v Switzerland",
    "United Cup: Zielinski J / Kubka M v Paul J / Bencic B"
   ]
  },
