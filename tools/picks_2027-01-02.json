@@ -324,6 +324,34 @@
    "price": -115,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Begu v Day",
+   "bet": "Over 21.0 games",
+   "price": null,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Sramkova v Bronzetti",
+   "bet": "Sramkova ML",
+   "price": -196,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Timofeeva v Teichmann",
+   "bet": "Over 20.5 games",
+   "price": null,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA QF",
+   "match": "Zhang v Yaneva",
+   "bet": "Zhang ML",
+   "price": -213,
+   "who": "scott"
   }
  ]
 }
