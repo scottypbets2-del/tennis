@@ -63,11 +63,15 @@ Notes: Cabrera +832 (home) beat Liutova; Begu (long layoff, Elo 45% vs Pinnacle 
   Zhang steamed -174 -> -199 and won 6-3 6-3; Kawa's 8/10 three-setters didn't carry (6-4 6-4).
 Elo plays (5+ pts vs close): Begu +272 W, Oliynykova L, Sobolieva L, Kokkinis L, Hunter L, Inglis L -> 1-5, -2.28u
 
-14. (Auckland 2027-01-02) Big moneyline favourite you like -> bet it through games instead (the under, or the underdog's
+14. Big moneyline favourite you like -> bet it through games instead (the under, or the underdog's
     game spread when the favourite is cold/overpriced). Scott takes games most of the time on bigger moneylines.
     Picker: for a liked favourite shorter than about -250, suggest the game angle (under / spread) as the main pick.
+    And when a big favourite's opponent has beaten them or can keep it close, the OVER is a main bet, not a lean
+    (Shelton/Shevchenko o22, Gauff/Putintseva o19, United Cup 2027-01-02).
 15. Career history counts in "class": a player with a strong career (e.g. Dolehide, best rank ~55) is the better player
     even if a lower-level player has similar recent form. Don't back the lower-level player just on recent results + Elo gap.
+    Confirmed again on Tauson (best 12) over Cocciaretto (United Cup 2027-01-02): career class can outweigh recent form AND a
+    recent H2H win. In the picker: show career-best rank next to the 2-year best, and weight it in "class".
 
 ## Goal (set 2027-01-01)
 From about 2027-01-15 Scott wants to rely on the picker's plays. Until then: compare nightly, log why he differs,
