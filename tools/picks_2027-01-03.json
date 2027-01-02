@@ -441,6 +441,30 @@
    "bet": "Over 21.5 games",
    "price": -132,
    "who": "scott"
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Hazawa v Arcon",
+   "bet": "Over 18.0 games",
+   "price": -124,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Shearer v Vithoontien",
+   "bet": "Shearer ML",
+   "price": 275,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Yamanaka v Nakagawa",
+   "bet": "Over 22.0 games",
+   "price": -104,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
