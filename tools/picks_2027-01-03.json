@@ -290,6 +290,46 @@
    "bet": "Over 21.5 games",
    "price": -119,
    "who": "scott"
+  },
+  {
+   "t": "Brisbane ATP QF",
+   "match": "Dimitrov v Harris",
+   "bet": "Harris ML",
+   "price": 103,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP QF",
+   "match": "Quinn v Virtanen",
+   "bet": "Quinn ML",
+   "price": 126,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP QF",
+   "match": "Purcell v Rocha",
+   "bet": "Purcell ML",
+   "price": -114,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane ATP QF",
+   "match": "Droguet v Basavareddy",
+   "bet": "Droguet ML",
+   "price": 156,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane ATP QF",
+   "match": "Fearnley v Bonzi",
+   "bet": "Over 23.0 games",
+   "price": -104,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
