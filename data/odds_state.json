@@ -1,9 +1,9 @@
 {
- "last_fixtures": "2027-01-02T05:27:44.259533+00:00",
+ "last_fixtures": "2027-01-02T08:29:48.070504+00:00",
  "last_link": {
-  "finished_unlinked": 9,
-  "fixtures": 219,
-  "linked": 191,
+  "finished_unlinked": 8,
+  "fixtures": 250,
+  "linked": 210,
   "unlinked_sample": [
    "Bali: Robert Strombachs v Mukund Sasikumar",
    "United Cup: Croatia v Kazakhstan",
@@ -12,7 +12,6 @@
    "United Cup: Zielinski J / Kubka M v Paul J / Bencic B",
    "United Cup: France v Great Britain",
    "United Cup: Blancaneaux, Geoffrey v Fery, Arthur",
-   "WTA Auckland, New Zealand Women Singles: Das, Aishi v Jakupovic, Dalila",
    "United Cup: Guinard M / Jeanjean L v Skupski N / Nicholls O"
   ]
  },
