@@ -365,6 +365,30 @@
    "bet": "Over 22.0 games",
    "price": -105,
    "who": "scott"
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "Jacquet v Passaro",
+   "bet": "Passaro ML",
+   "price": 122,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "Sakamoto v Sonego",
+   "bet": "Over 23.5 games",
+   "price": -103,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "O'Connell v Chidekh",
+   "bet": "O'Connell ML",
+   "price": 171,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
