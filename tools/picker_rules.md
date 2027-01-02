@@ -128,3 +128,7 @@ Hong Kong Q1 notes (Scott's own knowledge, not in our data): he likes Boogaard a
 "plays down to competition" -> Giron/Boogaard o22. Player tendencies like this are things the picker can't see: keep a list.
 Player notes so far: Kicker (integrity flag), Dolehide (strong career), Akugue Noha / Parks / Sebov (big serve, holds),
 Giron (plays down to competition, goes 3), Boogaard (prospect), Bronzetti (better on clay).
+23. (Scott, stated 2027-01-03) At Challenger level and for players outside the top 200, playing in your home country carries
+    a bit more weight: the home player keeps it closer than the price says (Charlton v Ivashka o20.5, Pham v Moeller o21.5).
+    With a big favourite v a home player at this level, think over before favourite ML or under.
+Player notes added: Ivashka (good server, not a great returner), Moeller (likes 3 sets).
