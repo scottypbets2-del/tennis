@@ -132,6 +132,13 @@
    "price": -106,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Zuleta De Reales v Hontama",
+   "bet": "Zuleta De Reales ML",
+   "price": -112,
+   "who": "scott"
   }
  ]
 }
