@@ -255,6 +255,41 @@
    "price": -144,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Lamens v Sebov",
+   "bet": "Over 19.5 games",
+   "price": -135,
+   "who": "scott"
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Grant v Okamura",
+   "bet": "Okamura ML",
+   "price": 168,
+   "who": "scott"
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Tan v Ibragimova",
+   "bet": "Tan ML",
+   "price": -147,
+   "who": "scott"
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Fruhvirtova v Lansere",
+   "bet": "Lansere ML",
+   "price": 107,
+   "who": "scott"
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Watson v Pridankina",
+   "bet": "Over 21.5 games",
+   "price": -119,
+   "who": "scott"
   }
  ]
 }
