@@ -32,6 +32,18 @@
 .mx td.w{font-weight:700;white-space:nowrap}.mx td.d{white-space:nowrap;color:var(--mute)}.mx td.s{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mx .dim{color:var(--mute)}
 .mx a{color:inherit}
+.tape{margin-top:14px;border-collapse:collapse;width:100%;font-size:14px}
+.tape thead th{font:700 15px Barlow,sans-serif;text-align:left;padding:0 10px 6px 0;border:0}
+.tape th[colspan]{font:700 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:12px 0 4px;border:0;text-align:left}
+.tape th[colspan] small{text-transform:none;letter-spacing:0;font-weight:500}
+.tape tbody th{font-weight:500;color:var(--mute);text-align:left;padding:5px 10px 5px 0;border-top:1px solid var(--line);width:38%}
+.tape td{padding:5px 10px 5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;width:31%}
+.tape td.bt{font-weight:700}
+.tape small{color:var(--mute);font-size:12.5px}
+.tape .fm{display:inline-flex;gap:2px;flex-wrap:wrap}
+.tape .fm i{font-style:normal;font:700 11px Barlow,sans-serif;width:17px;height:17px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.tape .fm i.w{background:#1a8a4a}.tape .fm i.l{background:#c0392b}
+@media(max-width:700px){.tape tbody th{width:auto;font-size:13px}.tape .fm i{width:14px;height:14px;font-size:9.5px}}
 .mrow .tm{font:700 15px Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .mrow .tm small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
 .mrow .rd{font-size:13px;color:var(--mute)}
@@ -82,26 +94,86 @@ const PL = {};
 const player = id => PL[id] = PL[id] || fetch(`${window.SITE}players/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null)
   .then(Q => Q && Q.moved ? fetch(`${window.SITE}players/${encodeURIComponent(Q.moved)}.json`).then(r => r.ok ? r.json() : null) : Q).catch(() => null);
 const decode = Q => { const R = (Q && Q.results) || {cols: [], rows: [], tourns: {}};
-  return R.rows.map(a => { const o = {}; R.cols.forEach((c, i) => { if (a[i] != null && !c.startsWith('st.')) o[c] = a[i]; });
+  return R.rows.map(a => { const o = {}; R.cols.forEach((c, i) => { if (a[i] != null) o[c] = a[i]; });
     const t = (R.tourns || {})[o.tid] || []; (R.tcols || ['t', 'cat', 'surf']).forEach((c, i) => { o[c] = t[i]; }); return o; }); };
 const tabOf = tid => ({w: 'itf-women', c: 'challenger', a: 'atp', t: 'wta'})[(tid || 'm')[0].toLowerCase()] || 'itf-men';
 const RDS = {'Final': 'F', 'Semifinals': 'SF', 'Quarterfinals': 'QF', 'Qualifying final': 'Q-F'};
 const srd = r => RDS[r] || (r || '').replace('Qualifying round ', 'Q').replace('Round of ', 'R');
 const when = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return x.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); };
+/* tale of the tape: form, surface, serve/return and betting history for the two players */
+const SKEY = s => ({'Hard': 'hard', 'Indoor Hard': 'hard', 'Carpet': 'hard', 'Clay': 'clay', 'Indoor Clay': 'clay', 'Grass': 'grass'})[s];
+const eloR = (e, sk) => e && e.all != null ? (sk && e[sk] != null ? (e.all + e[sk]) / 2 : e.all) : null;
+const pctf = (x, d = 0) => x == null || isNaN(x) ? '–' : (x * 100).toFixed(d) + '%';
+const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+function profile(Q, M, sf) {
+  const done = M.filter(m => m.res === 'W' || m.res === 'L').sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  const yr = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  const Y = done.filter(m => String(m.date) >= yr);
+  const last = done.slice(0, 10);
+  let streak = 0; for (const m of done) { if (m.res !== done[0].res) break; streak++; }
+  const S = Y.filter(m => sf && m.surf === sf);
+  const st = done.filter(m => m['hb'] || m['st.spw'] != null).slice(0, 15);
+  const avg = k => { const v = st.map(m => m[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length / 100 : null; };
+  let hg = 0, sg = 0, bk = 0, rg = 0; st.forEach(m => { if (m.hb) { hg += m.hb[0]; sg += m.hb[1]; bk += m.hb[2]; rg += m.hb[3]; } });
+  const price = m => { const o = m.ml || []; return o[o.length - 1] ?? o[0]; };
+  const B = {fav: [0, 0, 0], dog: [0, 0, 0]};
+  Y.forEach(m => { const o = price(m); if (!o) return; const k = o < 2 ? 'fav' : 'dog'; const b = B[k]; if (m.res === 'W') { b[0]++; b[2] += o - 1; } else { b[1]++; b[2] -= 1; } });
+  const T = Y.filter(m => m.tot && m.tot[0] != null && m.tot[1] != null);
+  const ou = [T.filter(m => m.tot[2] === 'O').length, T.filter(m => m.tot[2] === 'U').length];
+  const vs = T.length ? T.reduce((a, m) => a + (m.tot[1] - m.tot[0]), 0) / T.length : null;
+  const gm = T.length ? T.reduce((a, m) => a + m.tot[1], 0) / T.length : null;
+  return {last, streak: done.length ? (done[0].res + streak) : '', sw: S.filter(m => m.res === 'W').length, sl: S.filter(m => m.res === 'L').length,
+          elo: eloR(Q && Q.elo, SKEY(sf)), spw: avg('st.spw'), rpw: avg('st.rpw'), hold: sg ? hg / sg : null, brk: rg ? bk / rg : null, nst: st.length,
+          B, ou, vs, gm, nt: T.length};
+}
+function tapeHTML(QA, QB, MA, MB, an, bn, sf) {
+  const A = profile(QA, MA, sf), Bp = profile(QB, MB, sf);
+  const pa = A.elo != null && Bp.elo != null ? 1 / (1 + Math.pow(10, (Bp.elo - A.elo) / 400)) : null;
+  const dots = L => L.length ? `<span class="fm">${L.map(m => `<i class="${m.res === 'W' ? 'w' : 'l'}" title="${esc(m.res + ' vs ' + (m.opp_name || '') + ' ' + (m.score || ''))}">${m.res}</i>`).join('')}</span>` : '–';
+  const rec = b => b[0] + b[1] ? `${b[0]}-${b[1]} <small>${sgn(b[2])}u</small>` : '–';
+  const better = (x, y, hi = true) => x == null || y == null || x === y ? ['', ''] : ((x > y) === hi ? ['bt', ''] : ['', 'bt']);
+  const row = (lab, x, y, cls = ['', '']) => `<tr><th>${lab}</th><td class="${cls[0]}">${x}</td><td class="${cls[1]}">${y}</td></tr>`;
+  const sfl = sf ? esc(sf) : 'this surface';
+  return `<table class="tape"><thead><tr><th></th><th>${esc(an)}</th><th>${esc(bn)}</th></tr></thead><tbody>
+    <tr class="sec"><th colspan="3">Form</th></tr>
+    ${row('Last 10', dots(A.last), dots(Bp.last))}
+    ${row('Streak', esc(A.streak || '–'), esc(Bp.streak || '–'))}
+    <tr class="sec"><th colspan="3">Surface</th></tr>
+    ${row(`Elo win chance on ${sfl}`, pctf(pa), pa == null ? '–' : pctf(1 - pa), better(pa, pa == null ? null : 1 - pa))}
+    ${row(`Elo rating (overall + ${sfl})`, A.elo == null ? '–' : Math.round(A.elo), Bp.elo == null ? '–' : Math.round(Bp.elo), better(A.elo, Bp.elo))}
+    ${row(`Record on ${sfl}, last 12 months`, A.sw + A.sl ? `${A.sw}-${A.sl}` : '–', Bp.sw + Bp.sl ? `${Bp.sw}-${Bp.sl}` : '–')}
+    <tr class="sec"><th colspan="3">Serve &amp; return <small>last ${Math.max(A.nst, Bp.nst) || 15} matches with stats</small></th></tr>
+    ${row('Service points won', pctf(A.spw, 1), pctf(Bp.spw, 1), better(A.spw, Bp.spw))}
+    ${row('Return points won', pctf(A.rpw, 1), pctf(Bp.rpw, 1), better(A.rpw, Bp.rpw))}
+    ${row('Hold %', pctf(A.hold), pctf(Bp.hold), better(A.hold, Bp.hold))}
+    ${row('Break %', pctf(A.brk), pctf(Bp.brk), better(A.brk, Bp.brk))}
+    <tr class="sec"><th colspan="3">Betting <small>last 12 months, closing odds</small></th></tr>
+    ${row('As favorite', rec(A.B.fav), rec(Bp.B.fav))}
+    ${row('As underdog', rec(A.B.dog), rec(Bp.B.dog))}
+    ${row('Total games O/U', A.nt ? `${A.ou[0]}-${A.ou[1]}` : '–', Bp.nt ? `${Bp.ou[0]}-${Bp.ou[1]}` : '–')}
+    ${row('Avg games vs line', A.vs == null ? '–' : `${sgn(A.vs)} <small>(${A.gm.toFixed(1)} avg)</small>`, Bp.vs == null ? '–' : `${sgn(Bp.vs)} <small>(${Bp.gm.toFixed(1)} avg)</small>`)}
+  </tbody></table>`;
+}
+
 function h2h(w) {
   const box = w.querySelector('.mx'), a = w.dataset.a, b = w.dataset.b, an = w.dataset.an, bn = w.dataset.bn, sf = w.dataset.sf;
   box.innerHTML = '<span class="dim">Loading head-to-head…</span>';
-  player(a).then(Q => {
-    if (!Q) { box.innerHTML = '<span class="dim">Head-to-head not available for this match.</span>'; return; }
-    const H = decode(Q).filter(m => String(m.opp) === String(b) && (m.res === 'W' || m.res === 'L')).sort((x, y) => String(y.date).localeCompare(String(x.date)));
-    if (!H.length) { box.innerHTML = `<h4>First meeting <small>${esc(an)} and ${esc(bn)} have not played each other.</small></h4>`; return; }
-    const aw = H.filter(m => m.res === 'W').length, bw = H.length - aw;
-    const S = H.filter(m => sf && m.surf === sf), sa = S.filter(m => m.res === 'W').length;
-    box.innerHTML = `<h4><span>Head-to-head</span><span class="big">${esc(an)} ${aw}–${bw} ${esc(bn)}</span>${sf && S.length ? `<small>on ${esc(sf)}: ${sa}–${S.length - sa}</small>` : ''}</h4>
+  Promise.all([player(a), player(b)]).then(([QA, QB]) => {
+    if (!QA) { box.innerHTML = '<span class="dim">Head-to-head not available for this match.</span>'; return; }
+    const MA = decode(QA), MB = QB ? decode(QB) : [];
+    const H = MA.filter(m => String(m.opp) === String(b) && (m.res === 'W' || m.res === 'L')).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+    let top;
+    if (!H.length) top = `<h4>First meeting <small>${esc(an)} and ${esc(bn)} have not played each other.</small></h4>`;
+    else {
+      const aw = H.filter(m => m.res === 'W').length, bw = H.length - aw;
+      const S = H.filter(m => sf && m.surf === sf), sa = S.filter(m => m.res === 'W').length;
+      top = `<h4><span>Head-to-head</span><span class="big">${esc(an)} ${aw}–${bw} ${esc(bn)}</span>${sf && S.length ? `<small>on ${esc(sf)}: ${sa}–${S.length - sa}</small>` : ''}</h4>
       <table>${H.slice(0, 10).map(m => `<tr><td class="d">${esc(when(m.date))}</td>
         <td class="t"><a href="${esc(window.SITE)}${tabOf(m.tid)}/#${encodeURIComponent(m.tid)}">${esc(strip(m.t))}</a> ${sfc(m.surf)}</td><td>${esc(srd(m.rd))}</td>
         <td class="w">${esc(m.res === 'W' ? an : bn)}</td><td class="s">${esc(m.score || '')}</td></tr>`).join('')}</table>
       ${H.length > 10 ? `<p class="note">Showing the last 10 of ${H.length} meetings.</p>` : ''}`;
+    }
+    box.innerHTML = top + (QB ? tapeHTML(QA, QB, MA, MB, an, bn, sf) : '');
   });
 }
 
