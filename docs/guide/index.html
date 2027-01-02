@@ -1,0 +1,35 @@
+---
+layout: default
+title: Daily break & hold guide
+tour: guide
+---
+{% raw %}
+<style>
+.ghead{background:var(--navy);color:#fff;padding:28px 0}
+.ghead h1{margin:0;font-size:clamp(30px,5vw,44px)}
+.ghead p{margin:6px 0 0;color:#b9cadb;max-width:760px}
+.gbtn{display:inline-block;margin:22px 0 10px;padding:14px 22px;background:var(--navy);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;font-size:18px}
+.glist{list-style:none;padding:0;margin:8px 0 40px;max-width:520px}
+.glist li{padding:9px 0;border-bottom:1px solid #e3e6ea;display:flex;justify-content:space-between}
+</style>
+<div class="ghead"><div class="wrap"><h1>Daily break &amp; hold guide</h1>
+<p>Every ATP, WTA and Challenger match for the next day: hold and break rates on the surface, who holds after missing break points, the better player, and the best servers to back against weak returners. New every evening around 6 PM ET.</p></div></div>
+<div class="wrap">
+  <a class="gbtn" id="latest" href="https://github.com/scottypbets2-del/tennis/releases/download/data/guide-latest.pdf">Open today's guide (PDF)</a>
+  <h2>Earlier guides</h2>
+  <ul class="glist" id="old"><li>Loading…</li></ul>
+</div>
+<script>
+fetch('https://api.github.com/repos/scottypbets2-del/tennis/releases/tags/data').then(r => r.json()).then(d => {
+  const a = (d.assets || []).filter(x => /^guide-20\d\d-\d\d-\d\d\.pdf$/.test(x.name)).sort((x, y) => y.name.localeCompare(x.name));
+  const ul = document.getElementById('old');
+  ul.innerHTML = a.length ? '' : '<li>None yet.</li>';
+  for (const x of a) {
+    const day = new Date(x.name.slice(6, 16) + 'T12:00:00');
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="${x.browser_download_url}">${day.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</a><span>PDF</span>`;
+    ul.appendChild(li);
+  }
+}).catch(() => { document.getElementById('old').innerHTML = '<li>Could not load the list.</li>'; });
+</script>
+{% endraw %}

@@ -330,7 +330,7 @@ def schedule_matches(con, today):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "docs" / "guide"))
+    ap.add_argument("--out", default="/tmp/guide")
     a = ap.parse_args()
     from . import combine
     con = combine.build()
@@ -340,10 +340,7 @@ def main():
     title = f"Break & hold guide · {now.strftime('%A %B %-d, %Y')}"
     out = Path(a.out)
     pdf = to_pdf(build(con, ms, today, title), out / f"guide-{now.date().isoformat()}.pdf")
-    (out / "latest.pdf").write_bytes(pdf.read_bytes())
-    keep = sorted(out.glob("guide-*.pdf"))[:-14]           # two weeks of guides
-    for f in keep:
-        f.unlink()
+    (out / "guide-latest.pdf").write_bytes(pdf.read_bytes())
     print(f"guide: {len(ms)} matches -> {pdf}")
 
 
