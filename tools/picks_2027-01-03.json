@@ -53,10 +53,45 @@
   {
    "t": "United Cup R36 (Jan 2-3)",
    "match": "Auger Aliassime v Cobolli",
-   "bet": "Cobolli ML (no line yet)",
-   "price": null,
+   "bet": "Cobolli ML (lean)",
+   "price": 133,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Blockx v Etcheverry",
+   "bet": "Blockx ML",
+   "price": -169,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Hanfmann v Kym",
+   "bet": "Kym ML",
+   "price": -143,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Hijikata v Fery",
+   "bet": "Over 22.5 games",
+   "price": -115,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Auger Aliassime v Cobolli",
+   "bet": "Cobolli ML",
+   "price": 133,
+   "who": "scott"
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Gibson v Raducanu",
+   "bet": "Raducanu ML",
+   "price": -147,
+   "who": "scott"
   }
  ]
 }
