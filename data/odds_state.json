@@ -1,7 +1,7 @@
 {
- "last_fixtures": "2027-01-02T14:34:03.431913+00:00",
+ "last_fixtures": "2027-01-02T17:38:18.663747+00:00",
  "last_link": {
-  "finished_unlinked": 11,
+  "finished_unlinked": 12,
   "fixtures": 230,
   "linked": 200,
   "unlinked_sample": [
@@ -15,7 +15,8 @@
    "United Cup: Guinard M / Jeanjean L v Skupski N / Nicholls O",
    "United Cup: Czechia v Greece",
    "United Cup: Cobolli F / Cocciaretto E v Rune H / Tauson C",
-   "United Cup: Nouza P / Maleckova J v Sakkari M / Tsitsipas S"
+   "United Cup: Nouza P / Maleckova J v Sakkari M / Tsitsipas S",
+   "United Cup: Harrison C / Gleason Q v Popko D / Kulambayeva Z"
   ]
  },
  "quota": {}
