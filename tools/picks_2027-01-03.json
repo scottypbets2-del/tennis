@@ -380,7 +380,8 @@
    "bet": "Over 23.5 games",
    "price": -103,
    "who": "claude",
-   "lean": false
+   "lean": false,
+   "note": "breaks Scott's rule 22 (no overs above 23 in best-of-3), stated after the pick"
   },
   {
    "t": "Hong Kong ATP Q1",

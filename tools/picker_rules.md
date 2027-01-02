@@ -124,3 +124,7 @@ own bets even when they go against a career name; he filters.
 22. (Scott, stated 2027-01-03) In best-of-3 matches he does not like OVERS when the total is above 23 (23.5 and up).
     Overs at 23.0 and below are fine (he took o23 on Purcell/Rocha and Bonzi/Fearnley). Picker: don't suggest an over above 23
     in a best-of-3 match; if the read is "close match", say so and leave the total alone or look at a side.
+Hong Kong Q1 notes (Scott's own knowledge, not in our data): he likes Boogaard as a prospect; Giron is "known to go 3 sets" and
+"plays down to competition" -> Giron/Boogaard o22. Player tendencies like this are things the picker can't see: keep a list.
+Player notes so far: Kicker (integrity flag), Dolehide (strong career), Akugue Noha / Parks / Sebov (big serve, holds),
+Giron (plays down to competition, goes 3), Boogaard (prospect), Bronzetti (better on clay).
