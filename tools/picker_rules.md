@@ -103,3 +103,7 @@ Steam: Sramkova -175 -> -214 lost; Kwon -185 -> -236 lost; Gadecki -173 -> -211 
 19. (Auckland 2027-01-03) Correction to rule 15: career history is a SOFT factor for Scott, not a deciding one.
     The most recent match (yesterday / this week, in this event) weighs more. When both players looked good in their last
     match (Dolehide and Selekhmeteva both won well), there is no edge -> pass. Don't bet a side on career history alone.
+20. (Brisbane WTA R64, 2027-01-03) First-round main-draw matches at the season start: Scott plays OVERS almost exclusively
+    (4 of 4: Akugue/Potapova o21, Kasatkina/Rakhimova o22, Ruse/Parks o21.5, Snigur/Teichmann o22) - rust + even matchups.
+    He took the over even where Claude had the under (Akugue 0/10 three-setters) and where Claude had a side (Ruse, Kasatkina).
+    Picker: in season-opening R1 matches priced inside about -250, default to the over; unders only for a big favourite v a cold opponent.

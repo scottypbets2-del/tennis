@@ -179,6 +179,34 @@
    "price": -108,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Potapova v Akugue Noha",
+   "bet": "Over 21.0 games",
+   "price": -112,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Rakhimova v Kasatkina",
+   "bet": "Over 22.0 games",
+   "price": -104,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Parks v Ruse",
+   "bet": "Over 21.5 games",
+   "price": -108,
+   "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Teichmann v Snigur",
+   "bet": "Over 22.0 games",
+   "price": -112,
+   "who": "scott"
   }
  ]
 }
