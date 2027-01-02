@@ -115,3 +115,9 @@ away player has form + matches but no class gap, so home + unknown = pass rather
 Canberra WTA Q1 (2027-01-03): 4 of Scott's 5 were on Claude's card (Lansere, Watson/Pridankina o21.5, Okamura, Tan). His 5th:
 Lamens/Sebov o19.5 because "Sebov is usually a good server" (same serve/holds reasoning as Akugue and Parks - third time today).
 He missed Dudeney and Astakhova (Claude's own finds, not disagreements).
+21. (Scott, 2027-01-03) Correction to rule 14: he has no problem laying ANY moneyline under -300 (Bu -227, Basavareddy -185).
+    Game spreads on favourites are rare for him. The games angle is for favourites beyond -300, or when he simply likes the over.
+Brisbane ATP QF notes: Basavareddy was "rolling the dice" (not a read to copy). Faria/Dedura o22 = serve-based over (4th today).
+Passed on Harris because of Dimitrov's career (career is soft, but enough to keep him off betting against it). Passed on Quinn.
+Scott: "Harris and Quinn are good bets from you, keep those going and I will decide to pass if I want to" -> keep giving Claude's
+own bets even when they go against a career name; he filters.
