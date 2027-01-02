@@ -427,6 +427,20 @@
    "price": -167,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Canberra CH125 Q1",
+   "match": "Charlton v Ivashka",
+   "bet": "Over 20.5 games",
+   "price": -112,
+   "who": "scott"
+  },
+  {
+   "t": "Canberra CH125 Q1",
+   "match": "Pham v Moeller",
+   "bet": "Over 21.5 games",
+   "price": -132,
+   "who": "scott"
   }
  ]
 }
