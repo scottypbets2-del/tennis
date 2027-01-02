@@ -121,3 +121,6 @@ Brisbane ATP QF notes: Basavareddy was "rolling the dice" (not a read to copy). 
 Passed on Harris because of Dimitrov's career (career is soft, but enough to keep him off betting against it). Passed on Quinn.
 Scott: "Harris and Quinn are good bets from you, keep those going and I will decide to pass if I want to" -> keep giving Claude's
 own bets even when they go against a career name; he filters.
+22. (Scott, stated 2027-01-03) In best-of-3 matches he does not like OVERS when the total is above 23 (23.5 and up).
+    Overs at 23.0 and below are fine (he took o23 on Purcell/Rocha and Bonzi/Fearnley). Picker: don't suggest an over above 23
+    in a best-of-3 match; if the read is "close match", say so and leave the total alone or look at a side.
