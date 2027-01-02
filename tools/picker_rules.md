@@ -100,3 +100,6 @@ Steam: Sramkova -175 -> -214 lost; Kwon -185 -> -236 lost; Gadecki -173 -> -211 
 18. (United Cup 2027-01-03) Home is not automatic: career class + a match already played this week (opponent hasn't played)
     outweighs the home flag (Raducanu -147 over Gibson HOME). Home counts most when the rest is even.
     Note: Scott approved Claude's Mertens/Sierra Under 19 as "a good bet" though he skipped the match (big-favourite under, rule 14).
+19. (Auckland 2027-01-03) Correction to rule 15: career history is a SOFT factor for Scott, not a deciding one.
+    The most recent match (yesterday / this week, in this event) weighs more. When both players looked good in their last
+    match (Dolehide and Selekhmeteva both won well), there is no edge -> pass. Don't bet a side on career history alone.
