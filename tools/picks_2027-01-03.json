@@ -465,6 +465,31 @@
    "price": -104,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Hazawa v Arcon",
+   "bet": "Over 18.0 games",
+   "price": -124,
+   "who": "scott",
+   "price_note": "no price given; Pinnacle at 2:30 PM ET"
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Yamanaka v Nakagawa",
+   "bet": "Over 22.0 games",
+   "price": -104,
+   "who": "scott",
+   "price_note": "no price given; Pinnacle at 2:30 PM ET"
+  },
+  {
+   "t": "Noumea CH75 Q1",
+   "match": "Shearer v Vithoontien",
+   "bet": "Shearer ML",
+   "price": 275,
+   "who": "scott",
+   "price_note": "no price given; Pinnacle at 2:30 PM ET",
+   "note": "added from Claude's pick"
   }
  ]
 }
