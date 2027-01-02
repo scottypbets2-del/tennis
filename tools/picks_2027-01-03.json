@@ -207,6 +207,54 @@
    "bet": "Over 22.0 games",
    "price": -112,
    "who": "scott"
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Fruhvirtova v Lansere",
+   "bet": "Lansere ML",
+   "price": 111,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Watson v Pridankina",
+   "bet": "Over 21.5 games",
+   "price": -113,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Dudeney v Iatcenko",
+   "bet": "Dudeney ML",
+   "price": -113,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Ishii v Astakhova",
+   "bet": "Astakhova ML",
+   "price": -213,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Grant v Okamura",
+   "bet": "Okamura ML",
+   "price": 185,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Canberra WTA Q1",
+   "match": "Tan v Ibragimova",
+   "bet": "Tan ML",
+   "price": -144,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
