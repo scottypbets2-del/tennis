@@ -92,6 +92,46 @@
    "bet": "Raducanu ML",
    "price": -147,
    "who": "scott"
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Ku v Mandlik",
+   "bet": "Ku ML",
+   "price": -131,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Selekhmeteva v Dolehide",
+   "bet": "Dolehide ML",
+   "price": -171,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Stoiana v Siskova",
+   "bet": "Stoiana ML",
+   "price": -213,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Zuleta De Reales v Hontama",
+   "bet": "Zuleta De Reales ML",
+   "price": -105,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Auckland QF",
+   "match": "Pigato v Das",
+   "bet": "Under 18.0 games",
+   "price": -106,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
