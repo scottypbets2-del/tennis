@@ -112,3 +112,6 @@ An over doesn't need three sets: two tight sets (7-5, 7-6) clear 21-22. Picker t
 Joint v Sasnovich (2027-01-03): Scott agreed with Sasnovich but passed - Joint is at home and it is her first match of the
 tournament (unknown form). Compare rule 18 (Raducanu): there the home player's opponent had class AND a match played; here the
 away player has form + matches but no class gap, so home + unknown = pass rather than a bet.
+Canberra WTA Q1 (2027-01-03): 4 of Scott's 5 were on Claude's card (Lansere, Watson/Pridankina o21.5, Okamura, Tan). His 5th:
+Lamens/Sebov o19.5 because "Sebov is usually a good server" (same serve/holds reasoning as Akugue and Parks - third time today).
+He missed Dudeney and Astakhova (Claude's own finds, not disagreements).
