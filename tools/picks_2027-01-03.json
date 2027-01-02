@@ -389,6 +389,27 @@
    "price": 171,
    "who": "claude",
    "lean": true
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "O'Connell v Chidekh",
+   "bet": "O'Connell ML",
+   "price": 168,
+   "who": "scott"
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "Boogaard v Giron",
+   "bet": "Over 22.0 games",
+   "price": -109,
+   "who": "scott"
+  },
+  {
+   "t": "Hong Kong ATP Q1",
+   "match": "Sakamoto v Sonego",
+   "bet": "Sonego ML",
+   "price": -135,
+   "who": "scott"
   }
  ]
 }
