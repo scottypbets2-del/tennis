@@ -1,0 +1,62 @@
+{
+ "date": "2027-01-03",
+ "note": "Claude's picks first; Scott's to follow.",
+ "picks": [
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Blockx v Etcheverry",
+   "bet": "Blockx ML",
+   "price": -158,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Hanfmann v Kym",
+   "bet": "Kym ML",
+   "price": -136,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Mertens v Sierra",
+   "bet": "Under 19.0 games",
+   "price": -107,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Gibson v Raducanu",
+   "bet": "Under 21.0 games",
+   "price": -102,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Hijikata v Fery",
+   "bet": "Hijikata ML (no line yet)",
+   "price": null,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Mboko v Cocciaretto",
+   "bet": "Over (no line yet)",
+   "price": null,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "United Cup R36 (Jan 2-3)",
+   "match": "Auger Aliassime v Cobolli",
+   "bet": "Cobolli ML (no line yet)",
+   "price": null,
+   "who": "claude",
+   "lean": true
+  }
+ ]
+}
