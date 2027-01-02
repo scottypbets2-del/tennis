@@ -139,6 +139,46 @@
    "bet": "Zuleta De Reales ML",
    "price": -112,
    "who": "scott"
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Joint v Sasnovich",
+   "bet": "Sasnovich ML",
+   "price": -146,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Parks v Ruse",
+   "bet": "Ruse ML",
+   "price": -169,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Bartunkova v Frech",
+   "bet": "Under 21.0 games",
+   "price": -111,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Rakhimova v Kasatkina",
+   "bet": "Kasatkina ML",
+   "price": 104,
+   "who": "claude",
+   "lean": true
+  },
+  {
+   "t": "Brisbane WTA R64",
+   "match": "Potapova v Akugue Noha",
+   "bet": "Under 21.5 games",
+   "price": -108,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
