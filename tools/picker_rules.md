@@ -97,3 +97,6 @@ ATP Brisbane: Claude's class MLs 5-0 (Purcell, Dimitrov, Harris, Bonzi, Quinn); 
   One night only - rule 17 stays, but note class favourites also won in straight sets twice (overs lost).
 Claude's unders both lost by a game or less (Raducanu 22 v 21.5, Akugue 22 v 20.5). Gauff 6-1 6-1 killed the over.
 Steam: Sramkova -175 -> -214 lost; Kwon -185 -> -236 lost; Gadecki -173 -> -211 lost; Bonzi -189 -> -223 won; Purcell -256 -> -215 (against) won.
+18. (United Cup 2027-01-03) Home is not automatic: career class + a match already played this week (opponent hasn't played)
+    outweighs the home flag (Raducanu -147 over Gibson HOME). Home counts most when the rest is even.
+    Note: Scott approved Claude's Mertens/Sierra Under 19 as "a good bet" though he skipped the match (big-favourite under, rule 14).
