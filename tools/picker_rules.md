@@ -106,3 +106,6 @@ Steam: Sramkova -175 -> -214 lost; Kwon -185 -> -236 lost; Gadecki -173 -> -211 
 
 Note (2027-01-03): Scott's four Brisbane WTA R64 overs are NOT a rule ("That's not a rule at all"). Don't turn one slate into a rule;
 ask why per match, and only save a rule when he states one.
+Scott's reasons (not rules) - Brisbane WTA R64 overs: Akugue Noha looked good in both qualifying matches, is a hard hitter, should
+get a lot of holds and keep it close v Potapova; "same exact with Parks" (big server/hitter -> holds -> close sets) v Ruse.
+An over doesn't need three sets: two tight sets (7-5, 7-6) clear 21-22. Picker to show: each player's hold% next to the total.
