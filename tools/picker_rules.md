@@ -109,3 +109,6 @@ ask why per match, and only save a rule when he states one.
 Scott's reasons (not rules) - Brisbane WTA R64 overs: Akugue Noha looked good in both qualifying matches, is a hard hitter, should
 get a lot of holds and keep it close v Potapova; "same exact with Parks" (big server/hitter -> holds -> close sets) v Ruse.
 An over doesn't need three sets: two tight sets (7-5, 7-6) clear 21-22. Picker to show: each player's hold% next to the total.
+Joint v Sasnovich (2027-01-03): Scott agreed with Sasnovich but passed - Joint is at home and it is her first match of the
+tournament (unknown form). Compare rule 18 (Raducanu): there the home player's opponent had class AND a match played; here the
+away player has form + matches but no class gap, so home + unknown = pass rather than a bet.
