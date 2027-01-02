@@ -88,3 +88,12 @@ Label them "Claude's own" so they're tracked separately from "picks like Scott's
     Rules 15/16 make class a factor, not the answer. When class says one player but form/level says the match is competitive,
     Scott bets the OVER, not the class player's moneyline (Dimitrov/Svajda o22.5, Harris/Sweeny o22.5, Bonzi/Mayo o22.5,
     Kwon/Rocha o22 - 4 of his 5 ATP Brisbane Q bets were overs). Class ML only when class AND form/home agree (Purcell).
+
+## Report card 2027-01-02 (Auckland Q1, United Cup R36, Brisbane ATP Q1, Brisbane WTA QF), graded at pick prices
+Scott: 11-6-1, +2.42u (Mikulskyte +5.5 not graded: no result in our data yet). Claude main bets: 11-6, +1.62u. Claude leans 3-7.
+Same bet (5): Siskova W, Purcell W, Zhang W, Tsitsipas L, Sramkova L -> 3-2.
+Opposite: Tauson (Scott, W) v Cocciaretto (Claude, L) -> rule 15 right. Aksu +250 (Claude, L; Scott passed on Dolehide's history) -> rule 15 right.
+ATP Brisbane: Claude's class MLs 5-0 (Purcell, Dimitrov, Harris, Bonzi, Quinn); Scott's overs there 2-2 (Kwon/Rocha W, Dimitrov/Svajda W, Bonzi/Mayo L, Harris/Sweeny L).
+  One night only - rule 17 stays, but note class favourites also won in straight sets twice (overs lost).
+Claude's unders both lost by a game or less (Raducanu 22 v 21.5, Akugue 22 v 20.5). Gauff 6-1 6-1 killed the over.
+Steam: Sramkova -175 -> -214 lost; Kwon -185 -> -236 lost; Gadecki -173 -> -211 lost; Bonzi -189 -> -223 won; Purcell -256 -> -215 (against) won.
