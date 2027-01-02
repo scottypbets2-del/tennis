@@ -411,6 +411,22 @@
    "bet": "Sonego ML",
    "price": -135,
    "who": "scott"
+  },
+  {
+   "t": "Canberra CH125 Q1",
+   "match": "Pham v Moeller",
+   "bet": "Moeller ML",
+   "price": -238,
+   "who": "claude",
+   "lean": false
+  },
+  {
+   "t": "Canberra CH125 Q1",
+   "match": "Fancutt v Delaney",
+   "bet": "Delaney ML",
+   "price": -167,
+   "who": "claude",
+   "lean": true
   }
  ]
 }
